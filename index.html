@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <script>
+      // iOS 핀치 줌 방지 (구버전 Safari 대응)
+      document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+    </script>
+
+    <!-- PWA 기본 -->
+    <meta name="theme-color" content="#4f46e5" />
+
+    <!-- iOS Safari PWA -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="보카그래머" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+
+    <!-- 앱 아이콘 -->
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+
+    <!-- SEO / 공유 -->
+    <meta name="description" content="문법 14챕터 50유닛 · 필수 어휘 3,000단어 영어 학습 앱" />
+
+    <title>초보자 영어 완전정복 | 보카그래머</title>
+  </head>
+  <body class="bg-slate-50 text-slate-800 antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

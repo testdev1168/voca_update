@@ -1,0 +1,234 @@
+// 전역 검색 뷰: 모든 문법 예문/퀴즈/단어를 한 번에 검색하는 컴포넌트
+import React, { useState, useMemo } from 'react';
+import { ExampleSentence, QuizQuestion, WordItem } from '../../types';
+import { vocabData } from '../../data/vocabData';
+import { Search, BookOpen, HelpCircle, GraduationCap, ArrowRight, X } from 'lucide-react';
+
+interface FlatQuiz {
+  quiz: QuizQuestion;
+  chapterId: string;
+  unitId: string;
+  chapterNumber: number;
+  unitNumber: number;
+}
+
+interface SearchViewProps {
+  sentences: (ExampleSentence & { chapterId: string; chapterNumber: number; unitNumber: number })[];
+  quizzes: FlatQuiz[];
+  words: WordItem[];
+  onSelectUnit: (chapterId: string, unitId: string) => void;
+  onOpenVocab: () => void;
+}
+
+type Tab = 'all' | 'sentence' | 'quiz' | 'word';
+
+export const SearchView: React.FC<SearchViewProps> = ({
+  sentences,
+  quizzes,
+  words,
+  onSelectUnit,
+  onOpenVocab,
+}) => {
+  const [query, setQuery] = useState('');
+  const [tab, setTab] = useState<Tab>('all');
+
+  const q = query.trim().toLowerCase();
+
+  const matchedSentences = useMemo(() => {
+    if (!q) return [];
+    return sentences.filter(
+      (s) =>
+        s.sentence.toLowerCase().includes(q) ||
+        s.korean.toLowerCase().includes(q) ||
+        s.explanation.toLowerCase().includes(q)
+    );
+  }, [q, sentences]);
+
+  const matchedQuizzes = useMemo(() => {
+    if (!q) return [];
+    return quizzes.filter(
+      (f) =>
+        f.quiz.question.toLowerCase().includes(q) ||
+        (f.quiz.koreanPrompt ?? '').toLowerCase().includes(q) ||
+        f.quiz.answer.toLowerCase().includes(q)
+    );
+  }, [q, quizzes]);
+
+  const matchedWords = useMemo(() => {
+    if (!q) return [];
+    return words.filter(
+      (w) =>
+        w.word.toLowerCase().includes(q) ||
+        w.meaning.toLowerCase().includes(q) ||
+        w.exampleSentence.toLowerCase().includes(q)
+    );
+  }, [q, words]);
+
+  const showSentence = tab === 'all' || tab === 'sentence';
+  const showQuiz = tab === 'all' || tab === 'quiz';
+  const showWord = tab === 'all' || tab === 'word';
+
+  const totalCount = matchedSentences.length + matchedQuizzes.length + matchedWords.length;
+
+  const tabs: { id: Tab; label: string; count: number }[] = [
+    { id: 'all', label: '전체', count: totalCount },
+    { id: 'sentence', label: '예문', count: matchedSentences.length },
+    { id: 'quiz', label: '퀴즈', count: matchedQuizzes.length },
+    { id: 'word', label: '단어', count: matchedWords.length },
+  ];
+
+  return (
+    <div className="space-y-5">
+      {/* 검색 입력 */}
+      <div className="bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs">
+        <div className="relative">
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="영어 문장, 한글 뜻, 단어, 문법 키워드 검색... (예: have p.p., 수동태, abandon)"
+            className="w-full pl-11 pr-10 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 transition-all"
+            autoFocus
+          />
+          {query && (
+            <button
+              onClick={() => setQuery('')}
+              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200/70 transition-colors"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+
+        {/* 탭 */}
+        <div className="mt-3 flex items-center gap-1.5 bg-slate-100/90 p-1 rounded-xl text-xs font-bold overflow-x-auto">
+          {tabs.map((t) => (
+            <button
+              key={t.id}
+              onClick={() => setTab(t.id)}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg whitespace-nowrap transition-all ${
+                tab === t.id
+                  ? 'bg-white text-indigo-700 shadow-xs'
+                  : 'text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              <span>{t.label}</span>
+              {q && (
+                <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${tab === t.id ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-200 text-slate-500'}`}>
+                  {t.count}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* 검색 결과 없음 */}
+      {q && totalCount === 0 && (
+        <div className="bg-white rounded-3xl p-12 text-center border border-slate-200/80">
+          <Search className="w-12 h-12 text-slate-300 mx-auto mb-3" />
+          <h3 className="text-base font-bold text-slate-700">"{query}"에 대한 검색 결과가 없습니다</h3>
+          <p className="text-xs text-slate-500 mt-1">다른 키워드로 검색해 보세요.</p>
+        </div>
+      )}
+
+      {/* 예문 결과 */}
+      {q && showSentence && matchedSentences.length > 0 && (
+        <div className="space-y-3">
+          <h3 className="text-sm font-bold text-slate-700 px-1 flex items-center gap-1.5">
+            <BookOpen className="w-4 h-4 text-indigo-500" />
+            예문 ({matchedSentences.length})
+          </h3>
+          {matchedSentences.slice(0, 30).map((s) => (
+            <button
+              key={s.id}
+              onClick={() => onSelectUnit(s.chapterId, s.unitId)}
+              className="w-full text-left p-4 rounded-2xl bg-white border border-slate-200/80 hover:border-indigo-300 hover:bg-indigo-50/40 transition-all shadow-2xs group"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-bold text-slate-900 leading-snug">{s.sentence}</p>
+                  <p className="text-xs text-slate-500 mt-1">{s.korean}</p>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <span className="text-[10px] font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full whitespace-nowrap">
+                    CH{String(s.chapterNumber).padStart(2, '0')} U{String(s.unitNumber).padStart(2, '0')}
+                  </span>
+                  <ArrowRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-indigo-500 transition-colors" />
+                </div>
+              </div>
+            </button>
+          ))}
+          {matchedSentences.length > 30 && (
+            <p className="text-[11px] text-slate-400 text-center">외 {matchedSentences.length - 30}개 더 있음 — '예문' 탭에서 확인</p>
+          )}
+        </div>
+      )}
+
+      {/* 퀴즈 결과 */}
+      {q && showQuiz && matchedQuizzes.length > 0 && (
+        <div className="space-y-3">
+          <h3 className="text-sm font-bold text-slate-700 px-1 flex items-center gap-1.5">
+            <HelpCircle className="w-4 h-4 text-rose-500" />
+            퀴즈 ({matchedQuizzes.length})
+          </h3>
+          {matchedQuizzes.slice(0, 20).map((f) => (
+            <button
+              key={f.quiz.id}
+              onClick={() => onSelectUnit(f.chapterId, f.unitId)}
+              className="w-full text-left p-4 rounded-2xl bg-white border border-slate-200/80 hover:border-rose-300 hover:bg-rose-50/40 transition-all shadow-2xs group"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-bold text-slate-900 leading-snug">{f.quiz.question}</p>
+                  <p className="text-[11px] text-emerald-600 font-bold mt-1">정답: {f.quiz.answer}</p>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <span className="text-[10px] font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full whitespace-nowrap">
+                    CH{String(f.chapterNumber).padStart(2, '0')} U{String(f.unitNumber).padStart(2, '0')}
+                  </span>
+                  <ArrowRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-rose-500 transition-colors" />
+                </div>
+              </div>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* 단어 결과 */}
+      {q && showWord && matchedWords.length > 0 && (
+        <div className="space-y-3">
+          <h3 className="text-sm font-bold text-slate-700 px-1 flex items-center gap-1.5">
+            <GraduationCap className="w-4 h-4 text-emerald-500" />
+            단어 ({matchedWords.length})
+          </h3>
+          <div className="grid sm:grid-cols-2 gap-2.5">
+            {matchedWords.slice(0, 30).map((w) => (
+              <button
+                key={w.id}
+                onClick={onOpenVocab}
+                className="text-left p-3.5 rounded-2xl bg-white border border-slate-200/80 hover:border-emerald-300 hover:bg-emerald-50/40 transition-all shadow-2xs group"
+              >
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="text-sm font-black text-slate-900">{w.word}</span>
+                  <span className="text-[10px] text-slate-400 font-semibold shrink-0">{w.partOfSpeech}</span>
+                </div>
+                <p className="text-xs text-slate-500 mt-0.5">{w.meaning}</p>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* 초기 상태 (검색어 없을 때) */}
+      {!q && (
+        <div className="bg-white rounded-3xl p-10 text-center border border-slate-200/80">
+          <Search className="w-10 h-10 text-slate-300 mx-auto mb-3" />
+          <p className="text-sm font-bold text-slate-600">전체 문법 예문 · 퀴즈 · 단어 {vocabData.length.toLocaleString()}개를 검색할 수 있습니다</p>
+          <p className="text-xs text-slate-400 mt-1">영어 문장, 한글 뜻, 단어, 문법 키워드를 입력해보세요</p>
+        </div>
+      )}
+    </div>
+  );
+};

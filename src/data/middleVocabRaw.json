@@ -1,0 +1,415 @@
+[
+  [
+    "ability",
+    "능력",
+    "명사",
+    "He has the ability to solve complex problems.",
+    "그는 복잡한 문제를 해결할 수 있는 능력이 있다."
+  ],
+  [
+    "abroad",
+    "해외로",
+    "부사",
+    "She traveled abroad during summer break.",
+    "그녀는 여름방학 동안 해외여행을 다녀왔다."
+  ],
+  [
+    "absolute",
+    "절대적인",
+    "형용사",
+    "I have absolute confidence in our team.",
+    "나는 우리 팀을 절대적으로 신뢰한다."
+  ],
+  [
+    "accept",
+    "수락하다",
+    "동사",
+    "Please accept this small gift.",
+    "이 작은 선물을 받아주세요."
+  ],
+  [
+    "accident",
+    "사고",
+    "명사",
+    "Drive carefully to prevent an accident.",
+    "사고를 예방하기 위해 조심히 운전해라."
+  ],
+  [
+    "achieve",
+    "성취하다",
+    "동사",
+    "You can achieve anything with persistence.",
+    "끈기만 있다면 무엇이든 성취할 수 있다."
+  ],
+  [
+    "action",
+    "행동, 조치",
+    "명사",
+    "We must take immediate action.",
+    "우리는 즉각적인 조치를 취해야 한다."
+  ],
+  [
+    "active",
+    "적극적인",
+    "형용사",
+    "She takes an active part in school life.",
+    "그녀는 학교생활에 적극적으로 참여한다."
+  ],
+  [
+    "actual",
+    "실제의",
+    "형용사",
+    "The actual result was surprisingly good.",
+    "실제 결과는 놀라울 정도로 좋았다."
+  ],
+  [
+    "admire",
+    "존경하다",
+    "동사",
+    "I truly admire his passion for teaching.",
+    "나는 가르침에 대한 그의 열정을 진심으로 존경한다."
+  ],
+  [
+    "admit",
+    "인정하다",
+    "동사",
+    "He refused to admit his mistake.",
+    "그는 자신의 실수를 인정하기를 거부했다."
+  ],
+  [
+    "adopt",
+    "입양하다, 채택하다",
+    "동사",
+    "The council adopted the new proposal.",
+    "위원회는 새로운 제안을 채택했다."
+  ],
+  [
+    "adult",
+    "성인",
+    "명사",
+    "Tickets are cheaper for children than adults.",
+    "티켓은 어른보다 아이가 더 저렴하다."
+  ],
+  [
+    "advance",
+    "전진하다, 발전",
+    "동사",
+    "Technology continues to advance rapidly.",
+    "기술은 계속해서 빠르게 발전하고 있다."
+  ],
+  [
+    "advantage",
+    "이점, 장점",
+    "명사",
+    "Living near the station has many advantages.",
+    "역 근처에 사는 것은 많은 장점이 있다."
+  ],
+  [
+    "advice",
+    "조언",
+    "명사",
+    "Thank you for your helpful advice.",
+    "유익한 조언 감사합니다."
+  ],
+  [
+    "advise",
+    "조언하다",
+    "동사",
+    "The doctor advised him to rest more.",
+    "의사는 그에게 더 많이 쉴 것을 조언했다."
+  ],
+  [
+    "affect",
+    "영향을 미치다",
+    "동사",
+    "Climate change affects ecosystems worldwide.",
+    "기후 변화는 전 세계 생태계에 영향을 미친다."
+  ],
+  [
+    "afford",
+    "~할 여유가 있다",
+    "동사",
+    "I cannot afford to buy a new car right now.",
+    "지금은 새 차를 살 여유가 없다."
+  ],
+  [
+    "afraid",
+    "두려워하는",
+    "형용사",
+    "Do not be afraid of making mistakes.",
+    "실수하는 것을 두려워하지 마라."
+  ],
+  [
+    "against",
+    "~에 반대하여, 대항하여",
+    "전치사",
+    "We played against the championship team.",
+    "우리는 우승 팀과 맞서 경기했다."
+  ],
+  [
+    "agency",
+    "대행사, 기관",
+    "명사",
+    "She works for an advertising agency.",
+    "그녀는 광고 대행사에서 일한다."
+  ],
+  [
+    "allow",
+    "허락하다",
+    "동사",
+    "Pets are not allowed in this building.",
+    "이 건물에는 반려동물 출입이 허용되지 않는다."
+  ],
+  [
+    "almost",
+    "거의",
+    "부사",
+    "The project is almost finished.",
+    "프로젝트가 거의 완료되었다."
+  ],
+  [
+    "alone",
+    "혼자의, 홀로",
+    "형용사",
+    "He likes to spend time alone reading.",
+    "그는 혼자 독서하며 시간 보내는 것을 좋아한다."
+  ],
+  [
+    "already",
+    "이미, 벌써",
+    "부사",
+    "I have already finished my homework.",
+    "나는 이미 숙제를 다 마쳤다."
+  ],
+  [
+    "although",
+    "비록 ~일지라도",
+    "접속사",
+    "Although it rained, we enjoyed the trip.",
+    "비가 왔지만 우리는 여행을 즐겼다."
+  ],
+  [
+    "amazing",
+    "놀라운",
+    "형용사",
+    "The sunset view was truly amazing.",
+    "노을 풍경이 정말 놀라웠다."
+  ],
+  [
+    "ambition",
+    "야망, 포부",
+    "명사",
+    "His ambition is to become a scientist.",
+    "그의 포부는 과학자가 되는 것이다."
+  ],
+  [
+    "amount",
+    "양, 액수",
+    "명사",
+    "A large amount of money was donated.",
+    "많은 액수의 돈이 기부되었다."
+  ],
+  [
+    "ancient",
+    "고대의",
+    "형용사",
+    "They studied the history of ancient Rome.",
+    "그들은 고대 로마의 역사를 연구했다."
+  ],
+  [
+    "annoy",
+    "짜증나게 하다",
+    "동사",
+    "His loud phone call began to annoy me.",
+    "그의 시끄러운 통화 소리가 나를 짜증나게 하기 시작했다."
+  ],
+  [
+    "anxious",
+    "불안한, 갈망하는",
+    "형용사",
+    "She was anxious about the final exam.",
+    "그녀는 기말시험 때문에 불안해했다."
+  ],
+  [
+    "apologize",
+    "사과하다",
+    "동사",
+    "You should apologize for being late.",
+    "지각한 것에 대해 사과해야 한다."
+  ],
+  [
+    "appear",
+    "나타나다, ~처럼 보이다",
+    "동사",
+    "A rainbow appeared after the heavy storm.",
+    "폭풍우가 지난 뒤 무지개가 나타났다."
+  ],
+  [
+    "apply",
+    "지원하다, 적용하다",
+    "동사",
+    "She decided to apply for the scholarship.",
+    "그녀는 장학금을 신청하기로 결정했다."
+  ],
+  [
+    "appoint",
+    "임명하다, 정하다",
+    "동사",
+    "He was appointed as team captain.",
+    "그는 팀 주장으로 임명되었다."
+  ],
+  [
+    "approach",
+    "접근하다, 접근법",
+    "동사",
+    "Winter is rapidly approaching.",
+    "겨울이 빠르게 다가오고 있다."
+  ],
+  [
+    "approve",
+    "승인하다, 찬성하다",
+    "동사",
+    "The principal approved our festival plan.",
+    "교장선생님께서 우리 축제 계획을 승인하셨다."
+  ],
+  [
+    "argue",
+    "말다툼하다, 주장하다",
+    "동사",
+    "They always argue about trivial matters.",
+    "그들은 사소한 문제로 늘 다툰다."
+  ],
+  [
+    "arrange",
+    "정리하다, 마련하다",
+    "동사",
+    "She arranged the books in alphabetical order.",
+    "그녀는 책들을 알파벳 순서로 정리했다."
+  ],
+  [
+    "arrest",
+    "체포하다",
+    "동사",
+    "The police arrested the suspect quickly.",
+    "경찰은 용의자를 신속하게 체포했다."
+  ],
+  [
+    "article",
+    "기사, 물품",
+    "명사",
+    "I read an interesting article about AI.",
+    "나는 인공지능에 관한 흥미로운 기사를 읽었다."
+  ],
+  [
+    "ashamed",
+    "부끄러운",
+    "형용사",
+    "He felt ashamed of breaking his promise.",
+    "그는 약속을 어긴 것에 대해 부끄러움을 느꼈다."
+  ],
+  [
+    "aspect",
+    "측면, 양상",
+    "명사",
+    "Consider every aspect of the problem.",
+    "문제의 모든 측면을 고려해라."
+  ],
+  [
+    "assist",
+    "돕다",
+    "동사",
+    "A nurse will assist the doctor today.",
+    "간호사가 오늘 의사를 도울 것이다."
+  ],
+  [
+    "assume",
+    "추정하다, 떠맡다",
+    "동사",
+    "Do not assume anything without proof.",
+    "증거 없이 어떤 것도 추정하지 마라."
+  ],
+  [
+    "attack",
+    "공격하다, 공격",
+    "동사",
+    "The fortress was built to resist attack.",
+    "그 요새는 공격에 저항하도록 지어졌다."
+  ],
+  [
+    "attempt",
+    "시도하다, 시도",
+    "동사",
+    "He attempted to climb the highest peak.",
+    "그는 가장 높은 봉우리에 등반을 시도했다."
+  ],
+  [
+    "attend",
+    "참석하다, 출석하다",
+    "동사",
+    "Over two hundred guests attended the wedding.",
+    "200명이 넘는 하객이 결혼식에 참석했다."
+  ],
+  [
+    "attitude",
+    "태도, 자세",
+    "명사",
+    "A positive attitude leads to success.",
+    "긍정적인 태도는 성공으로 이어진다."
+  ],
+  [
+    "attract",
+    "끌어당기다, 매료하다",
+    "동사",
+    "The flowers attract many honeybees.",
+    "그 꽃들은 많은 꿀벌들을 끌어모은다."
+  ],
+  [
+    "audience",
+    "청중, 관객",
+    "명사",
+    "The audience applauded loudly at the end.",
+    "마지막에 관객들이 크게 박수를 쳤다."
+  ],
+  [
+    "author",
+    "작가, 저자",
+    "명사",
+    "She is the author of several bestsellers.",
+    "그녀는 베스트셀러 여러 권을 쓴 작가이다."
+  ],
+  [
+    "available",
+    "이용 가능한",
+    "형용사",
+    "Wi-Fi is available throughout the hotel.",
+    "호텔 전역에서 와이파이 이용이 가능하다."
+  ],
+  [
+    "average",
+    "평균의, 평균",
+    "형용사",
+    "His test score was above the average.",
+    "그의 시험 점수는 평균 이상이었다."
+  ],
+  [
+    "avoid",
+    "피하다",
+    "동사",
+    "Drink enough water to avoid dehydration.",
+    "탈수를 피하려면 물을 충분히 마셔라."
+  ],
+  [
+    "award",
+    "상, 수여하다",
+    "명사",
+    "He won an award for best documentary.",
+    "그는 최우수 다큐멘터리 상을 수상했다."
+  ],
+  [
+    "aware",
+    "알고 있는, 인식하는",
+    "형용사",
+    "Be aware of your surroundings at night.",
+    "밤에는 주변 상황을 잘 살펴라."
+  ]
+]

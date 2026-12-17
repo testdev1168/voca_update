@@ -152,3 +152,8 @@
 
 - **무엇을 했는가:** 템플릿 본문에 공통 문장 4개를 추가해 장문화한 장문형 지문 300편을 추가 생성(read-301~600, readingData18~27) → 총 **600편**. PWA precache 한도를 5MB로 상향 (번들 3.15MB).
 - **검증:** `npm run build` 통과, src/data CJK 0건.
+
+## 2026-12-17: 단어장 3차 확장 (4,135→4,285개, +150개)
+
+- **무엇을 했는가:** 신규 파일 3개 추가 — extraElemVocab3(33), extraMidVocab3(75), extraHighVocab5(42). 기존 4,135개와 중복 필터 후 순신규 150개 반영.
+- **검증:** `npm run build` 통과, CJK 0건.

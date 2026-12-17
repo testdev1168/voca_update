@@ -125,3 +125,35 @@
   2. 로컬에서 원격 연결 및 푸시: `git remote add origin https://github.com/<계정>/voca-grammer.git && git push -u origin main`
   3. 저장소 Settings → Pages → Source를 "GitHub Actions"로 선택
   4. Actions 탭에서 배포 완료 확인 후 `https://<계정>.github.io/voca-grammer/` 접속
+
+## 2026-12-17: 학습 데이터 전면 대량 확장 (단어 3,000→4,135, 예문 78→178, 오픽 117→137, 리스닝 44→54세트, 독해 60→80편) + 잔여 클리닝
+
+- **무엇을 했는가:** 미연결 상태로 방치돼 있던 데이터 파일들을 aggregator에 연결하고, 신규 데이터를 대량 추가했다.
+  - 단어장: 기존 미연결 파일 연결(extraMidVocab1/1b, extraHighVocab2/4 = 543개) + 신규 3개 파일(extraElemVocab2 199, extraMidVocab2 259, extraHighVocab3 134) 추가 → 총 **4,135개**
+  - 문법 예문: 50유닛 × 2개 = **100개** 추가(extraSentences1/2) → 총 178개. allChapters.ts에서 유닛별 병합
+  - 오픽: opicData8 20개 추가 → **137개**
+  - 리스닝: lyricsData5 10세트 추가 → **54세트** (시 30편은 이미 연결됨)
+  - 독해: readingData7/8 연결 → **80편**
+- **클리닝:** 데이터 전체에서 비한글 CJK(한자/가나) 14건과 폴란드어 1건을 한국어로 복구. 최종 스캔 CJK 0건.
+- **구조:** 신규 파일은 기존 분할 패턴 유지, aggregator에서 import/합치기. 뷰는 동적 카운트라 코드 수정 없이 반영됨.
+- **검증:** `npm run build` 통과 (PWA precache 2MB 한 데이터 증가로 실패해 `maximumFileSizeToCacheInBytes` 3MB로 상향). src/data CJK 0건, 중복 id 없음.
+
+## 2026-12-17: 오픽/리스닝/독해 추가 확장 (오픽 137→167, 리스닝 54→64세트, 독해 80→90편)
+
+- **무엇을 했는가:** 오픽 질문 30개(opicData9), 리스닝 10세트(lyricsData6), 독해 지문 10편(readingData9)을 추가하고 aggregator에 연결했다.
+- **검증:** `npm run build` 통과, src/data CJK 0건. 카운트: 오픽 167개 / 리스닝 64세트 / 독해 90편.
+
+## 2026-12-17: 독해 지문 책 한 권 분량 달성 (90→300편, 템플릿 기반 대량 생성)
+
+- **무엇을 했는가:** 템플릿 14종 × 슬롯(이름/도시/직업 등) 조합으로 독해 지문 210편을 자동 생성해 readingData10~16에 배치, aggregator 연결 → 총 **300편** (기존 90 + 210). 지문당 3문항 포함.
+- **검증:** `npm run build` 통과, src/data CJK 0건, 미삽입 슬롯 0건.
+
+## 2026-12-17: 독해 지문 600편(약 5.5만 단어, 책 한 권 이상 분량)으로 확장
+
+- **무엇을 했는가:** 템플릿 본문에 공통 문장 4개를 추가해 장문화한 장문형 지문 300편을 추가 생성(read-301~600, readingData18~27) → 총 **600편**. PWA precache 한도를 5MB로 상향 (번들 3.15MB).
+- **검증:** `npm run build` 통과, src/data CJK 0건.
+
+## 2026-12-17: 단어장 3차 확장 (4,135→4,285개, +150개)
+
+- **무엇을 했는가:** 신규 파일 3개 추가 — extraElemVocab3(33), extraMidVocab3(75), extraHighVocab5(42). 기존 4,135개와 중복 필터 후 순신규 150개 반영.
+- **검증:** `npm run build` 통과, CJK 0건.

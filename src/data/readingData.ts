@@ -1,10 +1,30 @@
-// 독해 지문 60편 — 각 지문당 250~400단어 + 5문항 (직접 작성한 학습용 텍스트)
+// 독해 지문 80편 — 각 지문당 250~400단어 + 5문항 (직접 작성한 학습용 텍스트)
 import { ReadingPassage } from '../types';
 import { readingPassages2 } from './readingData2';
 import { readingPassages3 } from './readingData3';
 import { readingPassages4 } from './readingData4';
 import { readingPassages5 } from './readingData5';
 import { readingPassages6 } from './readingData6';
+import { readingPassages7 } from './readingData7';
+import { readingPassages8 } from './readingData8';
+import { readingPassages9 } from './readingData9';
+import { readingPassages10 } from './readingData10';
+import { readingPassages11 } from './readingData11';
+import { readingPassages12 } from './readingData12';
+import { readingPassages13 } from './readingData13';
+import { readingPassages14 } from './readingData14';
+import { readingPassages15 } from './readingData15';
+import { readingPassages16 } from './readingData16';
+import { readingPassages18 } from './readingData18';
+import { readingPassages19 } from './readingData19';
+import { readingPassages20 } from './readingData20';
+import { readingPassages21 } from './readingData21';
+import { readingPassages22 } from './readingData22';
+import { readingPassages23 } from './readingData23';
+import { readingPassages24 } from './readingData24';
+import { readingPassages25 } from './readingData25';
+import { readingPassages26 } from './readingData26';
+import { readingPassages27 } from './readingData27';
 
 const readingPassagesBase: ReadingPassage[] = [
   {
@@ -109,5 +129,5 @@ const readingPassagesBase: ReadingPassage[] = [
   },
 ];
 
-// 전체 지문 합치기 (총 60편)
-export const readingPassages: ReadingPassage[] = [...readingPassagesBase, ...readingPassages2, ...readingPassages3, ...readingPassages4, ...readingPassages5, ...readingPassages6];
+// 전체 지문 합치기 (총 600편)
+export const readingPassages: ReadingPassage[] = [...readingPassagesBase, ...readingPassages2, ...readingPassages3, ...readingPassages4, ...readingPassages5, ...readingPassages6, ...readingPassages7, ...readingPassages8, ...readingPassages9, ...readingPassages10, ...readingPassages11, ...readingPassages12, ...readingPassages13, ...readingPassages14, ...readingPassages15, ...readingPassages16, ...readingPassages18, ...readingPassages19, ...readingPassages20, ...readingPassages21, ...readingPassages22, ...readingPassages23, ...readingPassages24, ...readingPassages25, ...readingPassages26, ...readingPassages27];

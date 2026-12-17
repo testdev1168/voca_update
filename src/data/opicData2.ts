@@ -5,7 +5,7 @@ export const opicQuestions2: OpicQuestion[] = [
   {
     id: 'opic-25', level: 'IM', category: '장소', week: 1,
     question: 'Tell me about a place you like to visit.',
-    korean: '자주 가는 piiękne miejsce 에 대해 말해 주세요.',
+    korean: '자주 가는 멋진 장소에 대해 말해 주세요.',
     keyPhrases: ['My favorite place to visit is...', 'It is located...', 'I go there whenever I...'],
     sampleAnswers: [
       { level: 'basic', text: 'My favorite place is a park near my house. It is big and has many trees. I go there when I want to rest.', korean: '제가 좋아하는 곳은 집 근처 공원이에요. 크고 나무가 많아요. 쉬고 싶을 때 가요.' },

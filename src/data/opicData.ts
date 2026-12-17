@@ -1,4 +1,4 @@
-// 오픽(OPIc) IM/IH 대비 빈출질문 — 8주 로드맵 구성 (총 137개)
+// 오픽(OPIc) IM/IH 대비 빈출질문 — 8주 로드맵 구성 (총 167개)
 import { OpicQuestion } from '../types';
 import { opicQuestions2 } from './opicData2';
 import { opicQuestions3 } from './opicData3';
@@ -7,6 +7,7 @@ import { opicQuestions5 } from './opicData5';
 import { opicQuestions6 } from './opicData6';
 import { opicQuestions7 } from './opicData7';
 import { opicQuestions8 } from './opicData8';
+import { opicQuestions9 } from './opicData9';
 
 const opicQuestionsBase: OpicQuestion[] = [
   // 1주차: 자기소개
@@ -284,7 +285,7 @@ const opicQuestionsBase: OpicQuestion[] = [
 ];
 
 // 전체질문 합치기 (기본 + 추가)
-export const opicQuestions: OpicQuestion[] = [...opicQuestionsBase, ...opicQuestions2, ...opicQuestions3, ...opicQuestions4, ...opicQuestions5, ...opicQuestions6, ...opicQuestions7, ...opicQuestions8];
+export const opicQuestions: OpicQuestion[] = [...opicQuestionsBase, ...opicQuestions2, ...opicQuestions3, ...opicQuestions4, ...opicQuestions5, ...opicQuestions6, ...opicQuestions7, ...opicQuestions8, ...opicQuestions9];
 
 // 주차별질문 그룹 (8주 로드맵용)
 export const opicWeeks = [1, 2, 3, 4, 5, 6, 7, 8].map((w) => ({

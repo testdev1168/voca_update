@@ -7,6 +7,7 @@ import { readingPassages5 } from './readingData5';
 import { readingPassages6 } from './readingData6';
 import { readingPassages7 } from './readingData7';
 import { readingPassages8 } from './readingData8';
+import { readingPassages9 } from './readingData9';
 
 const readingPassagesBase: ReadingPassage[] = [
   {
@@ -111,5 +112,5 @@ const readingPassagesBase: ReadingPassage[] = [
   },
 ];
 
-// 전체 지문 합치기 (총 80편)
-export const readingPassages: ReadingPassage[] = [...readingPassagesBase, ...readingPassages2, ...readingPassages3, ...readingPassages4, ...readingPassages5, ...readingPassages6, ...readingPassages7, ...readingPassages8];
+// 전체 지문 합치기 (총 90편)
+export const readingPassages: ReadingPassage[] = [...readingPassagesBase, ...readingPassages2, ...readingPassages3, ...readingPassages4, ...readingPassages5, ...readingPassages6, ...readingPassages7, ...readingPassages8, ...readingPassages9];

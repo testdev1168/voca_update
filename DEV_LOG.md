@@ -137,3 +137,8 @@
 - **클리닝:** 데이터 전체에서 비한글 CJK(한자/가나) 14건과 폴란드어 1건을 한국어로 복구. 최종 스캔 CJK 0건.
 - **구조:** 신규 파일은 기존 분할 패턴 유지, aggregator에서 import/합치기. 뷰는 동적 카운트라 코드 수정 없이 반영됨.
 - **검증:** `npm run build` 통과 (PWA precache 2MB 한 데이터 증가로 실패해 `maximumFileSizeToCacheInBytes` 3MB로 상향). src/data CJK 0건, 중복 id 없음.
+
+## 2026-12-17: 오픽/리스닝/독해 추가 확장 (오픽 137→167, 리스닝 54→64세트, 독해 80→90편)
+
+- **무엇을 했는가:** 오픽 질문 30개(opicData9), 리스닝 10세트(lyricsData6), 독해 지문 10편(readingData9)을 추가하고 aggregator에 연결했다.
+- **검증:** `npm run build` 통과, src/data CJK 0건. 카운트: 오픽 167개 / 리스닝 64세트 / 독해 90편.

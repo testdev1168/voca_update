@@ -1,10 +1,12 @@
-// 독해 지문 60편 — 각 지문당 250~400단어 + 5문항 (직접 작성한 학습용 텍스트)
+// 독해 지문 80편 — 각 지문당 250~400단어 + 5문항 (직접 작성한 학습용 텍스트)
 import { ReadingPassage } from '../types';
 import { readingPassages2 } from './readingData2';
 import { readingPassages3 } from './readingData3';
 import { readingPassages4 } from './readingData4';
 import { readingPassages5 } from './readingData5';
 import { readingPassages6 } from './readingData6';
+import { readingPassages7 } from './readingData7';
+import { readingPassages8 } from './readingData8';
 
 const readingPassagesBase: ReadingPassage[] = [
   {
@@ -109,5 +111,5 @@ const readingPassagesBase: ReadingPassage[] = [
   },
 ];
 
-// 전체 지문 합치기 (총 60편)
-export const readingPassages: ReadingPassage[] = [...readingPassagesBase, ...readingPassages2, ...readingPassages3, ...readingPassages4, ...readingPassages5, ...readingPassages6];
+// 전체 지문 합치기 (총 80편)
+export const readingPassages: ReadingPassage[] = [...readingPassagesBase, ...readingPassages2, ...readingPassages3, ...readingPassages4, ...readingPassages5, ...readingPassages6, ...readingPassages7, ...readingPassages8];

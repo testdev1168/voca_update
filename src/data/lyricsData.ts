@@ -5,6 +5,7 @@ import { LyricSong } from '../types';
 import { lyricSongs2 } from './lyricsData2';
 import { lyricSongs3 } from './lyricsData3';
 import { lyricSongs4 } from './lyricsData4';
+import { lyricSongs5 } from './lyricsData5';
 
 const lyricSongsBase: LyricSong[] = [
   {
@@ -201,5 +202,5 @@ const lyricSongsBase: LyricSong[] = [
   },
 ];
 
-// 전체 세트 합치기 (총 44세트)
-export const lyricSongs: LyricSong[] = [...lyricSongsBase, ...lyricSongs2, ...lyricSongs3, ...lyricSongs4];
+// 전체 세트 합치기 (총 54세트)
+export const lyricSongs: LyricSong[] = [...lyricSongsBase, ...lyricSongs2, ...lyricSongs3, ...lyricSongs4, ...lyricSongs5];

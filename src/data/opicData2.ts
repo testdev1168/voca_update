@@ -9,7 +9,7 @@ export const opicQuestions2: OpicQuestion[] = [
     keyPhrases: ['My favorite place to visit is...', 'It is located...', 'I go there whenever I...'],
     sampleAnswers: [
       { level: 'basic', text: 'My favorite place is a park near my house. It is big and has many trees. I go there when I want to rest.', korean: '제가 좋아하는 곳은 집 근처 공원이에요. 크고 나무가 많아요. 쉬고 싶을 때 가요.' },
-      { level: 'advanced', text: 'My favorite place to visit is a small bookstore in Hongdae. It is located on a quiet street, and the owner carefully picks every book. I go there whenever I feel stressed — being surrounded by books always calms me down.', korean: '홍대의 작은 서점을 제일 좋아해요. 조용한 길가에 있는데, 사장님이 책을 하나하나 정성껏 골라두세요. 스트레스받을 때마다 가는데, 책에 둘러싸여 있으면 마음이 편안해져요.' },
+      { level: 'advanced', text: 'My favorite place to visit is a small bookstore in Hongdae. It is located on a quiet street, and the owner carefully picks every book. I go there whenever I feel 스트레스sed — being surrounded by books always calms me down.', korean: '홍대의 작은 서점을 제일 좋아해요. 조용한 길가에 있는데, 사장님이 책을 하나하나 정성껏 골라두세요. 스트레스받을 때마다 가는데, 책에 둘러싸여 있으면 마음이 편안해져요.' },
     ],
     tip: '장소 + 위치 + 가는 이유(감정 연결)를 말하세요.',
   },
@@ -59,12 +59,12 @@ export const opicQuestions2: OpicQuestion[] = [
   },
   {
     id: 'opic-30', level: 'IH', category: '스트레스', week: 2,
-    question: 'How do you deal with stress from school or work?',
+    question: 'How do you deal with 스트레스s from school or work?',
     korean: '학교나 직장에서 오는 스트레스를 어떻게 해소하세요?',
-    keyPhrases: ['When I am stressed, I...', 'I find that... helps a lot.', 'Talking to... also helps.'],
+    keyPhrases: ['When I am 스트레스sed, I...', 'I find that... helps a lot.', 'Talking to... also helps.'],
     sampleAnswers: [
-      { level: 'basic', text: 'When I am stressed, I listen to music or sleep. Talking to my friend also helps.', korean: '스트레스받으면 음악 듣거나 자요. 친구한테 얘기하는 것도 도움 돼요.' },
-      { level: 'advanced', text: 'When I am stressed from exams, I make a to-do list first. Breaking big tasks into small ones makes them feel manageable. I also find that a 30-minute walk helps a lot — it clears my head and gives me fresh ideas when I come back.', korean: '시험 stres 가 있을 땐 투두리스트를 먼저 만들어요. 큰 과제를 작은 단위로 나누면 manageable 하게 느껴져요. 30분 산책도 큰 도움 돼요. 머리가 맑아지고 돌아오면 새 아이디어가 떠오르거든요.' },
+      { level: 'basic', text: 'When I am 스트레스sed, I listen to music or sleep. Talking to my friend also helps.', korean: '스트레스받으면 음악 듣거나 자요. 친구한테 얘기하는 것도 도움 돼요.' },
+      { level: 'advanced', text: 'When I am 스트레스sed from exams, I make a to-do list first. Breaking big tasks into small ones makes them feel manageable. I also find that a 30-minute walk helps a lot — it clears my head and gives me fresh ideas when I come back.', korean: '시험 스트레스 가 있을 땐 투두리스트를 먼저 만들어요. 큰 과제를 작은 단위로 나누면 manageable 하게 느껴져요. 30분 산책도 큰 도움 돼요. 머리가 맑아지고 돌아오면 새 아이디어가 떠오르거든요.' },
     ],
     tip: '구체적 방법 2가지(리스트+산책) + 효과까지.',
   },

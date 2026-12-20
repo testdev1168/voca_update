@@ -1,8 +1,9 @@
 // 오늘 복습 예정(SRS)인 북마크 문장/오답 문제를 모아 보여주는 간격 반복 복습 뷰
-import React from 'react';
+import React, { useState } from 'react';
 import { ExampleSentence, QuizQuestion, SRS_INTERVALS_DAYS } from '../../types';
 import { SentenceCard } from '../study/SentenceCard';
-import { CalendarClock, CheckCircle2, Flame, ArrowRight, GraduationCap } from 'lucide-react';
+import { CalendarClock, CheckCircle2, Flame, ArrowRight, GraduationCap, Download, Upload, AlertTriangle } from 'lucide-react';
+import { downloadBackup, pickBackupFile, importBackup } from '../../utils/backup';
 
 export interface DueWrongQuiz {
   quiz: QuizQuestion;
@@ -50,9 +51,63 @@ export const ReviewView: React.FC<ReviewViewProps> = ({
 }) => {
   const total = dueSentences.length + dueWrongQuizzes.length;
 
+  // 백업/복원 상태
+  const [backupMsg, setBackupMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  const handleExport = () => {
+    downloadBackup();
+    setBackupMsg({ type: 'success', text: '학습 기록을 JSON 파일로 내보냈습니다.' });
+    setTimeout(() => setBackupMsg(null), 4000);
+  };
+
+  const handleImport = () => {
+    pickBackupFile(
+      (text) => {
+        const result = importBackup(text);
+        if (result.success) {
+          setBackupMsg({ type: 'success', text: `복원 완료! ${result.count}개 항목을 불러왔습니다. 페이지를 새로고침하세요.` });
+          setTimeout(() => window.location.reload(), 2000);
+        } else {
+          setBackupMsg({ type: 'error', text: result.error ?? '복원 실패' });
+        }
+      },
+      (msg) => setBackupMsg({ type: 'error', text: msg })
+    );
+  };
+
   return (
     <div className="space-y-6">
-      <div className="bg-rose-500/10 border border-rose-200/80 rounded-3xl p-6 text-rose-900">
+      {/* 백업/복원 섹션 */}
+      <div className="bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs">
+        <div className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-2">학습 데이터 백업</div>
+        <p className="text-xs text-slate-500 mb-3 leading-relaxed">
+          북마크, 복습 일정, 학습 기록, 외운 단어 등 모든 데이터를 JSON 파일로 저장하거나 복원할 수 있습니다.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <button
+            onClick={handleExport}
+            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-colors"
+          >
+            <Download className="w-3.5 h-3.5" /> 학습 기록 내보내기 (.json)
+          </button>
+          <button
+            onClick={handleImport}
+            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors"
+          >
+            <Upload className="w-3.5 h-3.5" /> 기록 불러오기 (.json)
+          </button>
+        </div>
+        {backupMsg && (
+          <div className={`mt-3 flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold ${
+            backupMsg.type === 'success' ? 'bg-emerald-50 border border-emerald-200 text-emerald-700' : 'bg-rose-50 border border-rose-200 text-rose-700'
+          }`}>
+            {backupMsg.type === 'error' && <AlertTriangle className="w-3.5 h-3.5 shrink-0" />}
+            {backupMsg.text}
+          </div>
+        )}
+      </div>
+
+      <div className="bg-rose-500/10 border border-rose-200/80 rounded-3xl p-4 text-rose-900">
         <div className="flex items-center gap-2 text-rose-600 font-bold text-xs uppercase tracking-wide">
           <CalendarClock className="w-4 h-4" />
           <span>Spaced Repetition Review</span>

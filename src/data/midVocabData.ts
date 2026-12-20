@@ -5250,11 +5250,11 @@ export const middleVocabData: WordItem[] = [
   },
   {
     id: 'mid-584',
-    word: 'stress',
+    word: '스트레스s',
     meaning: '스트레스, 강조하다',
     level: 'middle',
     partOfSpeech: '명사',
-    exampleSentence: "Exercise is an excellent way to relieve stress.",
+    exampleSentence: "Exercise is an excellent way to relieve 스트레스s.",
     exampleKorean: "운동은 스트레스를 해소하는 훌륭한 방법이다."
   },
   {

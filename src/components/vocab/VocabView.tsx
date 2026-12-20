@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { vocabData } from '../../data/vocabData';
 import { VocabLevel } from '../../types';
+import { StepProgressBar, StepInfo } from '../common/StepProgressBar';
 import {
   Volume2,
   CheckCircle2,
@@ -88,21 +89,38 @@ export const VocabView: React.FC<VocabViewProps> = ({
   const [page, setPage] = useState(1);
   const pageSize = 30;
 
-  // 외운 단어 LocalStorage 동기화
-  const [memorizedIds, setMemorizedIds] = useState<string[]>(() => {
+  // 3단계 암기 상태: 'unknown'(모름) | 'vague'(애매함) | 'known'(외움) — SRS 연동
+  const [vocabStatus, setVocabStatus] = useState<Record<string, 'unknown' | 'vague' | 'known'>>(() => {
     try {
-      const saved = localStorage.getItem('memorized_words');
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
+      const saved = localStorage.getItem('vocab_status_v2');
+      if (saved) return JSON.parse(saved);
+      // 구버전 memorized_words 마이그레이션
+      const old = localStorage.getItem('memorized_words');
+      if (old) {
+        const ids: string[] = JSON.parse(old);
+        const migrated: Record<string, 'known'> = {};
+        ids.forEach((id) => { migrated[id] = 'known'; });
+        return migrated;
+      }
+      return {};
+    } catch { return {}; }
   });
+  useEffect(() => {
+    try { localStorage.setItem('vocab_status_v2', JSON.stringify(vocabStatus)); } catch {}
+  }, [vocabStatus]);
+
+  // 하위호환: memorizedIds (외움=known)
+  const memorizedIds = useMemo(() => Object.keys(vocabStatus).filter((id) => vocabStatus[id] === 'known'), [vocabStatus]);
+
+  const setStatus = useCallback((id: string, status: 'unknown' | 'vague' | 'known') => {
+    setVocabStatus((prev) => ({ ...prev, [id]: status }));
+  }, []);
 
   const toggleMemorized = useCallback((id: string) => {
-    setMemorizedIds((prev) => {
-      const updated = prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id];
-      localStorage.setItem('memorized_words', JSON.stringify(updated));
-      return updated;
+    setVocabStatus((prev) => {
+      const cur = prev[id];
+      const next = cur === 'known' ? { ...prev, [id]: 'unknown' as const } : { ...prev, [id]: 'known' as const };
+      return next;
     });
   }, []);
 
@@ -183,6 +201,36 @@ export const VocabView: React.FC<VocabViewProps> = ({
   }, [finalFilteredWords.length, cardIndex]);
 
   const currentCardWord = finalFilteredWords[cardIndex] || finalFilteredWords[0];
+
+  // 키보드 단축키: Space(뜻/예문 토글), 1(모름)·2(애매함)·3(외움), R(발음), ←/→(이전/다음)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      const cur = viewMode === 'card' ? currentCardWord : finalFilteredWords[0];
+      if (!cur) return;
+      switch (e.key) {
+        case ' ':
+          e.preventDefault();
+          if (viewMode === 'card') setIsCardFlipped((v) => !v);
+          else toggleReveal(cur.id);
+          break;
+        case '1': setStatus(cur.id, 'unknown'); break;
+        case '2': setStatus(cur.id, 'vague'); break;
+        case '3': setStatus(cur.id, 'known'); break;
+        case 'r': case 'R': onSpeak(cur.word); break;
+        case 'ArrowLeft':
+          e.preventDefault();
+          if (viewMode === 'card') { setCardIndex((i) => Math.max(0, i - 1)); setIsCardFlipped(false); }
+          break;
+        case 'ArrowRight':
+          e.preventDefault();
+          if (viewMode === 'card') { setCardIndex((i) => Math.min(finalFilteredWords.length - 1, i + 1)); setIsCardFlipped(false); }
+          break;
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [viewMode, currentCardWord, finalFilteredWords, toggleReveal, setStatus, onSpeak]);
   const levelMemorizedCount = levelFilteredWords.filter((w) => memorizedIds.includes(w.id)).length;
   const progressPercent = levelFilteredWords.length > 0 ? Math.round((levelMemorizedCount / levelFilteredWords.length) * 100) : 0;
 
@@ -193,6 +241,41 @@ export const VocabView: React.FC<VocabViewProps> = ({
   const elemCount = useMemo(() => vocabData.filter((w) => w.level === 'elementary').length, []);
   const midCount = useMemo(() => vocabData.filter((w) => w.level === 'middle').length, []);
   const highCount = useMemo(() => vocabData.filter((w) => w.level === 'high').length, []);
+
+  // 스텝업: 레벨별 3단계 (초등→중등→고등), 외운 단어 기준 진행률
+  const levelSteps: Array<{ id: VocabLevel; label: string; title: string }> = [
+    { id: 'elementary', label: 'Step 1', title: '초등 필수' },
+    { id: 'middle', label: 'Step 2', title: '중등 핵심' },
+    { id: 'high', label: 'Step 3', title: '고등 심화' },
+  ];
+  const stepInfos: StepInfo[] = levelSteps.map((ls, idx) => {
+    const items = vocabData.filter((w) => w.level === ls.id);
+    const done = items.filter((w) => memorizedIds.includes(w.id)).length;
+    const prevStep = idx > 0 ? levelSteps[idx - 1] : null;
+    const prevItems = prevStep ? vocabData.filter((w) => w.level === prevStep.id) : [];
+    const prevDone = prevStep ? prevItems.filter((w) => memorizedIds.includes(w.id)).length : 0;
+    const prevPercent = prevItems.length > 0 ? prevDone / prevItems.length : 1;
+    const unlocked = idx === 0 || prevPercent >= 0.8;
+    return {
+      id: ls.id,
+      label: ls.label,
+      title: ls.title,
+      total: items.length,
+      done,
+      unlocked,
+      isCurrent: selectedLevel === ls.id,
+    };
+  });
+  const handleSelectStep = (stepId: string) => {
+    setSelectedLevel(stepId as VocabLevel);
+    setSelectedDay(1);
+    setPage(1);
+    setCardIndex(0);
+  };
+
+  // 자유 학습 모드: ON이면 80% 잠금 없이 모든 레벨解放
+  const [freeMode, setFreeMode] = useState<boolean>(() => loadSaved('vocab_free_mode', false));
+  useEffect(() => { try { localStorage.setItem('vocab_free_mode', JSON.stringify(freeMode)); } catch {} }, [freeMode]);
 
   // 플래시카드 단축키 지원 (Space: 뒤집기, ArrowLeft: 이전, ArrowRight: 다음, M: 외움 토글, S: 발음)
   useEffect(() => {
@@ -228,7 +311,7 @@ export const VocabView: React.FC<VocabViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Visual Header Banner */}
-      <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-blue-900 rounded-3xl p-4 sm:p-7 text-white shadow-xl">
+      <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-blue-900 rounded-3xl p-3.5 sm:p-5 text-white shadow-xl">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
@@ -331,6 +414,20 @@ export const VocabView: React.FC<VocabViewProps> = ({
             style={{ width: `${progressPercent}%` }}
           />
         </div>
+      </div>
+
+      {/* 스텝업 진행률 (레벨별 3단계) */}
+      <div className="bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs">
+        <div className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-3">
+          단계별 진행 (외운 기준 80% 시 다음 단계解放)
+        </div>
+        <StepProgressBar
+          steps={stepInfos}
+          onSelectStep={handleSelectStep}
+          accentColor="amber"
+          freeMode={freeMode}
+          onToggleFreeMode={() => setFreeMode((v) => !v)}
+        />
       </div>
 
       {/* DAY SELECTOR & DAILY GOAL BAR */}
@@ -934,18 +1031,20 @@ export const VocabView: React.FC<VocabViewProps> = ({
           </div>
 
           {/* Keyboard shortcut tips */}
-          <div className="flex items-center justify-center gap-4 text-[11px] text-slate-400 pt-2">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] text-slate-400 pt-2">
             <span className="flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded font-mono text-[10px]">Space</kbd> 뒤집기
+              <kbd className="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded font-mono text-[10px]">Space</kbd> 뜻/예문 토글
             </span>
             <span className="flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded font-mono text-[10px]">← / →</kbd> 이동
+              <kbd className="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded font-mono text-[10px]">1</kbd> 모름
+              <kbd className="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded font-mono text-[10px]">2</kbd> 애매함
+              <kbd className="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded font-mono text-[10px]">3</kbd> 외움
             </span>
             <span className="flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded font-mono text-[10px]">M</kbd> 외움 체크
+              <kbd className="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded font-mono text-[10px]">R</kbd> 발음 듣기
             </span>
             <span className="flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded font-mono text-[10px]">S</kbd> 발음
+              <kbd className="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded font-mono text-[10px]">← / →</kbd> 이전/다음
             </span>
           </div>
         </div>

@@ -139,7 +139,7 @@ export const opicQuestions7: OpicQuestion[] = [
     keyPhrases: ['At first I wanted to...', 'But then I realized...', 'Now I...'],
     sampleAnswers: [
       { level: 'basic', text: 'At first I wanted to be a teacher, but now I want to work at a company.', korean: '처음엔 선생님이 되고 싶었는데, 지금은 회사에 다니고 싶어요.' },
-      { level: 'advanced', text: 'At first I was determined to become a doctor because my parents suggested it and it seemed stable. But after volunteering at a hospital last summer, I realized I get extremely stressed in emergency situations, and I actually enjoy creative work much more. Now I am planning to work in marketing, and I feel much more confident about my future because this decision is truly mine.', korean: '처음엔 부모님이 권유도 하시고 안정적으로 보여서 의사가 되겠다고 다짐했어요. 근데 작년 여름에 병원에서 봉사해 보고 나니 응급 상황에서 너무 긴장되고, 오히려 창의적인 일이 더 재밌다는 걸 알았어요. 지금은 마케팅 분야에서 일할 계획이에요. 제가 직접 내린 결정이라서 미래가 훨씬 자신 있게 느껴져요.' },
+      { level: 'advanced', text: 'At first I was determined to become a doctor because my parents suggested it and it seemed stable. But after volunteering at a hospital last summer, I realized I get extremely 스트레스sed in emergency situations, and I actually enjoy creative work much more. Now I am planning to work in marketing, and I feel much more confident about my future because this decision is truly mine.', korean: '처음엔 부모님이 권유도 하시고 안정적으로 보여서 의사가 되겠다고 다짐했어요. 근데 작년 여름에 병원에서 봉사해 보고 나니 응급 상황에서 너무 긴장되고, 오히려 창의적인 일이 더 재밌다는 걸 알았어요. 지금은 마케팅 분야에서 일할 계획이에요. 제가 직접 내린 결정이라서 미래가 훨씬 자신 있게 느껴져요.' },
     ],
     tip: '처음 계획, 전환 계기(구체적인 경험), 지금의 확신.' },
 ];

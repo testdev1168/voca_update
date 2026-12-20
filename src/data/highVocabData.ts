@@ -6858,7 +6858,7 @@ export const highVocabData: WordItem[] = [
     meaning: '침착, 평정심',
     level: 'high',
     partOfSpeech: '명사',
-    exampleSentence: 'She maintained poise and equanimity throughout the stressful trial.',
+    exampleSentence: 'She maintained poise and equanimity throughout the 스트레스sful trial.',
     exampleKorean: '그녀는 극심한 스트레스가 가중되는 재판 과정 내내 흐트러짐 없는 품격과 평정심을 유지했다.',
   },
   {
@@ -8073,7 +8073,7 @@ export const highVocabData: WordItem[] = [
     meaning: '엄격한, 철저한',
     level: 'high',
     partOfSpeech: '형용사',
-    exampleSentence: 'Spaceflight equipment must pass rigorous stress testing before boarding orbital rockets.',
+    exampleSentence: 'Spaceflight equipment must pass rigorous 스트레스s testing before boarding orbital rockets.',
     exampleKorean: '우주 비행선에 탑재되는 모든 정밀 장비는 궤도 로켓에 실리기 전 극한의 환경을 견디는 철저하고 엄격한 내구성 검사를 거쳐야 한다.',
   },
   {

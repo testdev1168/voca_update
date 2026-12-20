@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, Suspense, lazy } from 'react';
 import { allChapters } from './data/allChapters';
 import { QuizQuestion } from './types';
 import { Header } from './components/common/Header';
@@ -10,17 +10,15 @@ import { BookmarksView } from './components/chapter/BookmarksView';
 import { VocabView } from './components/vocab/VocabView';
 import { CurriculumView } from './components/chapter/CurriculumView';
 import { SidebarTree } from './components/navigation/SidebarTree';
-import { BottomNav } from './components/common/BottomNav';
+import { BottomNav, NavPreset } from './components/common/BottomNav';
+import { ToastProvider } from './components/common/Toast';
 import { OnboardingModal } from './components/common/OnboardingModal';
 import { InstallBanner, BeforeInstallPromptEvent } from './components/common/InstallBanner';
 import { ReviewView } from './components/review/ReviewView';
 import { SearchView } from './components/search/SearchView';
 import { DictationSection } from './components/study/DictationSection';
 import { StudyStatsWidget } from './components/stats/StudyStatsWidget';
-import { OpicView } from './components/opic/OpicView';
-import { ListeningView } from './components/listening/ListeningView';
-import { ReadingView } from './components/reading/ReadingView';
-import { Mic, Music, BookOpenText } from 'lucide-react';
+import { HomeView } from './components/home/HomeView';
 import { useSpeech } from './hooks/useSpeech';
 import { useStorage } from './hooks/useStorage';
 import { useReview } from './hooks/useReview';
@@ -28,17 +26,22 @@ import { useStudyStats } from './hooks/useStudyStats';
 import { vocabData } from './data/vocabData';
 import { Headphones, Pause, Sparkles, ArrowLeft, ArrowRight } from 'lucide-react';
 
+// 무거운 탭 지연 로딩 (초기 번들 경량화): 홈 진입 시 바로 로드되지 않음
+const OpicView = lazy(() => import('./components/opic/OpicView').then((m) => ({ default: m.OpicView })));
+const ListeningView = lazy(() => import('./components/listening/ListeningView').then((m) => ({ default: m.ListeningView })));
+const ReadingView = lazy(() => import('./components/reading/ReadingView').then((m) => ({ default: m.ReadingView })));
+
 export const App: React.FC = () => {
   // 새로고침해도 마지막 화면 유지: 현재 탭을 localStorage에 저장
-  type View = 'study' | 'bookmarks' | 'overview' | 'vocab' | 'curriculum' | 'review' | 'search' | 'opic' | 'listening' | 'reading';
+  type View = 'home' | 'study' | 'bookmarks' | 'overview' | 'vocab' | 'curriculum' | 'review' | 'search' | 'opic' | 'listening' | 'reading';
   const [currentView, setCurrentView] = useState<View>(() => {
     try {
       const saved = localStorage.getItem('kang_view');
-      if (saved && ['study', 'bookmarks', 'overview', 'vocab', 'curriculum', 'review', 'search', 'opic', 'listening', 'reading'].includes(saved)) {
+      if (saved && ['home', 'study', 'bookmarks', 'overview', 'vocab', 'curriculum', 'review', 'search', 'opic', 'listening', 'reading'].includes(saved)) {
         return saved as View;
       }
     } catch { /* ignore */ }
-    return 'curriculum';
+    return 'home';
   });
   useEffect(() => {
     try { localStorage.setItem('kang_view', currentView); } catch { /* ignore */ }
@@ -368,6 +371,7 @@ export const App: React.FC = () => {
   };
 
   return (
+    <ToastProvider>
     <div className="min-h-screen bg-slate-50 flex flex-col font-sans pb-20 md:pb-6">
       <Header
         currentView={currentView}
@@ -375,7 +379,6 @@ export const App: React.FC = () => {
           stop();
           setCurrentView(v);
         }}
-        bookmarkCount={bookmarks.length}
         dueReviewCount={dueReviewCount}
         completedCount={completedSentences.length + completedQuizzes.length}
         totalSentences={allSentences.length + totalQuizzes}
@@ -387,37 +390,10 @@ export const App: React.FC = () => {
         resumeLabel={lastStudyLabel?.label}
       />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-6">
-        {/* VIEW 0: 2주/4주/8주 길라잡이 커리큘럼 로드맵 */}
-        {currentView === 'curriculum' && (
+      <main className="flex-1 max-w-[1400px] w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-6">
+        {/* VIEW 0: 홈 대시보드 (6개 영역 카드) */}
+        {currentView === 'home' && (
           <div className="space-y-6">
-            {/* 확장 기능 바로가기 (모바일 하단바에 다 들어가지 않아 здесь 배치) */}
-            <div className="grid grid-cols-3 gap-2.5">
-              <button
-                onClick={() => { stop(); setCurrentView('opic'); window.scrollTo(0, 0); }}
-                className="flex flex-col items-center gap-1.5 p-3.5 rounded-2xl bg-purple-50 border border-purple-200 hover:bg-purple-100 transition-colors"
-              >
-                <Mic className="w-5 h-5 text-purple-600" />
-                <span className="text-[11px] font-black text-purple-800">오픽 스피킹</span>
-                <span className="text-[9px] text-purple-500/80 font-semibold">IM/IH 8주질문</span>
-              </button>
-              <button
-                onClick={() => { stop(); setCurrentView('listening'); window.scrollTo(0, 0); }}
-                className="flex flex-col items-center gap-1.5 p-3.5 rounded-2xl bg-sky-50 border border-sky-200 hover:bg-sky-100 transition-colors"
-              >
-                <Music className="w-5 h-5 text-sky-600" />
-                <span className="text-[11px] font-black text-sky-800">리스닝</span>
-                <span className="text-[9px] text-sky-500/80 font-semibold">가사 빈칸 맞히기</span>
-              </button>
-              <button
-                onClick={() => { stop(); setCurrentView('reading'); window.scrollTo(0, 0); }}
-                className="flex flex-col items-center gap-1.5 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 transition-colors"
-              >
-                <BookOpenText className="w-5 h-5 text-emerald-600" />
-                <span className="text-[11px] font-black text-emerald-800">독해</span>
-                <span className="text-[9px] text-emerald-500/80 font-semibold">지문 10편 +질문</span>
-              </button>
-            </div>
             <StudyStatsWidget
               todaySeconds={todaySeconds}
               todayPercent={todayPercent}
@@ -428,18 +404,30 @@ export const App: React.FC = () => {
               last7Days={last7Days}
               totalSeconds={totalSeconds}
             />
-            <CurriculumView
-              onSelectUnit={goToUnit}
-              lastStudy={lastStudyLabel}
-              onShowHelp={() => setShowOnboarding(true)}
-              onOpenVocabDay={(dayNumber) => {
-                stop();
-                setVocabDay(dayNumber);
-                setCurrentView('vocab');
-                window.scrollTo(0, 0);
-              }}
+            <HomeView
+              onViewChange={(v) => { stop(); setCurrentView(v); window.scrollTo(0, 0); }}
+              onResumeStudy={lastStudyLabel ? () => goToUnit(lastStudyLabel.chapterId, lastStudyLabel.unitId) : undefined}
+              resumeLabel={lastStudyLabel?.label}
+              dueReviewCount={dueReviewCount}
+              bookmarkCount={bookmarks.length}
+              streak={streak}
             />
           </div>
+        )}
+
+        {/* VIEW 0-1: 문법 길라잡이 커리큘럼 (홈에서 진입) */}
+        {currentView === 'curriculum' && (
+          <CurriculumView
+            onSelectUnit={goToUnit}
+            lastStudy={lastStudyLabel}
+            onShowHelp={() => setShowOnboarding(true)}
+            onOpenVocabDay={(dayNumber) => {
+              stop();
+              setVocabDay(dayNumber);
+              setCurrentView('vocab');
+              window.scrollTo(0, 0);
+            }}
+          />
         )}
 
         {/* VIEW 1: Unit Study with Sidebar Tree */}
@@ -638,44 +626,89 @@ export const App: React.FC = () => {
           />
         )}
 
-        {/* VIEW 7: 오픽 스피킹 */}
+        {/* VIEW 7: 오픽 스피킹 (지연 로딩) */}
         {currentView === 'opic' && (
-          <OpicView
-            onSpeak={speak}
-            isPlaying={isPlaying}
-            playingText={currentText}
-          />
+          <Suspense fallback={<div className="flex items-center justify-center py-20 text-slate-400 text-sm font-bold">오픽 로딩 중...</div>}>
+            <OpicView
+              onSpeak={speak}
+              isPlaying={isPlaying}
+              playingText={currentText}
+            />
+          </Suspense>
         )}
 
-        {/* VIEW 8: 리스닝 (팝송 가사) */}
+        {/* VIEW 8: 리스닝 (지연 로딩) */}
         {currentView === 'listening' && (
-          <ListeningView
-            onSpeak={speak}
-            isPlaying={isPlaying}
-            playingText={currentText}
-            isAutoPlaying={isAutoPlaying}
-            autoPlayIndex={autoPlayIndex}
-            onAutoPlay={startAutoPlay}
-            onStopAutoPlay={stop}
-          />
+          <Suspense fallback={<div className="flex items-center justify-center py-20 text-slate-400 text-sm font-bold">리스닝 로딩 중...</div>}>
+            <ListeningView
+              onSpeak={speak}
+              isPlaying={isPlaying}
+              playingText={currentText}
+              isAutoPlaying={isAutoPlaying}
+              autoPlayIndex={autoPlayIndex}
+              onAutoPlay={startAutoPlay}
+              onStopAutoPlay={stop}
+              onAddToSRS={(word, meaning) => {
+                registerReview(`word-${word}`);
+                try {
+                  const key = 'kang_srs_words';
+                  const saved = localStorage.getItem(key);
+                  const arr = saved ? JSON.parse(saved) : [];
+                  if (!arr.find((w: { word: string }) => w.word === word)) {
+                    arr.push({ word, meaning, addedAt: Date.now() });
+                    localStorage.setItem(key, JSON.stringify(arr));
+                  }
+                } catch {}
+                return true;
+              }}
+            />
+          </Suspense>
         )}
 
-        {/* VIEW 9: 독해 */}
+        {/* VIEW 9: 독해 (지연 로딩) */}
         {currentView === 'reading' && (
-          <ReadingView
-            onSpeak={speak}
-            isPlaying={isPlaying}
-            playingText={currentText}
-          />
+          <Suspense fallback={<div className="flex items-center justify-center py-20 text-slate-400 text-sm font-bold">독해 로딩 중...</div>}>
+            <ReadingView
+              onSpeak={speak}
+              isPlaying={isPlaying}
+              playingText={currentText}
+              onAddToSRS={(word, meaning) => {
+                registerReview(`word-${word}`);
+                try {
+                  const key = 'kang_srs_words';
+                  const saved = localStorage.getItem(key);
+                  const arr = saved ? JSON.parse(saved) : [];
+                  if (!arr.find((w: { word: string }) => w.word === word)) {
+                    arr.push({ word, meaning, addedAt: Date.now() });
+                    localStorage.setItem(key, JSON.stringify(arr));
+                  }
+                } catch {}
+                return true;
+              }}
+            />
+          </Suspense>
         )}
       </main>
 
-      {/* 모바일 하단 내비게이션 바 */}
+      {/* 모바일 하단 내비게이션 바: 현재 뷰에 따라 메뉴 구성이 바뀜 */}
       <BottomNav
         currentView={currentView}
-        onViewChange={(v) => {
+        onNavigate={(preset: NavPreset) => {
           stop();
-          setCurrentView(v);
+          // 프리셋에 storage 값이 있으면 localStorage에 저장 (뷰 진입 시 해당 필터로 초기화됨)
+          if (preset.storage) {
+            for (const [key, value] of Object.entries(preset.storage)) {
+              try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* ignore */ }
+            }
+          }
+          // vocabDay 프리셋 처리: vocab 뷰 진입 시 특정 Day로 바로 이동
+          if (preset.view === 'vocab' && preset.storage && 'vocab_day' in preset.storage) {
+            setVocabDay(Number(preset.storage.vocab_day));
+          } else if (preset.view !== 'vocab') {
+            setVocabDay(null);
+          }
+          setCurrentView(preset.view);
+          window.scrollTo(0, 0);
         }}
         bookmarkCount={bookmarks.length}
         dueReviewCount={dueReviewCount}
@@ -694,6 +727,7 @@ export const App: React.FC = () => {
         />
       )}
     </div>
+    </ToastProvider>
   );
 };
 export default App;

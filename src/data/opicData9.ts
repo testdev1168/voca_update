@@ -52,7 +52,7 @@ export const opicQuestions9: OpicQuestion[] = [
   ], tip: '양면을 다 말하고 균형 잡힌.' },
   { id: 'opic-151', level: 'IM', category: '건강', week: 7, question: 'What is the best way to relax after a hard day?', korean: '힘든 하루 끝에 휴식하는 najlepszy 방법은?', keyPhrases: ['I relax by...', 'It works because...', 'I also...'], sampleAnswers: [
     { level: 'basic', text: 'I relax by listening to music. It works because music calms me down. I also take a warm shower.', korean: '음악 들으면서 쉬어요. 마음이 편안해져서요. 따뜻한 샤워도 해요.' },
-    { level: 'advanced', text: 'I relax by listening to music while taking a walk. It works because moving my body releases stress. I also call my family, because hearing their voices makes me feel safe.', korean: '산책하면서 음악 듣는 걸로 쉬어요. 몸을 움직이면 스트레스가 풀려서요. 가족한테 전화도 해요. 목소리를 들으면 마음이 편하거든요.' },
+    { level: 'advanced', text: 'I relax by listening to music while taking a walk. It works because moving my body releases 스트레스s. I also call my family, because hearing their voices makes me feel safe.', korean: '산책하면서 음악 듣는 걸로 쉬어요. 몸을 움직이면 스트레스가 풀려서요. 가족한테 전화도 해요. 목소리를 들으면 마음이 편하거든요.' },
   ], tip: '구체적 휴식법 2가지 + 각각의 효과.' },
   { id: 'opic-152', level: 'IH', category: '환경', week: 7, question: 'What can individuals do to protect the environment?', korean: '개인이을 보호하기 위해 할 수 있나요?', keyPhrases: ['Individuals can...', 'For example...', 'If everyone...'], sampleAnswers: [
     { level: 'basic', text: 'Individuals can use less plastic. For example, we can bring our own cups. If everyone did this, trash would decrease.', korean: '개인이 플라스틱을 덜 쓸 수 있어요. eigene 텀블러를고 다니는 것처럼요. 다들 이렇게 하면 쓰레기가 줄 거예요.' },
@@ -82,9 +82,9 @@ export const opicQuestions9: OpicQuestion[] = [
     { level: 'basic', text: 'I remember a watch from my dad. I got it on my birthday. I still wear it because it means a lot.', korean: '아빠가 주신 시계가 기억나요. 생일에 받았어요. 소중해서 아직도 차요.' },
     { level: 'advanced', text: 'I remember a handwritten letter from my best friend on graduation day. I still keep it in my drawer because her words gave me courage during hard times.', korean: '식 날 절친이 손편지를 줬는데 아직도 기억나요. 서랍에 간직하고 있어요. 힘들 때 그 말이 큰 용기가 됐거든요.' },
   ], tip: '선물 + 언제 받았는지 + 지금도 간직하는 이유.' },
-  { id: 'opic-159', level: 'IM', category: '스트레스', week: 5, question: 'When do you usually feel the most stressed?', korean: '언제 가장 스트레스를 받나요?', keyPhrases: ['I feel stressed when...', 'For example...', 'To deal with it, I...'], sampleAnswers: [
-    { level: 'basic', text: 'I feel stressed when I have many exams. For example, during exam week. To deal with it, I exercise.', korean: '시험이 많을 때요. 시험 기간 같은 때요. 풀려면 운동해요.' },
-    { level: 'advanced', text: 'I feel the most stressed right before exams, when everything piles up. For example, last semester I had three projects and two exams in one week. To deal with it, I make a list and do one thing at a time.', korean: '모든 게 한꺼번에 쏟아질 때, 직전이 제일 스트레스받아요. 예를 들어 지난 학기에 프로젝트 세 개와 두 개가 한 주에 몰렸거든요. 그럴 땐 목록을 만들어서 하나씩 처리해요.' },
+  { id: 'opic-159', level: 'IM', category: '스트레스', week: 5, question: 'When do you usually feel the most 스트레스sed?', korean: '언제 가장 스트레스를 받나요?', keyPhrases: ['I feel 스트레스sed when...', 'For example...', 'To deal with it, I...'], sampleAnswers: [
+    { level: 'basic', text: 'I feel 스트레스sed when I have many exams. For example, during exam week. To deal with it, I exercise.', korean: '시험이 많을 때요. 시험 기간 같은 때요. 풀려면 운동해요.' },
+    { level: 'advanced', text: 'I feel the most 스트레스sed right before exams, when everything piles up. For example, last semester I had three projects and two exams in one week. To deal with it, I make a list and do one thing at a time.', korean: '모든 게 한꺼번에 쏟아질 때, 직전이 제일 스트레스받아요. 예를 들어 지난 학기에 프로젝트 세 개와 두 개가 한 주에 몰렸거든요. 그럴 땐 목록을 만들어서 하나씩 처리해요.' },
   ], tip: '스트레스 상황 + 구체적 예 + 대처법.' },
   { id: 'opic-160', level: 'IH', category: '목표', week: 6, question: 'What is something you want to achieve this year?', korean: '올해 이루고 싶은 것이 있나요?', keyPhrases: ['This year, I want to...', 'I will...', 'I hope to...'], sampleAnswers: [
     { level: 'basic', text: 'This year, I want to read more books. I will read one book every month. I hope to become a better reader.', korean: '올해는 책을 더 많이 읽고 싶어요. 한 달에 한 권씩 읽을 거예요. 더 나은 독자가 되고 싶어요.' },
@@ -115,7 +115,7 @@ export const opicQuestions9: OpicQuestion[] = [
     { level: 'advanced', text: 'I think cities will become greener with more electric cars and rooftop gardens. For example, Seoul is already planting trees on buildings. It will be cleaner and cooler in summer.', korean: '전기차와 옥상 정원이 늘면서 도시가 더 친환경적으로할 것 같아요. 서울도 벌써 건물에 나무를 심고 있잖아요. 여름에 더 깨끗하고 시원해지겠죠.' },
   ], tip: '미래 + 예시 + 기대 효과.' },
   { id: 'opic-167', level: 'IM', category: '취미', week: 5, question: 'What hobby do you spend the most time on?', korean: '가장 시간을 많이 쓰는 취미는?', keyPhrases: ['I spend the most time on...', 'Because...', 'I usually...'], sampleAnswers: [
-    { level: 'basic', text: 'I spend the most time on playing games. Because it is fun and relaxing. I usually play for an hour after dinner.', korean: '게임에 시간을 제일 많이 써요. 재밌고 stres 풀려서요. 보통 저녁 먹고 한 시간쯤 해요.' },
+    { level: 'basic', text: 'I spend the most time on playing games. Because it is fun and relaxing. I usually play for an hour after dinner.', korean: '게임에 시간을 제일 많이 써요. 재밌고 스트레스 풀려서요. 보통 저녁 먹고 한 시간쯤 해요.' },
     { level: 'advanced', text: 'I spend the most time on playing online games with my friends. Because it is the best way to relax together after class. I usually play for about an hour after dinner.', korean: '친구들과 하는 온라인 게임에 시간을 제일 많이 써요. 수업 끝나고 함께 쉬기 의 방법이라서요. 보통 저녁 먹고 한 시간쯤 해요.' },
   ], tip: '취미 + 이유 + 얼마나 하는지.' },
   { id: 'opic-168', level: 'IH', category: '목표', week: 6, question: 'What do you hope to be doing ten years from now?', korean: '10년 후에는 하고 있을 것 같으세요?', keyPhrases: ['Ten years from now, I hope to...', 'I want to...', 'It would be great if...'], sampleAnswers: [

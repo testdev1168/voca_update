@@ -242,7 +242,7 @@ export const extraMidVocab2: WordItem[] = [
   { id: 'xmid2-238', word: 'convenient', meaning: '편리한', level: 'middle', partOfSpeech: '형용사', exampleSentence: 'This app is very convenient.', exampleKorean: '이 앱은 매우 편리하다.' },
   { id: 'xmid2-239', word: 'convince', meaning: '설득하다', level: 'middle', partOfSpeech: '동사', exampleSentence: 'He convinced me to join.', exampleKorean: '나를 설득해서 합류하게 했다.' },
   { id: 'xmid2-240', word: 'cooperate', meaning: '협력하다', level: 'middle', partOfSpeech: '동사', exampleSentence: 'The two countries cooperate closely.', exampleKorean: '두 나라는 긴밀히 협력한다.' },
-  { id: 'xmid2-241', word: 'cope', meaning: '대처하다', level: 'middle', partOfSpeech: '동사', exampleSentence: 'She copes well with stress.', exampleKorean: '그녀는 스트레스를 잘 이겨낸다.' },
+  { id: 'xmid2-241', word: 'cope', meaning: '대처하다', level: 'middle', partOfSpeech: '동사', exampleSentence: 'She copes well with 스트레스s.', exampleKorean: '그녀는 스트레스를 잘 이겨낸다.' },
   { id: 'xmid2-242', word: 'correct', meaning: '옳은', level: 'middle', partOfSpeech: '형용사', exampleSentence: 'That is the correct answer.', exampleKorean: '정답이다.' },
   { id: 'xmid2-243', word: 'cottage', meaning: '오두막', level: 'middle', partOfSpeech: '명사', exampleSentence: 'They live in a small cottage by the lake.', exampleKorean: '호숫가의 작은 오두막에 산다.' },
   { id: 'xmid2-244', word: 'courage', meaning: '용기', level: 'middle', partOfSpeech: '명사', exampleSentence: 'It takes courage to speak in public.', exampleKorean: '사람들 앞에서 말하려면 용기가 필요하다.' },

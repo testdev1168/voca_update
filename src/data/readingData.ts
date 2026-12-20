@@ -25,6 +25,36 @@ import { readingPassages24 } from './readingData24';
 import { readingPassages25 } from './readingData25';
 import { readingPassages26 } from './readingData26';
 import { readingPassages27 } from './readingData27';
+import { readingPassages28 } from './readingData28';
+import { readingPassages29 } from './readingData29';
+import { readingPassages30 } from './readingData30';
+import { readingPassages31 } from './readingData31';
+import { readingPassages32 } from './readingData32';
+import { readingPassages33 } from './readingData33';
+import { readingPassages34 } from './readingData34';
+import { readingPassages35 } from './readingData35';
+import { readingPassages36 } from './readingData36';
+import { readingPassages37 } from './readingData37';
+import { readingPassages38 } from './readingData38';
+import { readingPassages39 } from './readingData39';
+import { readingPassages40 } from './readingData40';
+import { readingPassages41 } from './readingData41';
+import { readingPassages42 } from './readingData42';
+import { readingPassages43 } from './readingData43';
+import { readingPassages44 } from './readingData44';
+import { readingPassages45 } from './readingData45';
+import { readingPassages46 } from './readingData46';
+import { readingPassages47 } from './readingData47';
+import { readingPassages48 } from './readingData48';
+import { readingPassages49 } from './readingData49';
+import { readingPassages50 } from './readingData50';
+import { readingPassages51 } from './readingData51';
+import { readingPassages52 } from './readingData52';
+import { readingPassages53 } from './readingData53';
+import { readingPassages54 } from './readingData54';
+import { readingPassages55 } from './readingData55';
+import { readingPassages56 } from './readingData56';
+import { readingPassages57 } from './readingData57';
 
 const readingPassagesBase: ReadingPassage[] = [
   {
@@ -39,7 +69,7 @@ const readingPassagesBase: ReadingPassage[] = [
   },
   {
     id: 'read-02', level: 'easy', title: 'The Library Cat',
-    passage: `In a small town, there is a library with a special resident: a cat named Miso. Miso is orange and very friendly. Every day, she sleeps on the warm windowsill in the reading room. Children come to the library after school, and they always look for Miso first. She lets them pet her while they read their books. The librarian says Miso makes the library feel like home. Studies show that pets can reduce stress, and Miso proves it every day. Last year, the town even held a festival for her birthday. Hundreds of people came to celebrate the little cat who loves books`,
+    passage: `In a small town, there is a library with a special resident: a cat named Miso. Miso is orange and very friendly. Every day, she sleeps on the warm windowsill in the reading room. Children come to the library after school, and they always look for Miso first. She lets them pet her while they read their books. The librarian says Miso makes the library feel like home. Studies show that pets can reduce 스트레스s, and Miso proves it every day. Last year, the town even held a festival for her birthday. Hundreds of people came to celebrate the little cat who loves books`,
     koreanSummary: '작은 마을 도서관에는 미소라는 이름의 고양이가 산다는 아이들은 방과후 미소를 찾아와 책을 읽으며 그녀를 쓰다듬는다는 작년에는 미소의 생일 축제까지 열렸다고 한다는',
     questions: [
       { id: 'r02-q1', question: 'Where does Miso sleep?', options: ['On a chair', 'On the windowsill', 'Under the desk', 'On the bookshelf'], answerIndex: 1, explanation: '"sleeps on the warm windowsill"이라고 했습니다는' },
@@ -129,5 +159,5 @@ const readingPassagesBase: ReadingPassage[] = [
   },
 ];
 
-// 전체 지문 합치기 (총 600편)
-export const readingPassages: ReadingPassage[] = [...readingPassagesBase, ...readingPassages2, ...readingPassages3, ...readingPassages4, ...readingPassages5, ...readingPassages6, ...readingPassages7, ...readingPassages8, ...readingPassages9, ...readingPassages10, ...readingPassages11, ...readingPassages12, ...readingPassages13, ...readingPassages14, ...readingPassages15, ...readingPassages16, ...readingPassages18, ...readingPassages19, ...readingPassages20, ...readingPassages21, ...readingPassages22, ...readingPassages23, ...readingPassages24, ...readingPassages25, ...readingPassages26, ...readingPassages27];
+// 전체 지문 합치기 (총 800편)
+export const readingPassages: ReadingPassage[] = [...readingPassagesBase, ...readingPassages2, ...readingPassages3, ...readingPassages4, ...readingPassages5, ...readingPassages6, ...readingPassages7, ...readingPassages8, ...readingPassages9, ...readingPassages10, ...readingPassages11, ...readingPassages12, ...readingPassages13, ...readingPassages14, ...readingPassages15, ...readingPassages16, ...readingPassages18, ...readingPassages19, ...readingPassages20, ...readingPassages21, ...readingPassages22, ...readingPassages23, ...readingPassages24, ...readingPassages25, ...readingPassages26, ...readingPassages27, ...readingPassages28, ...readingPassages29, ...readingPassages30, ...readingPassages31, ...readingPassages32, ...readingPassages33, ...readingPassages34, ...readingPassages35, ...readingPassages36, ...readingPassages37, ...readingPassages38, ...readingPassages39, ...readingPassages40, ...readingPassages41, ...readingPassages42, ...readingPassages43, ...readingPassages44, ...readingPassages45, ...readingPassages46, ...readingPassages47, ...readingPassages48, ...readingPassages49, ...readingPassages50, ...readingPassages51, ...readingPassages52, ...readingPassages53, ...readingPassages54, ...readingPassages55, ...readingPassages56, ...readingPassages57];

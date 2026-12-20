@@ -27,7 +27,7 @@ export const poemSongs2: LyricSong[] = [
   },
   {
     id: 'poem-16',
-    title: 'To His Coy Mistress',
+    title: 'To His Coy Mi스트레스s',
     artist: 'Andrew Marvell',
     level: 'hard',
     note: '시간의 흐름과 인생의 덧없음을 노래한 마블의 대표작 앞부분. 지금 이 순간을 소중히 여기라는 뜻을 담고 있다.',

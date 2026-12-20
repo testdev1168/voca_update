@@ -60,7 +60,7 @@ export function useStudyStats() {
   const todayKey = dateKey();
   const todaySeconds = studyLog[todayKey] ?? 0;
   const goalSeconds = dailyGoalMinutes * 60;
-  const todayPercent = goalSeconds > 0 ? Math.min(100, Math.round((todaySeconds / goalSeconds) * 100)) : 0;
+  const todayPercent = todaySeconds <= 0 ? 0 : (goalSeconds > 0 ? Math.min(100, Math.round((todaySeconds / goalSeconds) * 100)) : 0);
   const goalAchieved = todaySeconds >= goalSeconds;
 
   // 연속 학습일 계산: 오늘을 포함해 어제까지 끊기지 않고 학습했는지

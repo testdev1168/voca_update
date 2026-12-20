@@ -7,7 +7,7 @@ export const extraHighVocab3: WordItem[] = [
   { id: 'xhigh3-003', word: 'distinct', meaning: '뚜렷한', level: 'high', partOfSpeech: '형용사', exampleSentence: 'There is a distinct difference.', exampleKorean: '뚜렷한 차이가 있다.' },
   { id: 'xhigh3-004', word: 'distort', meaning: '왜곡하다', level: 'high', partOfSpeech: '동사', exampleSentence: 'The media distorted the facts.', exampleKorean: '미디어가 사실을 왜곡했다.' },
   { id: 'xhigh3-005', word: 'distract', meaning: '산만하게 하다', level: 'high', partOfSpeech: '동사', exampleSentence: 'Noise distracts me.', exampleKorean: '소음이 나를 산만하게 한다.' },
-  { id: 'xhigh3-006', word: 'distress', meaning: '고통', level: 'high', partOfSpeech: '명사', exampleSentence: 'The news caused great distress.', exampleKorean: '그 소식은 큰 고통을 줬다.' },
+  { id: 'xhigh3-006', word: 'di스트레스s', meaning: '고통', level: 'high', partOfSpeech: '명사', exampleSentence: 'The news caused great di스트레스s.', exampleKorean: '그 소식은 큰 고통을 줬다.' },
   { id: 'xhigh3-007', word: 'distribute', meaning: '분배하다', level: 'high', partOfSpeech: '동사', exampleSentence: 'They distribute food to the poor.', exampleKorean: '가난한 사람들에게 음식을 분배한다.' },
   { id: 'xhigh3-008', word: 'disturb', meaning: '방해하다', level: 'high', partOfSpeech: '동사', exampleSentence: 'Sorry to disturb you.', exampleKorean: '방해해서 미안합니다.' },
   { id: 'xhigh3-009', word: 'diverse', meaning: '다양한', level: 'high', partOfSpeech: '형용사', exampleSentence: 'The city has a diverse population.', exampleKorean: '그 도시는 다양한 인구를 가졌다.' },

@@ -3,8 +3,18 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 export function useSpeech() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentText, setCurrentText] = useState<string | null>(null);
-  const [rate, setRate] = useState<number>(1.0);
+  const [rate, setRate] = useState<number>(() => {
+    try {
+      const saved = localStorage.getItem('kang_speech_rate');
+      return saved ? Number(JSON.parse(saved)) : 1.0;
+    } catch { return 1.0; }
+  });
   const [voice, setVoice] = useState<SpeechSynthesisVoice | null>(null);
+
+  // 전역 배속 변경 시 localStorage 저장 + 모든 재생에即시 반영되도록 rate를 의존성에 포함
+  useEffect(() => {
+    try { localStorage.setItem('kang_speech_rate', JSON.stringify(rate)); } catch {}
+  }, [rate]);
 
   // 연속 재생(쉐도잉 오토플레이) 상태
   const [isAutoPlaying, setIsAutoPlaying] = useState(false);
@@ -19,16 +29,27 @@ export function useSpeech() {
 
     const updateVoices = () => {
       const voices = window.speechSynthesis.getVoices();
-      const enVoice =
-        voices.find(
-          (v) =>
-            v.lang.startsWith('en-US') &&
-            (v.name.includes('Google') || v.name.includes('Natural') || v.name.includes('Samantha'))
-        ) ||
-        voices.find((v) => v.lang.startsWith('en-US')) ||
-        voices.find((v) => v.lang.startsWith('en'));
-      if (enVoice) {
-        setVoice(enVoice);
+      if (voices.length === 0) return;
+
+      // 고품질 음성 우선순위: Neural/Premium/Natural > Google US > Microsoft > Samantha > en-US 기본 > en 전체
+      const score = (v: SpeechSynthesisVoice): number => {
+        const n = v.name.toLowerCase();
+        const lang = v.lang.toLowerCase();
+        if (!lang.startsWith('en')) return -1;
+        let s = 0;
+        if (lang === 'en-us') s += 10;
+        if (n.includes('neural') || n.includes('premium') || n.includes('hd') || n.includes('enhanced')) s += 50;
+        if (n.includes('natural')) s += 40;
+        if (n.includes('google')) s += 35;
+        if (n.includes('samantha') || n.includes('alex') || n.includes('daniel')) s += 30;
+        if (n.includes('microsoft') || n.includes('aria') || n.includes('jenny') || n.includes('guy')) s += 25;
+        if (v.localService) s += 5; // 로컬 서비스(오프라인) 가산점
+        return s;
+      };
+      const sorted = [...voices].sort((a, b) => score(b) - score(a));
+      const best = sorted[0];
+      if (best && score(best) >= 0) {
+        setVoice(best);
       }
     };
 

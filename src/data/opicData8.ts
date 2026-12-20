@@ -74,9 +74,9 @@ export const opicQuestions8: OpicQuestion[] = [
     { level: 'basic', text: 'My happiest memory is a family trip to the beach. I felt happy because we played in the water all day.', korean: '가족과 바다에 간 여행이 가장한 추억이에요. 하루 종일 물놀이를 해서했어요.' },
     { level: 'advanced', text: 'My happiest childhood memory is a summer trip to the beach with my family. I felt happy because we played in the water all day and ate watermelon at sunset. I still remember the taste of that watermelon.', korean: '가족과 바다에 갔던 여름 여행이 가장한 추억이에요. 하루 종일 물놀이하고 일몰에 수박을 먹어서했죠. 그 수박 맛이 아직도 기억나요.' },
   ], tip: '장면 + 그때 + 구체적 디테일(맛/소리/냄새).' },
-  { id: 'opic-137', level: 'IM', category: '스트레스', week: 6, question: 'What do you do when you feel stressed?', korean: '스트레스받을 때 어떻게 하나요?', keyPhrases: ['When I feel stressed, I...', 'It helps me because...', 'I also...'], sampleAnswers: [
-    { level: 'basic', text: 'When I feel stressed, I listen to music. It helps me relax. I also talk to my friends.', korean: '스트레스받으면 음악을 들어요. 긴장이 풀려요. 친구한테 얘기하기도 해요.' },
-    { level: 'advanced', text: 'When I feel stressed, I go for a long walk without my phone. It helps me clear my head. I also write down what is bothering me, because putting it into words makes it feel smaller.', korean: '스트레스받을 땐 휴대폰 없이 오래 걸어요. 머리가 맑아져요. another 고민거리를 종이에 적기도 해요. 말로 쓰면 훨씬 가벼워지거든요.' },
+  { id: 'opic-137', level: 'IM', category: '스트레스', week: 6, question: 'What do you do when you feel 스트레스sed?', korean: '스트레스받을 때 어떻게 하나요?', keyPhrases: ['When I feel 스트레스sed, I...', 'It helps me because...', 'I also...'], sampleAnswers: [
+    { level: 'basic', text: 'When I feel 스트레스sed, I listen to music. It helps me relax. I also talk to my friends.', korean: '스트레스받으면 음악을 들어요. 긴장이 풀려요. 친구한테 얘기하기도 해요.' },
+    { level: 'advanced', text: 'When I feel 스트레스sed, I go for a long walk without my phone. It helps me clear my head. I also write down what is bothering me, because putting it into words makes it feel smaller.', korean: '스트레스받을 땐 휴대폰 없이 오래 걸어요. 머리가 맑아져요. another 고민거리를 종이에 적기도 해요. 말로 쓰면 훨씬 가벼워지거든요.' },
   ], tip: '대처법 2가지 + 각각.' },
   { id: 'opic-138', level: 'IH', category: '목표', week: 8, question: 'What is your goal for next year? How will you achieve it?', korean: '내년? 어떻게 달성할 건가요?', keyPhrases: ['My goal is to...', 'I will...', 'I plan to... every...'], sampleAnswers: [
     { level: 'basic', text: 'My goal is to exercise regularly. I will go to the gym three times a week.', korean: '규칙적으로 운동하는 게예요. 일주일에 세 번 헬스장에 갈 거예요.' },

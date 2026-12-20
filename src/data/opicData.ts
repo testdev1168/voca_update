@@ -8,6 +8,11 @@ import { opicQuestions6 } from './opicData6';
 import { opicQuestions7 } from './opicData7';
 import { opicQuestions8 } from './opicData8';
 import { opicQuestions9 } from './opicData9';
+import { opicQuestions10 } from './opicData10';
+import { opicQuestions11 } from './opicData11';
+import { opicQuestions12 } from './opicData12';
+import { opicQuestions13 } from './opicData13';
+import { opicQuestions14 } from './opicData14';
 
 const opicQuestionsBase: OpicQuestion[] = [
   // 1주차: 자기소개
@@ -26,12 +31,12 @@ const opicQuestionsBase: OpicQuestion[] = [
     id: 'opic-02', level: 'IM', category: '자기소개', week: 1,
     question: 'What do you usually do on weekends?',
     korean: '주말에 주로 뭐 하세요?',
-    keyPhrases: ['On weekends, I 우리를ually...', 'I\'m a big fan of...', 'It helps me relieve stress.'],
+    keyPhrases: ['On weekends, I 우리를ually...', 'I\'m a big fan of...', 'It helps me relieve 스트레스s.'],
     sampleAnswers: [
       { level: 'basic', text: 'On weekends, I usually stay at home and watch Netflix. Sometimes I go out with my friends to eat something delicious.', korean: '주말에는 보통 집에서 넷플릭스를 봐요. 가끔 친구들이랑 나가서 맛있는 걸 먹기도 해요.' },
-      { level: 'advanced', text: 'On weekends, I usually try to recharge my battery. I\'m a big fan of hiking, so I often go to a nearby mountain with my friends. The fresh air helps me relieve stress accumulated during the week. If the weather is bad, I just stay home and read books.', korean: '주말에는 주로충전을 해요. 저는 등산을 정말 좋아해서, 친구들과 가까운 산에 자주 가요. 신선한 공기가 일주일간 쌓인 스트레스를 풀어줘요. 날씨가 안 좋으면 집에서 책을 읽어요.' },
+      { level: 'advanced', text: 'On weekends, I usually try to recharge my battery. I\'m a big fan of hiking, so I often go to a nearby mountain with my friends. The fresh air helps me relieve 스트레스s accumulated during the week. If the weather is bad, I just stay home and read books.', korean: '주말에는 주로충전을 해요. 저는 등산을 정말 좋아해서, 친구들과 가까운 산에 자주 가요. 신선한 공기가 일주일간 쌓인 스트레스를 풀어줘요. 날씨가 안 좋으면 집에서 책을 읽어요.' },
     ],
-    tip: '단순 나열보다 "왜 하는지"를 한 문장 붙이세요. recharge, relieve stress 같은 표현이 점수에 도움됩니다.',
+    tip: '단순 나열보다 "왜 하는지"를 한 문장 붙이세요. recharge, relieve 스트레스s 같은 표현이 점수에 도움됩니다.',
   },
   {
     id: 'opic-03', level: 'IH', category: '자기소개', week: 1,
@@ -108,7 +113,7 @@ const opicQuestionsBase: OpicQuestion[] = [
     keyPhrases: ['I would definitely recommend...', 'The reason is...', 'Anyone can start...'],
     sampleAnswers: [
       { level: 'basic', text: 'Yes, I would recommend cooking. The reason is that everyone has to eat, so it\'s useful.', korean: '네, 요리를 추천할게요. 다들 밥은 먹어야 하니까 실용적이거든요.' },
-      { level: 'advanced', text: 'I would definitely recommend jogging to anyone. The reason is that it requires nothing but a pair of shoes, so anyone can start right away. Please, after a month you\'ll notice you sleep better and feel less stressed. It\'s one of the best habits I\'ve ever built.', korean: '누구에게든 조깅을 적극 추천해요. 신발 한 켤레만 있으면 되니까 바로 시작할 수 있거든요. 게다가 한 달만 해도 잠을 더 잘 자고 스트레스가 덜 느껴질 거예요. 제가 만든 습관 중에 최고예요.' },
+      { level: 'advanced', text: 'I would definitely recommend jogging to anyone. The reason is that it requires nothing but a pair of shoes, so anyone can start right away. Please, after a month you\'ll notice you sleep better and feel less 스트레스sed. It\'s one of the best habits I\'ve ever built.', korean: '누구에게든 조깅을 적극 추천해요. 신발 한 켤레만 있으면 되니까 바로 시작할 수 있거든요. 게다가 한 달만 해도 잠을 더 잘 자고 스트레스가 덜 느껴질 거예요. 제가 만든 습관 중에 최고예요.' },
     ],
     tip: '추천여부 + 실용적 이유 +books beenfit 을 말하세요. "one of the best habits" 같은 평가 문장이 가산점.',
   },
@@ -210,7 +215,7 @@ const opicQuestionsBase: OpicQuestion[] = [
     keyPhrases: ['I believe exercise is important because...', 'Not only... but also...', 'It has a big impact on...'],
     sampleAnswers: [
       { level: 'basic', text: 'I think exercise is important because it keeps me healthy. I feel better after working out.', korean: '건강을 지켜주니까 중요하다고 생각해요. 운동하고 나면 기분이 좋아지거든요.' },
-      { level: 'advanced', text: 'I believe exercise is important because it affects both my body and mind. Not only does it keep me physically fit, but it also reduces stress and improves my sleep. It has a big impact on my overall quality of life, so I try to work out at least three times a week.', korean: '몸과 마음 모두에 영향을 주기 때문이라고 생각해요. 신체적으로 건강할 뿐 아니라 스트레스도 줄이고 잠도 좋아지거든요. 삶의 질 전체에 큰 영향을 주기 때문에 일주일에 세 번은 꼭 운동하려고 해요.' },
+      { level: 'advanced', text: 'I believe exercise is important because it affects both my body and mind. Not only does it keep me physically fit, but it also reduces 스트레스s and improves my sleep. It has a big impact on my overall quality of life, so I try to work out at least three times a week.', korean: '몸과 마음 모두에 영향을 주기 때문이라고 생각해요. 신체적으로 건강할 뿐 아니라 스트레스도 줄이고 잠도 좋아지거든요. 삶의 질 전체에 큰 영향을 주기 때문에 일주일에 세 번은 꼭 운동하려고 해요.' },
     ],
     tip: 'IM/IH 공통질문. "Not only A but also B" 같은 dignité + "quality of life" 같은 추상 표현을 쓰면 IH.',
   },
@@ -239,12 +244,12 @@ const opicQuestionsBase: OpicQuestion[] = [
   },
   {
     id: 'opic-21', level: 'IH', category: '스트레스', week: 7,
-    question: 'What do you usually do when you feel stressed?',
+    question: 'What do you usually do when you feel 스트레스sed?',
     korean: '스트레스를 받을 때 주로 뭐 하세요?',
-    keyPhrases: ['When I feel stressed, I...', 'It helps me...', 'I\'ve found that... works best.'],
+    keyPhrases: ['When I feel 스트레스sed, I...', 'It helps me...', 'I\'ve found that... works best.'],
     sampleAnswers: [
-      { level: 'basic', text: 'When I feel stressed, I listen to music or talk with my friends. It helps me relax.', korean: '스트레스받을 땐 음악을 듣거나 친구랑 얘기해요. 진정되는 데 도움돼요.' },
-      { level: 'advanced', text: 'When I feel stressed, I usually go for a walk in the park near my house. I\'ve found that fresh air and some light exercise work best for clearing my head. If I can\'t go outside, I just lie down and listen to calm music with my eyes closed for about 20 minutes.', korean: '스트레스받을 땐 주로 집 근처 공원에 산책을 나가요. 신선한 공기와 가벼운 운동이 머리를 맑게 하는 데 최고더라고요. 밖에 못 나가면 눈 감고 잔잔한 음악을 20분 정도 들어요.' },
+      { level: 'basic', text: 'When I feel 스트레스sed, I listen to music or talk with my friends. It helps me relax.', korean: '스트레스받을 땐 음악을 듣거나 친구랑 얘기해요. 진정되는 데 도움돼요.' },
+      { level: 'advanced', text: 'When I feel 스트레스sed, I usually go for a walk in the park near my house. I\'ve found that fresh air and some light exercise work best for clearing my head. If I can\'t go outside, I just lie down and listen to calm music with my eyes closed for about 20 minutes.', korean: '스트레스받을 땐 주로 집 근처 공원에 산책을 나가요. 신선한 공기와 가벼운 운동이 머리를 맑게 하는 데 최고더라고요. 밖에 못 나가면 눈 감고 잔잔한 음악을 20분 정도 들어요.' },
     ],
     tip: '기본 대처법 + "제가 느끼기엔 ~이 최고" + 구체적 시간/장소(20분, 공원)까지 말하기.',
   },
@@ -285,7 +290,7 @@ const opicQuestionsBase: OpicQuestion[] = [
 ];
 
 // 전체질문 합치기 (기본 + 추가)
-export const opicQuestions: OpicQuestion[] = [...opicQuestionsBase, ...opicQuestions2, ...opicQuestions3, ...opicQuestions4, ...opicQuestions5, ...opicQuestions6, ...opicQuestions7, ...opicQuestions8, ...opicQuestions9];
+export const opicQuestions: OpicQuestion[] = [...opicQuestionsBase, ...opicQuestions2, ...opicQuestions3, ...opicQuestions4, ...opicQuestions5, ...opicQuestions6, ...opicQuestions7, ...opicQuestions8, ...opicQuestions9, ...opicQuestions10, ...opicQuestions11, ...opicQuestions12, ...opicQuestions13, ...opicQuestions14];
 
 // 주차별질문 그룹 (8주 로드맵용)
 export const opicWeeks = [1, 2, 3, 4, 5, 6, 7, 8].map((w) => ({

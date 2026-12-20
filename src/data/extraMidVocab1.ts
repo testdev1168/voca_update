@@ -7,7 +7,7 @@ export const extraMidVocab1: WordItem[] = [
   { id: 'xmid-003', word: 'abstract', meaning: '추상적인', level: 'middle', partOfSpeech: '형용사', exampleSentence: 'Beauty is an abstract idea that is hard to define.', exampleKorean: '아름다움은 정의하기 어려운 추상적인 개념이다.' },
   { id: 'xmid-004', word: 'academy', meaning: '학원, 전문 교육 기관', level: 'middle', partOfSpeech: '명사', exampleSentence: 'She studies art at a famous academy in Paris.', exampleKorean: '그녀는 파리의 유명한 예술 학교에서 공부한다.' },
   { id: 'xmid-005', word: 'account', meaning: '계좌, 설명', level: 'middle', partOfSpeech: '명사', exampleSentence: 'He opened a new bank account last week.', exampleKorean: '그는 지난주에 새 은행 계좌를 개설했다.' },
-  { id: 'xmid-006', word: 'accuracy', meaning: '정확성', level: 'middle', partOfSpeech: '명사', exampleSentence: 'The report stressed the accuracy of the data.', exampleKorean: '그 보고서는 데이터의 정확성을 강조했다.' },
+  { id: 'xmid-006', word: 'accuracy', meaning: '정확성', level: 'middle', partOfSpeech: '명사', exampleSentence: 'The report 스트레스sed the accuracy of the data.', exampleKorean: '그 보고서는 데이터의 정확성을 강조했다.' },
   { id: 'xmid-007', word: 'ache', meaning: '통증이 생기다', level: 'middle', partOfSpeech: '동사', exampleSentence: 'My head aches after a long day at work.', exampleKorean: '직장에서 긴 하루를 보낸 후 머리가 아프다.' },
   { id: 'xmid-008', word: 'activate', meaning: '활성화하다', level: 'middle', partOfSpeech: '동사', exampleSentence: 'Press the button to activate the machine.', exampleKorean: '기계를 작동시키려면 버튼을 누르세요.' },
   { id: 'xmid-009', word: 'additional', meaning: '추가의', level: 'middle', partOfSpeech: '형용사', exampleSentence: 'We need additional time to finish the project.', exampleKorean: '프로젝트를 끝내려면 추가 시간이 필요하다.' },

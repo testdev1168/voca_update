@@ -7,6 +7,23 @@ import { lyricSongs3 } from './lyricsData3';
 import { lyricSongs4 } from './lyricsData4';
 import { lyricSongs5 } from './lyricsData5';
 import { lyricSongs6 } from './lyricsData6';
+import { lyricSongs7 } from './lyricsData7';
+import { lyricSongs8 } from './lyricsData8';
+import { lyricSongs9 } from './lyricsData9';
+import { lyricSongs10 } from './lyricsData10';
+import { lyricSongs11 } from './lyricsData11';
+import { lyricSongs12 } from './lyricsData12';
+import { lyricSongs13 } from './lyricsData13';
+import { lyricSongs14 } from './lyricsData14';
+import { lyricSongs15 } from './lyricsData15';
+import { lyricSongs16 } from './lyricsData16';
+import { lyricSongs17 } from './lyricsData17';
+import { lyricSongs18 } from './lyricsData18';
+import { lyricSongs19 } from './lyricsData19';
+import { lyricSongs20 } from './lyricsData20';
+import { lyricSongs21 } from './lyricsData21';
+import { lyricSongs22 } from './lyricsData22';
+import { lyricSongs23 } from './lyricsData23';
 
 const lyricSongsBase: LyricSong[] = [
   {
@@ -204,4 +221,4 @@ const lyricSongsBase: LyricSong[] = [
 ];
 
 // 전체 세트 합치기 (총 64세트)
-export const lyricSongs: LyricSong[] = [...lyricSongsBase, ...lyricSongs2, ...lyricSongs3, ...lyricSongs4, ...lyricSongs5, ...lyricSongs6];
+export const lyricSongs: LyricSong[] = [...lyricSongsBase, ...lyricSongs2, ...lyricSongs3, ...lyricSongs4, ...lyricSongs5, ...lyricSongs6, ...lyricSongs7, ...lyricSongs8, ...lyricSongs9, ...lyricSongs10, ...lyricSongs11, ...lyricSongs12, ...lyricSongs13, ...lyricSongs14, ...lyricSongs15, ...lyricSongs16, ...lyricSongs17, ...lyricSongs18, ...lyricSongs19, ...lyricSongs20, ...lyricSongs21, ...lyricSongs22, ...lyricSongs23];

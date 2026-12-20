@@ -20,7 +20,7 @@ export const opicQuestions4: OpicQuestion[] = [
     keyPhrases: ['My best friend is...', 'We met when...', 'What makes our friendship special is...'],
     sampleAnswers: [
       { level: 'basic', text: 'My best friend is Minji. We met in middle school. She is funny and kind. We have been friends for ten years.', korean: '제친우는 민지예요. 중학교 때 만났어요. 재밌고 친절해요. 10년째 친구예요.' },
-      { level: 'advanced', text: 'My best friend is Minji, whom I met in middle school when we were assigned to the same class. She is funny, honest, and always listens without judging. What makes our friendship special is that we have supported each other through exam stress and family problems for over ten years — that trust is something I value deeply.', korean: '중학교 때 같은 반이 돼서 만난 민지가 제친우예요. 재밌고 솔직하고, always 판단하지 않고 들어줘요. 이 우정이 특별한 이유는 10년 넘게시험 스트레스와 가족문제를 함께 이겨냈기 때문이에요. 그신뢰가 깊이 값져요.' },
+      { level: 'advanced', text: 'My best friend is Minji, whom I met in middle school when we were assigned to the same class. She is funny, honest, and always listens without judging. What makes our friendship special is that we have supported each other through exam 스트레스s and family problems for over ten years — that trust is something I value deeply.', korean: '중학교 때 같은 반이 돼서 만난 민지가 제친우예요. 재밌고 솔직하고, always 판단하지 않고 들어줘요. 이 우정이 특별한 이유는 10년 넘게시험 스트레스와 가족문제를 함께 이겨냈기 때문이에요. 그신뢰가 깊이 값져요.' },
     ],
     tip: '만난 계기 + 성격 + 특별한 점(신뢰/지속).' },
   { id: 'opic-52', level: 'IH', category: '경험', week: 1, question: 'Have you ever argued with a friend? How did you solve it?', korean: '친구와 다툰 적 있나요? 어떻게 해결했나요?',

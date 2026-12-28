@@ -10,7 +10,7 @@ import { BookmarksView } from './components/chapter/BookmarksView';
 import { VocabView } from './components/vocab/VocabView';
 import { CurriculumView } from './components/chapter/CurriculumView';
 import { SidebarTree } from './components/navigation/SidebarTree';
-import { BottomNav, NavPreset } from './components/common/BottomNav';
+import { BottomNav } from './components/common/BottomNav';
 import { ToastProvider } from './components/common/Toast';
 import { OnboardingModal } from './components/common/OnboardingModal';
 import { InstallBanner, BeforeInstallPromptEvent } from './components/common/InstallBanner';
@@ -608,6 +608,7 @@ export const App: React.FC = () => {
             playingText={currentText}
             onClearWrong={handleClearQuizWrong}
             onSelectUnit={goToUnit}
+            onGoStudy={lastStudyLabel ? () => goToUnit(lastStudyLabel.chapterId, lastStudyLabel.unitId) : undefined}
           />
         )}
 
@@ -690,24 +691,12 @@ export const App: React.FC = () => {
         )}
       </main>
 
-      {/* 모바일 하단 내비게이션 바: 현재 뷰에 따라 메뉴 구성이 바뀜 */}
+      {/* 모바일 하단 내비게이션 바: 모든 뷰에서 동일한 메뉴 (탭 전환 시 필터 유지) */}
       <BottomNav
         currentView={currentView}
-        onNavigate={(preset: NavPreset) => {
+        onNavigate={(view) => {
           stop();
-          // 프리셋에 storage 값이 있으면 localStorage에 저장 (뷰 진입 시 해당 필터로 초기화됨)
-          if (preset.storage) {
-            for (const [key, value] of Object.entries(preset.storage)) {
-              try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* ignore */ }
-            }
-          }
-          // vocabDay 프리셋 처리: vocab 뷰 진입 시 특정 Day로 바로 이동
-          if (preset.view === 'vocab' && preset.storage && 'vocab_day' in preset.storage) {
-            setVocabDay(Number(preset.storage.vocab_day));
-          } else if (preset.view !== 'vocab') {
-            setVocabDay(null);
-          }
-          setCurrentView(preset.view);
+          setCurrentView(view);
           window.scrollTo(0, 0);
         }}
         bookmarkCount={bookmarks.length}

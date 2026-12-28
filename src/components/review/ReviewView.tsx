@@ -24,6 +24,7 @@ interface ReviewViewProps {
   playingText?: string | null;
   onClearWrong: (id: string) => void;
   onSelectUnit: (chapterId: string, unitId: string) => void;
+  onGoStudy?: () => void;
 }
 
 // 단계 라벨: 다음 복습까지 남은 기간 표시
@@ -48,6 +49,7 @@ export const ReviewView: React.FC<ReviewViewProps> = ({
   playingText = null,
   onClearWrong,
   onSelectUnit,
+  onGoStudy,
 }) => {
   const total = dueSentences.length + dueWrongQuizzes.length;
 
@@ -129,6 +131,14 @@ export const ReviewView: React.FC<ReviewViewProps> = ({
           <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
             북마크(⭐)하거나 오답이 생기면 자동으로 복습 일정이 등록됩니다. 학습을 진행해 보세요!
           </p>
+          {onGoStudy && (
+            <button
+              onClick={onGoStudy}
+              className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-colors"
+            >
+              마지막 유닛으로 이동 <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          )}
         </div>
       )}
 

@@ -2,10 +2,10 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
-// GitHub Pages 배포 시(/Voca/ 하위 서비스)에는 base를 /Voca/로, 로컬/file://에서는 ./로
+// GitHub Pages 배포 시(저장소 voca_update)에는 base를 /voca_update/로 설정
 // GITHUB_ACTIONS 환경변수는 Actions에서 자동 설정됨
 const isPages = process.env.GITHUB_ACTIONS === 'true';
-const base ='/Voca/';
+const base = isPages ? '/voca_update/' : './';
 
 // https://vite.dev/config/
 export default defineConfig({

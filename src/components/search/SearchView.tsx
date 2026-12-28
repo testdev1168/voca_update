@@ -29,8 +29,22 @@ export const SearchView: React.FC<SearchViewProps> = ({
   onSelectUnit,
   onOpenVocab,
 }) => {
-  const [query, setQuery] = useState('');
-  const [tab, setTab] = useState<Tab>('all');
+  // 검색어/탭을 localStorage에 저장해 탭 이동 후에도 유지
+  const [query, setQuery] = useState(() => {
+    try { return localStorage.getItem('search_query') || ''; } catch { return ''; }
+  });
+  const [tab, setTab] = useState<Tab>(() => {
+    try {
+      const saved = localStorage.getItem('search_tab');
+      return saved === 'sentence' || saved === 'quiz' || saved === 'word' ? saved : 'all';
+    } catch { return 'all'; }
+  });
+  React.useEffect(() => {
+    try { localStorage.setItem('search_query', query); } catch { /* ignore */ }
+  }, [query]);
+  React.useEffect(() => {
+    try { localStorage.setItem('search_tab', tab); } catch { /* ignore */ }
+  }, [tab]);
 
   const q = query.trim().toLowerCase();
 

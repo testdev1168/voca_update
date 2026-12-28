@@ -82,6 +82,9 @@ export const Header: React.FC<HeaderProps> = ({
               { id: 'curriculum' as View, label: '문법', icon: Compass },
               { id: 'study' as View, label: '학습', icon: BookOpenText },
               { id: 'vocab' as View, label: `단어 ${vocabData.length.toLocaleString()}`, icon: GraduationCap },
+              { id: 'opic' as View, label: '오픽', icon: Sparkles },
+              { id: 'listening' as View, label: '리스닝', icon: BookOpenText },
+              { id: 'reading' as View, label: '독해', icon: BookOpen },
               { id: 'review' as View, label: '복습', icon: CalendarClock, badge: dueReviewCount },
               { id: 'search' as View, label: '검색', icon: Search },
             ]

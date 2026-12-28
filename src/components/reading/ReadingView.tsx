@@ -37,10 +37,13 @@ const loadSaved = <T,>(key: string, fallback: T): T => {
 export const ReadingView: React.FC<ReadingViewProps> = ({ onSpeak, isPlaying, playingText = null, onAddToSRS }) => {
   const [levelFilter, setLevelFilter] = useState<LevelFilter>(() => loadSaved('reading_level', 'all'));
   useEffect(() => { try { localStorage.setItem('reading_level', JSON.stringify(levelFilter)); } catch {} }, [levelFilter]);
-  const [selectedId, setSelectedId] = useState<string>(readingPassages[0].id);
+  const [selectedId, setSelectedId] = useState<string>(() => loadSaved('reading_selected_id', readingPassages[0].id));
+  useEffect(() => { try { localStorage.setItem('reading_selected_id', JSON.stringify(selectedId)); } catch {} }, [selectedId]);
   const [showKorean, setShowKorean] = useState(false);
-  const [answers, setAnswers] = useState<Record<string, number | null>>({});
-  const [submitted, setSubmitted] = useState(false);
+  const [answers, setAnswers] = useState<Record<string, number | null>>(() => loadSaved('reading_answers', {}));
+  const [submitted, setSubmitted] = useState<boolean>(() => loadSaved('reading_submitted', false));
+  useEffect(() => { try { localStorage.setItem('reading_answers', JSON.stringify(answers)); } catch {} }, [answers]);
+  useEffect(() => { try { localStorage.setItem('reading_submitted', JSON.stringify(submitted)); } catch {} }, [submitted]);
 
   // 퀴즈 모드: 한 번에 한 편씩 문제 푸는 형식 (기본 ON)
   const [quizMode, setQuizMode] = useState<boolean>(() => loadSaved('reading_quiz_mode', true));
@@ -81,7 +84,7 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ onSpeak, isPlaying, pl
 
   const selectPassage = (id: string) => {
     setSelectedId(id);
-    setAnswers({});
+    // 답안은 문항 id 기준이라 유지, 제출/한글보기만 초기화
     setSubmitted(false);
     setShowKorean(false);
   };
@@ -448,7 +451,22 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ onSpeak, isPlaying, pl
             >
               다음 지문 <ChevronRight className="w-3.5 h-3.5" />
             </button>
-          ) : <span />}
+          ) : selectedDay !== 0 && selectedDay < totalDays ? (
+            <button
+              onClick={() => {
+                setSelectedDay(selectedDay + 1);
+                const nextDayStart = selectedDay * DAY_SIZE;
+                const first = passages[nextDayStart];
+                if (first) selectPassage(first.id);
+                window.scrollTo(0, 0);
+              }}
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-all"
+            >
+              Day {selectedDay + 1}로 이동 <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+          ) : (
+            <span className="text-xs font-bold text-emerald-600 px-2">모든 지문을 다 보셨네요!</span>
+          )}
         </div>
       )}
       </>

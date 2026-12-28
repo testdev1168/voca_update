@@ -59,7 +59,7 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
   // 필터/모드 상태를 localStorage에 저장해 하단바 프리셋 진입 시에도 유지
   const [source, setSource] = useState<'songs' | 'poems'>(() => loadSaved('listening_source', 'songs'));
   const [levelFilter, setLevelFilter] = useState<LevelFilter>(() => loadSaved('listening_level', 'all'));
-  const [selectedSongId, setSelectedSongId] = useState<string>(lyricSongs[0].id);
+  const [selectedSongId, setSelectedSongId] = useState<string>(() => loadSaved('listening_song_id', lyricSongs[0].id));
   const [mode, setMode] = useState<Mode>(() => loadSaved('listening_mode', 'lyrics'));
   const [hiddenLines, setHiddenLines] = useState<Record<number, boolean>>({});
   const [cloze, setCloze] = useState<{ lineIndex: number; display: string; answer: string; hint: string } | null>(null);
@@ -69,6 +69,7 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
   useEffect(() => { try { localStorage.setItem('listening_source', JSON.stringify(source)); } catch {} }, [source]);
   useEffect(() => { try { localStorage.setItem('listening_level', JSON.stringify(levelFilter)); } catch {} }, [levelFilter]);
   useEffect(() => { try { localStorage.setItem('listening_mode', JSON.stringify(mode)); } catch {} }, [mode]);
+  useEffect(() => { try { localStorage.setItem('listening_song_id', JSON.stringify(selectedSongId)); } catch {} }, [selectedSongId]);
 
   // 완료한 세트 관리 (스텝업 진행률 계산용)
   const [doneIds, setDoneIds] = useState<Set<string>>(() => {

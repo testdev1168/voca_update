@@ -64,19 +64,6 @@ export interface Chapter {
   units: Unit[];
 }
 
-export interface BookmarkItem {
-  sentenceId: string;
-  chapterId: string;
-  unitId: string;
-  addedAt: number;
-}
-
-export interface StudyProgress {
-  completedSentences: string[];
-  completedQuizzes: string[];
-  playbackRate: number; // 0.8, 1.0, 1.2
-}
-
 // SRS 간격 반복 복습: 단계별 복습 간격(일 단위) — 에빙하우스 망각곡선 기반
 export const SRS_INTERVALS_DAYS = [1, 3, 7, 14, 30] as const;
 

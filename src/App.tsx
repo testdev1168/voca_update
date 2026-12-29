@@ -13,7 +13,6 @@ import { BookmarksView } from './components/chapter/BookmarksView';
 import { CurriculumView } from './components/chapter/CurriculumView';
 import { SidebarTree } from './components/navigation/SidebarTree';
 import { BottomNav } from './components/common/BottomNav';
-import { ToastProvider } from './components/common/Toast';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { SkeletonCard } from './components/common/SkeletonCard';
 import { OnboardingModal } from './components/common/OnboardingModal';
@@ -480,7 +479,6 @@ export const App: React.FC = () => {
   };
 
   return (
-    <ToastProvider>
     <div className="flex min-h-screen flex-col bg-canvas pb-24 font-sans text-ink lg:pb-10">
       <Header
         currentView={currentView}
@@ -860,7 +858,6 @@ export const App: React.FC = () => {
         />
       )}
     </div>
-    </ToastProvider>
   );
 };
 export default App;

@@ -7,6 +7,8 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  ChevronLeft,
+  ChevronRight,
   Sparkles,
   Eye,
   EyeOff,
@@ -24,6 +26,12 @@ interface SentenceCardProps {
   id?: string;
   sentence: ExampleSentence;
   index?: number;
+  total?: number;
+  variant?: 'study' | 'review';
+  onPrevious?: () => void;
+  onNext?: () => void;
+  footer?: React.ReactNode;
+  installBannerVisible?: boolean;
   isBookmarked: boolean;
   isCompleted: boolean;
   isCurrent?: boolean;
@@ -110,6 +118,12 @@ export function SentenceCard({
   id,
   sentence,
   index,
+  total,
+  variant = 'study',
+  onPrevious,
+  onNext,
+  footer,
+  installBannerVisible = false,
   isBookmarked,
   isCompleted,
   isCurrent = false,
@@ -121,6 +135,12 @@ export function SentenceCard({
   playingText = null,
   isCurrentPlaying = false,
 }: SentenceCardProps) {
+  const isReview = variant === 'review';
+  const popupPositionClass = isReview
+    ? installBannerVisible
+      ? 'bottom-[calc(15rem+env(safe-area-inset-bottom))] max-h-[calc(100vh-17rem)]'
+      : 'bottom-[calc(10rem+env(safe-area-inset-bottom))] max-h-[calc(100vh-12rem)]'
+    : 'bottom-[calc(5.5rem+env(safe-area-inset-bottom))] max-h-[calc(100vh-8rem)]';
   const [showKorean, setShowKorean] = useState(false);
   const [showExplanation, setShowExplanation] = useState(false);
   const [showStructureHighlight, setShowStructureHighlight] = useState(false);
@@ -308,56 +328,105 @@ export function SentenceCard({
     <article
       id={id}
       tabIndex={-1}
-      className={`surface-card relative scroll-mt-28 p-5 transition-all duration-200 sm:p-6 ${isCurrent || isCurrentPlaying ? 'border-brand ring-2 ring-brand' : isCompleted ? 'border-success-line' : 'hover:border-line'}`}
+      className={`surface-card relative scroll-mt-28 transition-all duration-200 ${isReview ? 'rounded-2xl p-4 sm:p-6' : 'p-5 sm:p-6'} ${isCurrent || isCurrentPlaying ? 'border-brand ring-2 ring-brand' : isCompleted ? 'border-success-line' : 'hover:border-line'}`}
     >
       <div className="flex items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="flex h-8 min-w-8 items-center justify-center rounded-lg bg-subtle px-2 text-[11px] font-extrabold tabular-nums text-faint">
-            {index !== undefined ? String(index).padStart(2, '0') : <BookOpen className="h-3.5 w-3.5" />}
-          </span>
-          <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-faint">Sentence practice</span>
+          {isReview ? (
+            <span className="rounded-lg bg-brand-soft px-2.5 py-1 text-[10px] font-extrabold text-brand">문장 복습</span>
+          ) : (
+            <>
+              <span className="flex h-8 min-w-8 items-center justify-center rounded-lg bg-subtle px-2 text-[11px] font-extrabold tabular-nums text-faint">
+                {index !== undefined ? String(index).padStart(2, '0') : <BookOpen className="h-3.5 w-3.5" />}
+              </span>
+              <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-faint">Sentence practice</span>
+            </>
+          )}
           {repeatCount > 0 && (
             <span className="flex items-center gap-1 rounded-lg bg-brand-soft px-2.5 py-1.5 text-[11px] font-bold tabular-nums text-brand">
               <Volume2 className="h-3 w-3" />{repeatCount}회 낭독
             </span>
           )}
         </div>
-        {isCompleted && (
+        {isReview ? (
+          <div className="flex shrink-0 items-center gap-1">
+            <span className="mr-1 text-[11px] font-bold tabular-nums text-faint">
+              {String(index ?? 1).padStart(2, '0')} / {String(total ?? index ?? 1).padStart(2, '0')}
+            </span>
+            <button onClick={onPrevious} disabled={!onPrevious} className="flex h-7 w-7 items-center justify-center rounded-lg text-faint transition-colors hover:bg-subtle hover:text-ink disabled:cursor-not-allowed disabled:opacity-30" aria-label="이전 복습 문장">
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <button onClick={onNext} disabled={!onNext} className="flex h-7 w-7 items-center justify-center rounded-lg text-faint transition-colors hover:bg-subtle hover:text-ink disabled:cursor-not-allowed disabled:opacity-30" aria-label="다음 복습 문장">
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
+        ) : isCompleted && (
           <span className="flex items-center gap-1 rounded-full bg-success-soft px-2.5 py-1 text-[10px] font-extrabold text-success">
             <CheckCircle2 className="h-3 w-3" />완료
           </span>
         )}
       </div>
 
-      <div className="mt-5 text-[22px] font-bold leading-[1.6] tracking-[-0.025em] text-ink sm:text-[26px]">
+      <div className={`${isReview ? 'mt-4 text-[21px] leading-[1.55]' : 'mt-5 text-[22px] leading-[1.6]'} font-bold tracking-[-0.025em] text-ink sm:text-[26px]`}>
         {renderedSentence}
       </div>
 
-      {!showStructureHighlight && (
+      {!isReview && !showStructureHighlight && (
         <p className="mt-3 flex items-center gap-1.5 text-xs leading-5 text-faint">
           <BookOpen className="h-3.5 w-3.5 shrink-0" />문장 속 단어를 누르면 뜻과 품사를 확인할 수 있습니다.
         </p>
       )}
 
-      <div className="mt-5 flex flex-col gap-2 min-[420px]:flex-row">
+      <div className={isReview ? 'mt-4 flex flex-wrap items-center gap-2' : 'mt-5 flex flex-col gap-2 min-[420px]:flex-row'}>
         <button
           onClick={handleSpeakWithCount}
           aria-label="원어민 발음 1.0배속으로 듣기"
-          className={`flex h-12 flex-1 items-center justify-between rounded-2xl bg-brand px-4 text-sm font-extrabold text-canvas shadow-soft transition-colors hover:bg-brand-strong ${isCurrentPlaying || isSpeakingThis ? 'animate-pulse' : ''}`}
+          className={isReview
+            ? `secondary-button !h-11 !flex-none !justify-start !px-4 text-xs ${isCurrentPlaying || isSpeakingThis ? 'animate-pulse' : ''}`
+            : `flex h-12 flex-1 items-center justify-between rounded-2xl bg-brand px-4 text-sm font-extrabold text-canvas shadow-soft transition-colors hover:bg-brand-strong ${isCurrentPlaying || isSpeakingThis ? 'animate-pulse' : ''}`}
         >
           <span className="flex items-center gap-2">
-            <Volume2 className="h-5 w-5" />
+            <Volume2 className={isReview ? 'h-4 w-4' : 'h-5 w-5'} />
             {isCurrentPlaying || isSpeakingThis ? '재생 중...' : '원어민 듣기'}
           </span>
-          <span className="rounded-lg bg-white/15 px-2 py-1 text-[11px] font-extrabold tabular-nums">1.0x</span>
+          <span className={isReview ? 'ml-1 rounded-md bg-subtle px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums text-muted' : 'rounded-lg bg-white/15 px-2 py-1 text-[11px] font-extrabold tabular-nums'}>1.0x</span>
         </button>
         <button
           onClick={() => setRepeatTimes((previous) => (previous >= 3 ? 1 : previous + 1))}
-          className="secondary-button !h-12 !px-4 text-xs tabular-nums"
+          className={`secondary-button tabular-nums ${isReview ? '!h-11 !px-3 text-[11px]' : '!h-12 !px-4 text-xs'}`}
           title={`반복 재생 횟수 변경, 현재 ${repeatTimes}회`}
           aria-label={`반복 재생 ${repeatTimes}회, 클릭 시 변경`}
         >
           ×{repeatTimes}
+        </button>
+      </div>
+
+      <div className={isReview ? 'mt-4 flex flex-wrap items-center gap-1' : 'mt-5 flex flex-wrap items-center gap-2 border-t border-line pt-4'}>
+        {sentence.breakdown && (
+          <button
+            onClick={() => setShowStructureHighlight(!showStructureHighlight)}
+            className={`secondary-button ${isReview ? '!border-transparent !bg-transparent !px-2.5 !py-2 text-[11px]' : '!py-2 text-xs'} ${showStructureHighlight ? '!border-brand !bg-brand-soft !text-brand' : ''}`}
+            aria-pressed={showStructureHighlight}
+            title="주어, 동사, 목적어 구조를 색상과 슬래시로 분해합니다"
+          >
+            <Split className="h-3.5 w-3.5" />직독직해
+          </button>
+        )}
+        <button
+          onClick={() => setShowExplanation(!showExplanation)}
+          className={`secondary-button ${isReview ? '!border-transparent !bg-transparent !px-2.5 !py-2 text-[11px]' : '!py-2 text-xs'}`}
+          aria-expanded={showExplanation}
+        >
+          <Sparkles className="h-3.5 w-3.5 text-brand" />문법 해설
+          {showExplanation ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+        </button>
+        <button
+          onClick={() => onToggleBookmark(sentence.id)}
+          className={`secondary-button ${isReview ? '!border-transparent !bg-transparent !px-2.5 !py-2 text-[11px]' : '!py-2 text-xs'} ${isBookmarked ? '!border-warning-line !bg-warning-soft !text-warning' : ''}`}
+          aria-pressed={isBookmarked}
+        >
+          <Star className={`h-3.5 w-3.5 ${isBookmarked ? 'fill-current' : ''}`} />
+          {isBookmarked ? '북마크됨' : '북마크'}
         </button>
       </div>
 
@@ -388,48 +457,23 @@ export function SentenceCard({
         )}
       </div>
 
-      <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-line pt-4">
-        {sentence.breakdown && (
-          <button
-            onClick={() => setShowStructureHighlight(!showStructureHighlight)}
-            className={`secondary-button !py-2 text-xs ${showStructureHighlight ? '!border-brand !bg-brand-soft !text-brand' : ''}`}
-            aria-pressed={showStructureHighlight}
-            title="주어, 동사, 목적어 구조를 색상과 슬래시로 분해합니다"
-          >
-            <Split className="h-3.5 w-3.5" />직독직해
-          </button>
-        )}
-        <button
-          onClick={() => setShowExplanation(!showExplanation)}
-          className="secondary-button !py-2 text-xs"
-          aria-expanded={showExplanation}
-        >
-          <Sparkles className="h-3.5 w-3.5 text-brand" />문법 해설
-          {showExplanation ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-        </button>
-        <button
-          onClick={() => onToggleBookmark(sentence.id)}
-          className={`secondary-button !py-2 text-xs ${isBookmarked ? '!border-warning-line !bg-warning-soft !text-warning' : ''}`}
-          aria-pressed={isBookmarked}
-        >
-          <Star className={`h-3.5 w-3.5 ${isBookmarked ? 'fill-current' : ''}`} />
-          {isBookmarked ? '북마크됨' : '북마크'}
-        </button>
-      </div>
-
       {showExplanation && (
         <div className="mt-3 rounded-2xl bg-subtle p-4 text-sm leading-6 text-muted animate-fadeIn">{sentence.explanation}</div>
       )}
 
-      <button
-        onClick={() => onToggleComplete(sentence.id)}
-        className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-success px-4 py-3 text-sm font-extrabold text-canvas transition-colors hover:bg-success-strong"
-        aria-pressed={isCompleted}
-        aria-label={isCompleted ? '학습 완료 취소' : '학습 완료로 표시'}
-      >
-        <CheckCircle2 className="h-4 w-4" />
-        {isCompleted ? '학습 완료' : '완료 표시'}
-      </button>
+      {isReview && footer ? (
+        <div className="mt-4 border-t border-line pt-4">{footer}</div>
+      ) : (
+        <button
+          onClick={() => onToggleComplete(sentence.id)}
+          className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-success px-4 py-3 text-sm font-extrabold text-canvas transition-colors hover:bg-success-strong"
+          aria-pressed={isCompleted}
+          aria-label={isCompleted ? '학습 완료 취소' : '학습 완료로 표시'}
+        >
+          <CheckCircle2 className="h-4 w-4" />
+          {isCompleted ? '학습 완료' : '완료 표시'}
+        </button>
+      )}
 
       {activeWordPopup && createPortal(
         <>
@@ -437,26 +481,30 @@ export function SentenceCard({
           <div
             ref={wordPopupRef}
             tabIndex={-1}
-            className="fixed inset-x-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-[71] rounded-3xl border border-line bg-surface p-5 text-ink shadow-2xl animate-fadeIn sm:inset-x-auto sm:bottom-auto sm:right-6 sm:top-24 sm:w-full sm:max-w-sm"
+            className={`fixed inset-x-3 z-[71] overflow-y-auto rounded-2xl border border-line bg-surface p-5 text-ink shadow-2xl animate-fadeIn sm:inset-x-auto sm:bottom-auto sm:right-6 sm:top-24 sm:max-h-[calc(100vh-8rem)] sm:w-full sm:max-w-sm sm:rounded-3xl ${popupPositionClass}`}
             role="dialog"
             aria-modal="true"
             aria-label="단어 사전"
           >
             <div className="flex items-start justify-between gap-3">
-              <div className="flex min-w-0 flex-wrap items-center gap-2">
-                <span className="text-xl font-extrabold tracking-[-0.02em] text-ink">{activeWordPopup.word}</span>
-                {activeWordPopup.pos && <span className="rounded-lg bg-subtle px-2 py-1 text-[10px] font-bold text-muted">{activeWordPopup.pos}</span>}
-                <button
-                  onClick={() => onSpeak(activeWordPopup.word, 1)}
-                  disabled={activeWordPopup.status !== 'success'}
-                  aria-label="단어 원어민 발음 듣기"
-                  className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-soft text-brand hover:bg-brand-strong hover:text-canvas disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  <Volume2 className="h-4 w-4" />
-                </button>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="break-words text-2xl font-extrabold tracking-[-0.03em] text-ink">{activeWordPopup.word}</span>
+                  <button onClick={closeWordPopup} aria-label="단어 뜻 창 닫기" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-faint hover:bg-subtle hover:text-ink" autoFocus>
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+                {activeWordPopup.status === 'success' && (
+                  <p className="mt-1 font-mono text-sm font-semibold text-brand">{activeWordPopup.pronunciation ?? '발음기호 미제공'}</p>
+                )}
               </div>
-              <button onClick={closeWordPopup} aria-label="단어 뜻 창 닫기" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-faint hover:bg-subtle hover:text-ink" autoFocus>
-                <X className="h-4 w-4" />
+              <button
+                onClick={() => onSpeak(activeWordPopup.word, 1)}
+                disabled={activeWordPopup.status !== 'success'}
+                aria-label="단어 원어민 발음 듣기"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-subtle text-muted transition-colors hover:bg-brand-soft hover:text-brand disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Volume2 className="h-4 w-4" />
               </button>
             </div>
 
@@ -476,9 +524,11 @@ export function SentenceCard({
             )}
 
             {activeWordPopup.status === 'success' && (
-              <div className="mt-3">
-                <p className="font-mono text-xs font-semibold text-faint">{activeWordPopup.pronunciation ?? '발음기호 미제공'}</p>
-                <p className="mt-2 text-sm font-bold leading-6 text-ink">{activeWordPopup.meaning}</p>
+              <div className="mt-4">
+                <p className="text-sm leading-6">
+                  {activeWordPopup.pos && <span className="mr-1.5 font-semibold text-faint">{activeWordPopup.pos}</span>}
+                  <span className="font-bold text-ink">{activeWordPopup.meaning}</span>
+                </p>
                 {activeWordPopup.example && (
                   <div className="mt-3 border-t border-line pt-3">
                     <p className="text-xs italic leading-5 text-muted">“{activeWordPopup.example}”</p>
@@ -492,7 +542,7 @@ export function SentenceCard({
                   title={!activeWordPopup.canSave ? '사전에 등록된 단어만 저장할 수 있습니다' : '단어장과 복습 일정에 저장'}
                 >
                   {savedWord === activeWordPopup.word ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-                  {savedWord === activeWordPopup.word ? '단어장에 저장됨' : '+ 단어장에 저장'}
+                  {savedWord === activeWordPopup.word ? '단어장에 저장됨' : '단어장에 저장'}
                 </button>
               </div>
             )}

@@ -65,7 +65,7 @@ export const StudyStatsWidget: React.FC<StudyStatsWidgetProps> = ({
 
   return (
     <section className="grid gap-4 lg:grid-cols-2" aria-label="학습 통계와 스마트 복습">
-      <div className="surface-card p-5 sm:p-6" aria-labelledby="weekly-stats-title">
+      <div className="surface-card order-2 rounded-2xl p-5 sm:p-6 lg:order-1" aria-labelledby="weekly-stats-title">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-brand">
@@ -100,9 +100,9 @@ export const StudyStatsWidget: React.FC<StudyStatsWidgetProps> = ({
                 setGoalInput(String(dailyGoalMinutes));
                 setEditing(true);
               }}
-              className="secondary-button !px-3 !py-2 text-xs"
+              className="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold text-brand transition-colors hover:bg-brand-soft"
             >
-              <Pencil className="h-3.5 w-3.5" />목표 수정
+              <Pencil className="h-3.5 w-3.5" />목표 수정<ArrowRight className="h-3.5 w-3.5" />
             </button>
           )}
         </div>
@@ -125,9 +125,9 @@ export const StudyStatsWidget: React.FC<StudyStatsWidgetProps> = ({
             const height = day.seconds > 0 ? Math.max(8, Math.round((day.seconds / maxSeconds) * 100)) : 4;
             return (
               <div key={day.key} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
-                <div className="flex h-20 w-full items-end overflow-hidden rounded-xl bg-subtle p-1" title={`${day.key}: ${formatDuration(day.seconds)}`}>
+                <div className="flex h-20 w-full items-end justify-center" title={`${day.key}: ${formatDuration(day.seconds)}`}>
                   <div
-                    className={`w-full rounded-lg transition-all ${day.isToday ? 'bg-brand' : 'bg-faint opacity-40'} ${day.isFuture ? 'opacity-20' : ''}`}
+                    className={`w-2.5 rounded-full transition-all sm:w-3 ${day.isFuture ? 'bg-brand-soft' : day.isToday ? 'bg-brand' : 'bg-brand opacity-45'}`}
                     style={{ height: `${height}%` }}
                   />
                 </div>
@@ -139,7 +139,7 @@ export const StudyStatsWidget: React.FC<StudyStatsWidgetProps> = ({
         <p className="mt-4 border-t border-line pt-3 text-xs font-semibold text-faint">총 누적 학습 <strong className="font-extrabold tabular-nums text-ink">{formatDuration(totalSeconds)}</strong></p>
       </div>
 
-      <div className="surface-card flex flex-col p-5 sm:p-6" aria-labelledby="smart-review-title">
+      <div className="surface-card order-1 flex flex-col rounded-2xl p-5 sm:p-6 lg:order-2" aria-labelledby="smart-review-title">
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-brand">
@@ -151,20 +151,21 @@ export const StudyStatsWidget: React.FC<StudyStatsWidgetProps> = ({
             <CalendarClock className="h-5 w-5" strokeWidth={1.7} />
           </span>
         </div>
-        <p className="mt-3 text-sm leading-6 text-muted">망각곡선에 따라 오늘 다시 볼 문장, 오답, 단어만 모았습니다.</p>
-        <div className="mt-6 grid grid-cols-2 gap-3">
-          <div className="rounded-2xl border border-warning-line bg-warning-soft p-4">
-            <span className="text-[11px] font-bold text-warning">복습 예정</span>
-            <p className="mt-2 text-2xl font-extrabold tabular-nums text-warning">{dueReviewCount}<span className="ml-1 text-xs font-bold">개</span></p>
-          </div>
-          <button onClick={onOpenBookmarks} className="rounded-2xl border border-line bg-brand-soft p-4 text-left transition-colors hover:border-brand">
-            <span className="flex items-center gap-1 text-[11px] font-bold text-brand"><Bookmark className="h-3 w-3" />북마크</span>
-            <p className="mt-2 text-2xl font-extrabold tabular-nums text-ink">{bookmarkCount}<span className="ml-1 text-xs font-bold text-muted">개</span></p>
+        <p className="mt-2 text-xs leading-5 text-muted sm:text-sm sm:leading-6">오늘 다시 볼 문장, 오답, 단어만 모았습니다.</p>
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-warning-line bg-warning-soft px-3 py-1.5 text-[11px] font-extrabold tabular-nums text-warning">
+            <CalendarClock className="h-3.5 w-3.5" />복습 예정 {dueReviewCount.toLocaleString()}개
+          </span>
+          <button onClick={onOpenBookmarks} className="inline-flex items-center gap-1.5 rounded-full border border-brand-line bg-brand-soft px-3 py-1.5 text-[11px] font-extrabold tabular-nums text-brand transition-colors hover:border-brand">
+            <Bookmark className="h-3.5 w-3.5" />북마크 {bookmarkCount.toLocaleString()}개
           </button>
         </div>
-        <button onClick={onOpenReview} className="primary-button mt-6 w-full justify-between">
-          지금 복습하기<ArrowRight className="h-4 w-4" />
-        </button>
+        <div className="mt-5 flex items-center justify-between gap-3 border-t border-line pt-4">
+          <span className="text-[11px] font-semibold text-faint">망각곡선에 맞춰 복습해 보세요</span>
+          <button onClick={onOpenReview} className="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-extrabold text-brand transition-colors hover:bg-brand-soft">
+            지금 복습하기<ArrowRight className="h-4 w-4" />
+          </button>
+        </div>
       </div>
     </section>
   );

@@ -17,7 +17,7 @@ export function lookupWord(raw: string): { word: string; meaning: string; pos: s
 }
 
 interface WordTooltipProps {
-  text: string;          //英语 문장 (단어 클릭 가능하게 렌더링)
+  text: string;
   onAddToSRS?: (word: string, meaning: string) => boolean; // SRS 추가, 성공 시 true
   srsAddedWords?: Set<string>; // 이미 추가된 단어 표시용
   className?: string;
@@ -86,7 +86,7 @@ export const WordTooltip: React.FC<WordTooltipProps> = ({ text, onAddToSRS, srsA
                 if (ok) setSelected(null);
               }}
               className={`mt-1.5 flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-black w-full justify-center transition-colors ${
-                isAdded ? 'bg-emerald-500 text-white' : 'bg-indigo-500 hover:bg-indigo-400 text-white'
+                isAdded ? 'bg-success text-canvas' : 'bg-brand hover:bg-brand-strong text-canvas'
               }`}
             >
               {isAdded ? <Check className="w-3 h-3" /> : <Plus className="w-3 h-3" />}

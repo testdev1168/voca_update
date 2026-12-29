@@ -1,192 +1,153 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { bookSyllabus } from '../../data/chaptersData';
 import { ChevronDown, ChevronRight, BookOpen, CheckCircle, Lock, Menu, X } from 'lucide-react';
+import { CurriculumPlanId, getCurriculumDays } from '../../utils/curriculum';
 
 interface SidebarTreeProps {
-  selectedChapterId: string;
   selectedUnitId: string;
   onSelectUnit: (chapterId: string, unitId: string) => void;
   completedSentencesCount: Record<string, number>;
+  planId: CurriculumPlanId;
 }
 
+const PLAN_LABELS: Record<CurriculumPlanId, string> = {
+  '2weeks': '2주 완성',
+  '4weeks': '4주 완성',
+  '8weeks': '8주 완성',
+};
+
 export const SidebarTree: React.FC<SidebarTreeProps> = ({
-  selectedChapterId,
   selectedUnitId,
   onSelectUnit,
   completedSentencesCount,
+  planId,
 }) => {
-  const [openChapters, setOpenChapters] = useState<Record<string, boolean>>({
-    [selectedChapterId]: true,
-  });
-
-  // 모바일 화면에서 목차 시트 열림/닫힘 상태
+  const units = useMemo(() => bookSyllabus.flatMap((chapter) => chapter.units.map((unit) => ({
+    ...unit,
+    chapterId: chapter.id,
+    isReady: chapter.isReady,
+  }))), []);
+  const unitById = useMemo(() => new Map(units.map((unit) => [unit.id, unit])), [units]);
+  const days = useMemo(() => getCurriculumDays(planId), [planId]);
+  const weeks = useMemo(() => Array.from(new Set(days.map((day) => day.weekNumber))), [days]);
+  const currentUnit = unitById.get(selectedUnitId) ?? units[0];
+  const selectedDay = days.find((day) => day.unitIds.includes(currentUnit.id)) ?? null;
+  const selectedWeekNumber = selectedDay?.weekNumber ?? 1;
+  const [openWeeks, setOpenWeeks] = useState<Record<number, boolean>>({ [selectedWeekNumber]: true });
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
-  const toggleChapter = (chapterId: string) => {
-    setOpenChapters((prev) => ({
-      ...prev,
-      [chapterId]: !prev[chapterId],
-    }));
+  useEffect(() => {
+    setOpenWeeks((previous) => ({ ...previous, [selectedWeekNumber]: true }));
+  }, [selectedWeekNumber]);
+
+  const selectUnit = (unit: typeof units[number]) => {
+    if (!unit.isReady) return;
+    onSelectUnit(unit.chapterId, unit.id);
+    setIsMobileOpen(false);
   };
-
-  // Group by Part
-  const parts = Array.from(new Set(bookSyllabus.map((c) => c.part)));
-
-  const currentChapter = bookSyllabus.find((c) => c.id === selectedChapterId);
-  const currentUnit = currentChapter?.units.find((u) => u.id === selectedUnitId);
 
   return (
     <>
-      {/* 모바일 상단 목차 퀵 네비게이션 바 (lg 미만에서 항상 표시) */}
-      <div className="lg:hidden w-full bg-white rounded-2xl border border-slate-200/90 p-3 shadow-xs mb-4">
+      <div className="surface-card mb-4 w-full p-3 lg:hidden">
         <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 font-extrabold text-[11px] shrink-0 border border-indigo-100">
-              CH 0{currentChapter?.chapterNumber}
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="shrink-0 rounded-lg bg-brand-soft px-2 py-1 text-[10px] font-extrabold tabular-nums text-brand">
+              W{selectedDay?.weekNumber ?? 1} · D{selectedDay?.dayNumber ?? 1}
             </span>
-            <span className="text-xs font-bold text-slate-800 truncate">
-              {currentUnit ? `U0${currentUnit.unitNumber}. ${currentUnit.title}` : currentChapter?.title}
-            </span>
+            <span className="truncate text-xs font-bold text-ink">{currentUnit.title}</span>
           </div>
-
-          <button
-            onClick={() => setIsMobileOpen(!isMobileOpen)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold shadow-xs active:scale-95 transition-all shrink-0"
-          >
-            {isMobileOpen ? (
-              <>
-                <X className="w-3.5 h-3.5" />
-                <span>목차 닫기</span>
-              </>
-            ) : (
-              <>
-                <Menu className="w-3.5 h-3.5" />
-                <span>전체 목차</span>
-              </>
-            )}
+          <button onClick={() => setIsMobileOpen(!isMobileOpen)} className="secondary-button shrink-0 !px-3 !py-2 text-xs" aria-expanded={isMobileOpen}>
+            {isMobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            <span>{isMobileOpen ? '닫기' : '전체 목차'}</span>
           </button>
         </div>
       </div>
 
-      {/* 사이드바 본체 (PC에서는 좌측 고정 사이드바, 모바일에서는 펼쳐지는 아코디언 드로어) */}
-      <aside
-        className={`w-full lg:w-72 shrink-0 bg-white rounded-3xl border border-slate-200/80 p-4 shadow-sm self-start transition-all lg:sticky lg:top-20 ${
-          isMobileOpen ? 'block mb-4' : 'hidden lg:block'
-        }`}
-      >
-        <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
-          <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-lg bg-indigo-50 text-indigo-600">
-              <BookOpen className="w-4 h-4" />
-            </div>
+      <aside className={`surface-card w-full shrink-0 self-start p-3 transition-all lg:sticky lg:top-24 lg:block lg:w-64 ${isMobileOpen ? 'mb-4 block' : 'hidden'}`} aria-label="주차별 학습 목차">
+        <div className="mb-3 flex items-center justify-between border-b border-line px-1 pb-3">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-soft text-brand"><BookOpen className="h-4 w-4" /></span>
             <div>
-              <h3 className="text-xs font-black text-slate-900 uppercase tracking-wider">
-                학습 목차 트리
-              </h3>
-              <p className="text-[11px] text-slate-400 font-medium">Part · Chapter · Unit</p>
+              <h3 className="text-sm font-extrabold text-ink">학습 로드맵</h3>
+              <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-faint">{PLAN_LABELS[planId]} · Week / Day</p>
             </div>
           </div>
-
-          {/* 모바일 닫기 버튼 */}
-          <button
-            onClick={() => setIsMobileOpen(false)}
-            className="lg:hidden p-1 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100"
-          >
-            <X className="w-4 h-4" />
+          <button onClick={() => setIsMobileOpen(false)} className="flex h-8 w-8 items-center justify-center rounded-lg text-faint hover:bg-subtle hover:text-ink lg:hidden" aria-label="목차 닫기">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="space-y-4 max-h-[60vh] lg:max-h-[calc(100vh-14rem)] overflow-y-auto pr-1">
-          {parts.map((partName) => {
-            const chaptersInPart = bookSyllabus.filter((c) => c.part === partName);
-
+        <div className="max-h-[60vh] space-y-2 overflow-y-auto pr-1 lg:max-h-[calc(100vh-13rem)]">
+          {weeks.map((weekNumber) => {
+            const weekDays = days.filter((day) => day.weekNumber === weekNumber);
+            const isOpen = Boolean(openWeeks[weekNumber]);
+            const isCurrentWeek = selectedDay?.weekNumber === weekNumber;
+            const firstDay = weekDays[0];
+            const lastDay = weekDays[weekDays.length - 1];
             return (
-              <div key={partName} className="space-y-1.5">
-                <div className="text-[10px] font-black text-slate-400 uppercase tracking-wider px-2">
-                  {partName}
-                </div>
+              <section key={weekNumber} className="overflow-hidden rounded-2xl border border-line bg-surface">
+                <button
+                  onClick={() => setOpenWeeks((previous) => ({ ...previous, [weekNumber]: !previous[weekNumber] }))}
+                  className={`flex w-full items-center gap-2 px-3 py-2.5 text-left transition-colors ${isCurrentWeek ? 'bg-brand-soft text-brand' : 'text-muted hover:bg-subtle hover:text-ink'}`}
+                  aria-expanded={isOpen}
+                >
+                  {isOpen ? <ChevronDown className="h-3.5 w-3.5 shrink-0" /> : <ChevronRight className="h-3.5 w-3.5 shrink-0" />}
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-xs font-extrabold">Week {weekNumber}</span>
+                    <span className="mt-0.5 block text-[10px] font-semibold tabular-nums text-faint">Day {firstDay.dayNumber}–{lastDay.dayNumber}</span>
+                  </span>
+                  <span className="text-[10px] font-bold tabular-nums text-faint">{weekDays.length}일</span>
+                </button>
 
-                {chaptersInPart.map((chapter) => {
-                  const isOpen = !!openChapters[chapter.id];
-                  const isCurrentChapter = chapter.id === selectedChapterId;
-
-                  return (
-                    <div key={chapter.id} className="rounded-2xl overflow-hidden border border-slate-100">
-                      {/* Chapter Header */}
-                      <button
-                        onClick={() => toggleChapter(chapter.id)}
-                        className={`w-full flex items-center justify-between p-2.5 text-left text-xs font-bold transition-colors ${
-                          isCurrentChapter
-                            ? 'bg-indigo-50/70 text-indigo-900'
-                            : 'bg-slate-50/60 text-slate-700 hover:bg-slate-100/70'
-                        }`}
-                      >
-                        <div className="flex items-center gap-1.5 min-w-0">
-                          {isOpen ? (
-                            <ChevronDown className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
-                          ) : (
-                            <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                          )}
-                          <span className="truncate">
-                            CH 0{chapter.chapterNumber}. {chapter.title}
-                          </span>
+                {isOpen && (
+                  <div className="space-y-2 border-t border-line bg-subtle p-2">
+                    {weekDays.map((day) => {
+                      const dayUnit = unitById.get(day.unitId);
+                      const dayUnits = day.unitIds.flatMap((id) => {
+                        const unit = unitById.get(id);
+                        return unit ? [unit] : [];
+                      });
+                      const isCurrentDay = selectedDay?.dayNumber === day.dayNumber;
+                      return (
+                        <div key={day.dayNumber} className={`rounded-xl border ${isCurrentDay ? 'border-brand bg-brand-soft' : 'border-line bg-surface'}`}>
+                          <button
+                            onClick={() => dayUnit && selectUnit(dayUnit)}
+                            disabled={!dayUnit?.isReady}
+                            className="flex w-full items-center gap-2 px-2.5 py-2 text-left disabled:cursor-not-allowed"
+                            aria-label={`Day ${day.dayNumber} ${day.title}`}
+                          >
+                            <span className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums ${isCurrentDay ? 'bg-brand text-canvas' : 'bg-subtle text-muted'}`}>Day {day.dayNumber}</span>
+                            <span className="min-w-0 flex-1 truncate text-[11px] font-bold text-ink">{day.title}</span>
+                            {!dayUnit?.isReady && <Lock className="h-3 w-3 shrink-0 text-faint" />}
+                          </button>
+                          <div className="flex flex-wrap gap-1 px-2 pb-2">
+                            {dayUnits.map((unit) => {
+                              const isSelected = unit.id === currentUnit.id;
+                              const completedCount = completedSentencesCount[unit.id] || 0;
+                              return (
+                                <button
+                                  key={unit.id}
+                                  onClick={() => selectUnit(unit)}
+                                  disabled={!unit.isReady}
+                                  className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-bold tabular-nums transition-colors ${isSelected ? 'bg-brand text-canvas' : unit.isReady ? 'bg-subtle text-muted hover:bg-brand-soft hover:text-brand' : 'cursor-not-allowed text-faint opacity-50'}`}
+                                  title={unit.title}
+                                  aria-label={`Day ${day.dayNumber} ${unit.title}`}
+                                  aria-current={isSelected ? 'step' : undefined}
+                                >
+                                  U{String(unit.unitNumber).padStart(2, '0')}
+                                  {completedCount > 0 && (
+                                    <span className="inline-flex items-center gap-0.5"><CheckCircle className="h-2.5 w-2.5" />{completedCount}</span>
+                                  )}
+                                </button>
+                              );
+                            })}
+                          </div>
                         </div>
-
-                        {!chapter.isReady && (
-                          <span className="shrink-0 flex items-center gap-1 text-[10px] font-semibold text-slate-400 bg-slate-200/60 px-1.5 py-0.5 rounded">
-                            <Lock className="w-2.5 h-2.5" />
-                            <span>준비중</span>
-                          </span>
-                        )}
-                      </button>
-
-                      {/* Units Accordion List */}
-                      {isOpen && (
-                        <div className="p-1 space-y-0.5 bg-white">
-                          {chapter.units.map((unit) => {
-                            const isSelected = isCurrentChapter && unit.id === selectedUnitId;
-                            const completedCount = completedSentencesCount[unit.id] || 0;
-
-                            return (
-                              <button
-                                key={unit.id}
-                                onClick={() => {
-                                  if (chapter.isReady) {
-                                    onSelectUnit(chapter.id, unit.id);
-                                    setIsMobileOpen(false); // 모바일에서 선택 후 자동 닫기
-                                  }
-                                }}
-                                disabled={!chapter.isReady}
-                                className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
-                                  isSelected
-                                    ? 'bg-indigo-600 text-white font-bold shadow-xs'
-                                    : chapter.isReady
-                                    ? 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                                    : 'text-slate-400 opacity-60 cursor-not-allowed'
-                                }`}
-                              >
-                                <div className="flex items-center gap-2 truncate">
-                                  <span className={isSelected ? 'text-indigo-200' : 'text-slate-400'}>
-                                    U{unit.unitNumber < 10 ? `0${unit.unitNumber}` : unit.unitNumber}
-                                  </span>
-                                  <span className="truncate">{unit.title}</span>
-                                </div>
-
-                                {completedCount > 0 && (
-                                  <span className="shrink-0 flex items-center gap-0.5 text-[10px]">
-                                    <CheckCircle className={`w-3 h-3 ${isSelected ? 'text-white' : 'text-emerald-500'}`} />
-                                    <span>{completedCount}</span>
-                                  </span>
-                                )}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
             );
           })}
         </div>

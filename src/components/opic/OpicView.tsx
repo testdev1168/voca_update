@@ -1,5 +1,6 @@
 // 오픽(OPIc) IM/IH 대비 스피킹 뷰: 8주 로드맵 + 질문 목록 + 녹음 연습 + 실전 모의고사
 import React, { useState, useMemo, useEffect } from 'react';
+import { PageHeader } from '../common/PageHeader';
 import { opicQuestions, opicWeeks } from '../../data/opicData';
 import { OpicQuestionCard } from './OpicQuestionCard';
 import { OpicTestPanel } from './OpicTestPanel';
@@ -83,7 +84,7 @@ export const OpicView: React.FC<OpicViewProps> = ({ onSpeak, isPlaying, playingT
     else setSelectedWeek(Number(stepId));
   };
 
-  // 자유 학습 모드: ON이면 80% 잠금 없이 모든 주차解放
+  // 자유 학습 모드: ON이면 80% 잠금 없이 모든 주차 해금
   const [freeMode, setFreeMode] = useState<boolean>(() => loadSaved('opic_free_mode', false));
   useEffect(() => { try { localStorage.setItem('opic_free_mode', JSON.stringify(freeMode)); } catch {} }, [freeMode]);
 
@@ -111,25 +112,19 @@ export const OpicView: React.FC<OpicViewProps> = ({ onSpeak, isPlaying, playingT
 
   return (
     <div className="space-y-6">
-      {/* 헤더 */}
-      <div className="bg-purple-500/10 border border-purple-200/80 rounded-3xl p-4 text-purple-900">
-        <div className="flex items-center gap-2 text-purple-600 font-bold text-xs uppercase tracking-wide">
-          <Mic className="w-4 h-4" />
-          <span>OPIc Speaking Training</span>
-        </div>
-        <h2 className="text-xl sm:text-2xl font-black mt-2">오픽 IM/IH 스피킹 훈련</h2>
-        <p className="text-xs sm:text-sm text-purple-800/80 mt-1">
-         질문 {opicQuestions.length}개를 8주에 걸쳐 공략합니다. 모범답안을 외우고, 마이크로 녹음해서 비교해 보세요.
-          답변을 외웠으면 체크해서 진척 확인하세요.
-        </p>
-      </div>
+      <PageHeader
+        icon={Mic}
+        eyebrow="OPIc speaking training"
+        title="실전 답변을 만드는 오픽 스피킹"
+        description={`질문 ${opicQuestions.length}개를 8주 로드맵으로 학습합니다. 모범답안으로 표현을 익히고 마이크 녹음으로 나만의 답변을 완성해보세요.`}
+      />
 
       {/* 모드 탭: 훈련 / 실전 모의고사 */}
-      <div className="flex items-center gap-1 bg-slate-100/90 p-1 rounded-2xl text-xs font-bold w-full sm:w-fit">
+      <div className="flex items-center gap-1 bg-subtle p-1 rounded-2xl text-xs font-bold w-full sm:w-fit">
         <button
           onClick={() => setMode('train')}
           className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl transition-all ${
-            mode === 'train' ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-500 hover:text-slate-800'
+            mode === 'train' ? 'bg-surface text-brand shadow-xs' : 'text-muted hover:text-ink'
           }`}
         >
           <ListChecks className="w-3.5 h-3.5" />
@@ -138,7 +133,7 @@ export const OpicView: React.FC<OpicViewProps> = ({ onSpeak, isPlaying, playingT
         <button
           onClick={() => setMode('test')}
           className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl transition-all ${
-            mode === 'test' ? 'bg-white text-amber-700 shadow-xs' : 'text-slate-500 hover:text-slate-800'
+            mode === 'test' ? 'bg-surface text-warning shadow-xs' : 'text-muted hover:text-ink'
           }`}
         >
           <Trophy className="w-3.5 h-3.5" />
@@ -151,15 +146,14 @@ export const OpicView: React.FC<OpicViewProps> = ({ onSpeak, isPlaying, playingT
       ) : (
         <>
       {/* 8주 로드맵 */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs">
-        <div className="flex items-center gap-2 text-xs font-bold text-slate-500 uppercase tracking-wide mb-3">
-          <CalendarRange className="w-4 h-4 text-indigo-500" />
-          8주 로드맵 (주차별 스텝업, 외운 기준 80% 시 다음 주차解放)
+      <div className="bg-surface rounded-3xl border border-line p-4 sm:p-5 shadow-2xs">
+        <div className="flex items-center gap-2 text-xs font-bold text-muted uppercase tracking-wide mb-3">
+          <CalendarRange className="w-4 h-4 text-brand" />
+          8주 로드맵 (주차별 스텝업, 외운 기준 80% 시 다음 주차 해금)
         </div>
         <StepProgressBar
           steps={stepInfos}
           onSelectStep={handleSelectStep}
-          accentColor="purple"
           compact
           freeMode={freeMode}
           onToggleFreeMode={() => setFreeMode((v) => !v)}
@@ -168,12 +162,12 @@ export const OpicView: React.FC<OpicViewProps> = ({ onSpeak, isPlaying, playingT
 
       {/* 필터 */}
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl text-xs font-bold">
+        <div className="flex items-center gap-1 bg-subtle p-1 rounded-xl text-xs font-bold">
           {(['all', 'IM', 'IH'] as const).map((lv) => (
             <button
               key={lv}
               onClick={() => setLevelFilter(lv)}
-              className={`px-3 py-1.5 rounded-lg transition-all ${levelFilter === lv ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-500 hover:text-slate-800'}`}
+              className={`px-3 py-1.5 rounded-lg transition-all ${levelFilter === lv ? 'bg-surface text-brand shadow-xs' : 'text-muted hover:text-ink'}`}
             >
               {lv === 'all' ? '전체 레벨' : lv}
             </button>
@@ -182,19 +176,19 @@ export const OpicView: React.FC<OpicViewProps> = ({ onSpeak, isPlaying, playingT
         <button
           onClick={() => setShowMemorizedOnly((v) => !v)}
           className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all border ${
-            showMemorizedOnly ? 'bg-emerald-50 border-emerald-300 text-emerald-700' : 'bg-white border-slate-200 text-slate-500 hover:text-slate-800'
+            showMemorizedOnly ? 'bg-success-soft border-success-line text-success' : 'bg-surface border-line text-muted hover:text-ink'
           }`}
         >
           <CheckCircle2 className="w-3.5 h-3.5" />
           외운 질문만 ({memorizedCount}개)
         </button>
         {/* 상태 필터 */}
-        <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+        <div className="flex items-center gap-1 bg-subtle p-1 rounded-xl text-xs font-bold">
           {(['all', 'undone', 'done'] as const).map((st) => (
             <button
               key={st}
               onClick={() => setStatusFilter(st)}
-              className={`px-2.5 py-1.5 rounded-lg transition-all ${statusFilter === st ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
+              className={`px-2.5 py-1.5 rounded-lg transition-all ${statusFilter === st ? 'bg-surface text-brand shadow-sm' : 'text-muted hover:text-ink'}`}
             >
               {st === 'all' ? '전체' : st === 'undone' ? '미완료' : '완료'}
             </button>
@@ -206,9 +200,9 @@ export const OpicView: React.FC<OpicViewProps> = ({ onSpeak, isPlaying, playingT
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="질문·뜻·카테고리 검색..."
-          className="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 border border-transparent focus:border-indigo-300 focus:bg-white focus:outline-none w-40 sm:w-52"
+          className="px-3 py-2 rounded-xl text-xs font-bold bg-subtle border border-transparent focus:border-brand-line focus:bg-surface focus:outline-none w-40 sm:w-52"
         />
-        <span className="text-xs text-slate-400 font-semibold ml-auto flex items-center gap-1">
+        <span className="text-xs text-faint font-semibold ml-auto flex items-center gap-1">
           <Filter className="w-3.5 h-3.5" />
           {filteredWithStatus.length}개질문
         </span>
@@ -234,8 +228,8 @@ export const OpicView: React.FC<OpicViewProps> = ({ onSpeak, isPlaying, playingT
           />
         ))}
         {filteredWithStatus.length === 0 && (
-          <div className="bg-white rounded-3xl p-10 text-center border border-slate-200/80">
-            <p className="text-sm font-bold text-slate-600">해당 조건의 질문이 없습니다</p>
+          <div className="bg-surface rounded-3xl p-10 text-center border border-line">
+            <p className="text-sm font-bold text-muted">해당 조건의 질문이 없습니다</p>
           </div>
         )}
       </div>

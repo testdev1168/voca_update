@@ -1,4 +1,3 @@
-// 모바일 하단 내비게이션: 모든 화면에서 동일한 5개 메뉴로 고정 (일관성 + 필터 리셋 방지)
 import React from 'react';
 import { Home, Compass, GraduationCap, CalendarClock, Search } from 'lucide-react';
 
@@ -15,11 +14,9 @@ interface NavItem {
 interface BottomNavProps {
   currentView: View;
   onNavigate: (view: View) => void;
-  bookmarkCount: number;
   dueReviewCount?: number;
 }
 
-// 모든 뷰에서 동일한 메뉴 구성 유지 — 탭 전환이 필터/상태를 리셋하지 않음
 const NAV_ITEMS: NavItem[] = [
   { id: 'home', label: '홈', icon: Home, view: 'home' },
   { id: 'curriculum', label: '문법', icon: Compass, view: 'curriculum' },
@@ -33,42 +30,39 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   onNavigate,
   dueReviewCount = 0,
 }) => {
-  const navItems: NavItem[] = NAV_ITEMS.map((item) => {
-    if (item.id === 'review' && dueReviewCount > 0) return { ...item, badge: dueReviewCount };
-    return item;
-  });
+  const navItems = NAV_ITEMS.map((item) => (
+    item.id === 'review' && dueReviewCount > 0 ? { ...item, badge: dueReviewCount } : item
+  ));
 
   return (
-    <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-lg border-t border-slate-200/90 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] pb-safe">
-      <div className="flex items-center justify-around px-2 py-1.5">
+    <nav className="safe-bottom fixed inset-x-0 bottom-0 z-50 border-t border-line bg-[var(--header)] shadow-[0_-12px_32px_-24px_rgba(23,32,51,0.35)] backdrop-blur-xl lg:hidden" aria-label="모바일 주요 메뉴">
+      <div className="mx-auto flex max-w-lg items-stretch justify-around px-2 pt-1.5">
         {navItems.map((item) => {
           const Icon = item.icon;
-          const isActive = item.view === currentView;
+          const isActive = item.view === currentView || (
+            item.view === 'review' && currentView === 'bookmarks'
+          ) || (
+            item.view === 'curriculum' && (currentView === 'study' || currentView === 'overview')
+          );
 
           return (
             <button
               key={item.id}
               onClick={() => onNavigate(item.view)}
-              className={`flex-1 flex flex-col items-center justify-center py-1 px-1 rounded-xl transition-all relative select-none ${
-                isActive
-                  ? 'text-indigo-600 font-bold'
-                  : 'text-slate-400 hover:text-slate-600 font-medium'
-              }`}
+              className="relative flex min-h-[60px] whitespace-nowrap flex-1 flex-col items-center justify-center gap-1 rounded-2xl px-1 py-1.5"
+              aria-current={isActive ? 'page' : undefined}
             >
-              <div className="relative">
-                <Icon className={`w-5 h-5 transition-transform ${isActive ? 'scale-110 stroke-[2.5]' : 'stroke-2'}`} />
+              <span className={`relative flex h-8 w-12 items-center justify-center rounded-full transition-colors ${isActive ? 'bg-brand-soft text-brand' : 'text-faint'}`}>
+                <Icon className={`h-5 w-5 ${isActive ? 'stroke-[2.4]' : 'stroke-[1.8]'}`} />
                 {item.badge !== undefined && item.badge > 0 && (
-                  <span className="absolute -top-1 -right-2 px-1.5 py-0.2 rounded-full bg-amber-500 text-white text-[9px] font-black shadow-xs">
-                    {item.badge}
+                  <span className="absolute -right-0.5 -top-1 min-w-[18px] rounded-full bg-danger px-1 py-0.5 text-[9px] font-extrabold leading-none text-canvas shadow-sm">
+                    {item.badge > 99 ? '99+' : item.badge}
                   </span>
                 )}
-              </div>
-              <span className={`text-[10px] mt-0.5 tracking-tight ${isActive ? 'text-indigo-600 font-black' : 'text-slate-500'}`}>
+              </span>
+              <span className={`text-[11px] tracking-tight ${isActive ? 'font-extrabold text-ink' : 'font-semibold text-muted'}`}>
                 {item.label}
               </span>
-              {isActive && (
-                <span className="absolute bottom-0 w-6 h-0.5 bg-indigo-600 rounded-full" />
-              )}
             </button>
           );
         })}

@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { vocabData } from '../../data/vocabData';
 import { VocabLevel } from '../../types';
 import { StepProgressBar, StepInfo } from '../common/StepProgressBar';
+import { PageHeader } from '../common/PageHeader';
 import {
   Volume2,
   CheckCircle2,
@@ -11,7 +12,6 @@ import {
   List,
   LayoutGrid,
   Search,
-  Sparkles,
   GraduationCap,
   Calendar,
   ChevronDown,
@@ -19,6 +19,8 @@ import {
   Headphones,
   Pause
 } from 'lucide-react';
+
+const formatCount = (value: number) => value.toLocaleString();
 
 interface VocabViewProps {
   onSpeak: (text: string) => void;
@@ -273,7 +275,7 @@ export const VocabView: React.FC<VocabViewProps> = ({
     setCardIndex(0);
   };
 
-  // 자유 학습 모드: ON이면 80% 잠금 없이 모든 레벨解放
+  // 자유 학습 모드: ON이면 80% 잠금 없이 모든 레벨해금
   const [freeMode, setFreeMode] = useState<boolean>(() => loadSaved('vocab_free_mode', false));
   useEffect(() => { try { localStorage.setItem('vocab_free_mode', JSON.stringify(freeMode)); } catch {} }, [freeMode]);
 
@@ -310,132 +312,56 @@ export const VocabView: React.FC<VocabViewProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Visual Header Banner */}
-      <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-blue-900 rounded-3xl p-3.5 sm:p-5 text-white shadow-xl">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-[11px] font-bold uppercase tracking-wider flex items-center gap-1">
-                <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                {selectedLevel === 'all'
-                  ? '전체 어휘 ' + vocabData.length.toLocaleString()
-                  : selectedLevel === 'elementary'
-                  ? '초등 필수 ' + vocabData.filter(w=>w.level==='elementary').length
-                  : selectedLevel === 'middle'
-                  ? '중등 핵심 ' + vocabData.filter(w=>w.level==='middle').length.toLocaleString()
-                  : '고등 심화 ' + vocabData.filter(w=>w.level==='high').length.toLocaleString()}
-              </span>
-              <span className="text-[11px] sm:text-xs text-slate-400">
-                암기: {levelMemorizedCount}/{levelFilteredWords.length} ({progressPercent}%)
-              </span>
-            </div>
-            <h2 className="text-xl sm:text-3xl font-black mt-2 tracking-tight">
-              필수 영단어 스마트 보카장
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-xl leading-relaxed">
-              하루 30단어 루틴(Day 1~40)과 빠른 1열 스캔 리스트로 시선의 피로 없이 초고속 암기하세요.
-            </p>
-          </div>
-
+      <PageHeader
+        icon={GraduationCap}
+        eyebrow={selectedLevel === 'all' ? `전체 어휘 ${vocabData.length.toLocaleString()}` : selectedLevel === 'elementary' ? `초등 필수 ${formatCount(elemCount)}` : selectedLevel === 'middle' ? `중등 핵심 ${formatCount(midCount)}` : `고등 심화 ${formatCount(highCount)}`}
+        title="레벨별로 외우는 필수 영단어"
+        description="하루 30단어 루틴과 플래시카드로 부담은 줄이고 회상 횟수는 늘려보세요."
+        aside={<span className="text-xs font-semibold tabular-nums text-slate-300">암기 {formatCount(levelMemorizedCount)}/{formatCount(levelFilteredWords.length)} · {progressPercent}%</span>}
+      >
+        <div className="flex flex-wrap items-center gap-2 border-t border-white/10 pt-5">
+          <span className="mr-1 flex items-center gap-1.5 text-[11px] font-semibold text-slate-400"><GraduationCap className="h-3.5 w-3.5 text-indigo-300" />과정</span>
+          <button
+            onClick={() => { setSelectedLevel('elementary'); setSelectedDay(1); setPage(1); setCardIndex(0); }}
+            className={`shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition-all ${selectedLevel === 'elementary' ? 'bg-white text-[#172033] shadow-sm' : 'bg-white/[0.07] text-slate-300 hover:bg-white/15 hover:text-white'}`}
+          >초등 필수 ({formatCount(elemCount)})</button>
+          <button
+            onClick={() => { setSelectedLevel('middle'); setSelectedDay(1); setPage(1); setCardIndex(0); }}
+            className={`shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition-all ${selectedLevel === 'middle' ? 'bg-white text-[#172033] shadow-sm' : 'bg-white/[0.07] text-slate-300 hover:bg-white/15 hover:text-white'}`}
+          >중등 핵심 ({formatCount(midCount)})</button>
+          <button
+            onClick={() => { setSelectedLevel('high'); setSelectedDay(1); setPage(1); setCardIndex(0); }}
+            className={`shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition-all ${selectedLevel === 'high' ? 'bg-white text-[#172033] shadow-sm' : 'bg-white/[0.07] text-slate-300 hover:bg-white/15 hover:text-white'}`}
+          >고등 심화 ({formatCount(highCount)})</button>
+          <button
+            onClick={() => { setSelectedLevel('all'); setSelectedDay(1); setPage(1); setCardIndex(0); }}
+            className={`shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition-all ${selectedLevel === 'all' ? 'bg-white text-[#172033] shadow-sm' : 'bg-white/[0.07] text-slate-300 hover:bg-white/15 hover:text-white'}`}
+          >전체 통합 ({formatCount(vocabData.length)})</button>
         </div>
-
-        {/* Level Tabs Switcher (모바일에서 가로 스크롤 가능하도록 터치 최적화) */}
-        <div className="mt-4 pt-3.5 border-t border-slate-800/80 flex flex-wrap items-center gap-2 pb-1">
-          <span className="text-[11px] font-semibold text-slate-400 mr-1 flex items-center gap-1 shrink-0">
-            <GraduationCap className="w-3.5 h-3.5 text-indigo-400" />
-            과정:
-          </span>
-          <button
-            onClick={() => {
-              setSelectedLevel('elementary');
-              setSelectedDay(1);
-              setPage(1);
-              setCardIndex(0);
-            }}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 ${
-              selectedLevel === 'elementary'
-                ? 'bg-amber-500 text-white shadow-sm'
-                : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'
-            }`}
-          >
-            🌱 초등 필수 ({elemCount})
-          </button>
-          <button
-            onClick={() => {
-              setSelectedLevel('middle');
-              setSelectedDay(1);
-              setPage(1);
-              setCardIndex(0);
-            }}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 ${
-              selectedLevel === 'middle'
-                ? 'bg-emerald-500 text-white shadow-sm'
-                : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'
-            }`}
-          >
-            🌿 중등 핵심 ({midCount})
-          </button>
-          <button
-            onClick={() => {
-              setSelectedLevel('high');
-              setSelectedDay(1);
-              setPage(1);
-              setCardIndex(0);
-            }}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 ${
-              selectedLevel === 'high'
-                ? 'bg-purple-600 text-white shadow-sm'
-                : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'
-            }`}
-          >
-            🎓 고등 심화 ({highCount})
-          </button>
-          <button
-            onClick={() => {
-              setSelectedLevel('all');
-              setSelectedDay(1);
-              setPage(1);
-              setCardIndex(0);
-            }}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 ${
-              selectedLevel === 'all'
-                ? 'bg-indigo-500 text-white shadow-sm'
-                : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'
-            }`}
-          >
-            전체 통합 ({vocabData.length})
-          </button>
+        <div className="mt-5 h-2 w-full overflow-hidden rounded-full border border-white/10 bg-white/10">
+          <div className="h-full rounded-full bg-indigo-300 transition-all duration-500" style={{ width: `${progressPercent}%` }} />
         </div>
-
-        {/* Overall Progress Bar */}
-        <div className="mt-4 w-full bg-slate-800 rounded-full h-2 overflow-hidden border border-slate-700">
-          <div
-            className="bg-gradient-to-r from-emerald-500 to-teal-400 h-full rounded-full transition-all duration-500"
-            style={{ width: `${progressPercent}%` }}
-          />
-        </div>
-      </div>
+      </PageHeader>
 
       {/* 스텝업 진행률 (레벨별 3단계) */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs">
-        <div className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-3">
-          단계별 진행 (외운 기준 80% 시 다음 단계解放)
+      <div className="bg-surface rounded-3xl border border-line p-4 sm:p-5 shadow-2xs">
+        <div className="text-xs font-bold text-muted uppercase tracking-wide mb-3">
+          단계별 진행 (외운 기준 80% 시 다음 단계 해금)
         </div>
         <StepProgressBar
           steps={stepInfos}
           onSelectStep={handleSelectStep}
-          accentColor="amber"
           freeMode={freeMode}
           onToggleFreeMode={() => setFreeMode((v) => !v)}
         />
       </div>
 
       {/* DAY SELECTOR & DAILY GOAL BAR */}
-      <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
+      <div className="bg-surface rounded-2xl p-4 sm:p-5 border border-line shadow-sm space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-indigo-600" />
-            <span className="text-xs font-bold text-slate-700 whitespace-nowrap">학습 단위(Day):</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <Calendar className="w-4 h-4 text-brand" />
+            <span className="text-xs font-bold text-muted whitespace-nowrap">학습 단위(Day):</span>
             <select
               value={selectedDay}
               onChange={(e) => {
@@ -443,25 +369,25 @@ export const VocabView: React.FC<VocabViewProps> = ({
                 setPage(1);
                 setCardIndex(0);
               }}
-              className="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold text-slate-800 focus:outline-none focus:border-indigo-500"
+              className="w-full min-w-0 rounded-xl border border-line bg-subtle px-3 py-1.5 text-xs font-bold text-ink focus:border-brand focus:outline-none min-[420px]:w-auto min-[420px]:flex-1"
             >
               {Array.from({ length: totalDays }, (_, i) => i + 1).map((d) => (
                 <option key={d} value={d}>
-                  Day {d} (단어 {(d - 1) * dayPageSize + 1} ~ {Math.min(d * dayPageSize, levelFilteredWords.length)})
+                  Day {d} (단어 {formatCount((d - 1) * dayPageSize + 1)} ~ {formatCount(Math.min(d * dayPageSize, levelFilteredWords.length))})
                 </option>
               ))}
-              <option value={0}>전체 한꺼번에 보기 ({levelFilteredWords.length}단어)</option>
+              <option value={0}>전체 한꺼번에 보기 ({formatCount(levelFilteredWords.length)}단어)</option>
             </select>
           </div>
 
           {selectedDay !== 0 && (
-            <div className="flex items-center gap-3 text-xs">
-              <span className="text-slate-500">
-                오늘의 Day {selectedDay} 목표: <strong className="text-emerald-600">{dayMemorizedCount}</strong> / {dayFilteredWords.length}개 암기
+            <div className="flex flex-wrap items-center gap-3 text-xs">
+              <span className="text-muted">
+                오늘의 Day {selectedDay} 목표: <strong className="text-success">{formatCount(dayMemorizedCount)}</strong> / {formatCount(dayFilteredWords.length)}개 암기
               </span>
-              <div className="w-24 bg-slate-100 rounded-full h-2 overflow-hidden border border-slate-200">
+              <div className="w-24 shrink-0 bg-subtle rounded-full h-2 overflow-hidden border border-line">
                 <div
-                  className="bg-emerald-500 h-full rounded-full transition-all duration-300"
+                  className="bg-success h-full rounded-full transition-all duration-300"
                   style={{ width: `${dayProgressPercent}%` }}
                 />
               </div>
@@ -472,7 +398,7 @@ export const VocabView: React.FC<VocabViewProps> = ({
         {/* Quick Day Chips (First 10 or current window) */}
         {selectedDay !== 0 && (
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs scrollbar-thin">
-            <span className="text-[11px] font-semibold text-slate-400 shrink-0">빠른 이동:</span>
+            <span className="text-[11px] font-semibold text-faint shrink-0">빠른 이동:</span>
             {Array.from({ length: totalDays }, (_, i) => i + 1).map((d) => {
               const isCurrent = selectedDay === d;
               return (
@@ -484,8 +410,8 @@ export const VocabView: React.FC<VocabViewProps> = ({
                   }}
                   className={`px-2.5 py-1 rounded-lg font-bold shrink-0 transition-all ${
                     isCurrent
-                      ? 'bg-indigo-600 text-white shadow-sm'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                      ? 'bg-brand text-canvas shadow-sm'
+                      : 'bg-subtle text-muted hover:bg-line'
                   }`}
                 >
                   D{d}
@@ -497,10 +423,10 @@ export const VocabView: React.FC<VocabViewProps> = ({
       </div>
 
       {/* FILTER & STUDY CONTROLS TOOLBAR (검색창을 독립된 윗줄로 분리) */}
-      <div className="bg-white rounded-2xl p-3 sm:p-4 border border-slate-200 shadow-sm space-y-2.5 text-xs">
+      <div className="bg-surface rounded-2xl p-3 sm:p-4 border border-line shadow-sm space-y-2.5 text-xs">
         {/* 1줄: 검색창 전체 너비 */}
         <div className="relative w-full">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-faint" />
           <input
             type="text"
             placeholder={`전체 ${vocabData.length.toLocaleString()}단어에서 검색 (단어 또는 뜻)...`}
@@ -510,20 +436,20 @@ export const VocabView: React.FC<VocabViewProps> = ({
               setPage(1);
               setCardIndex(0);
             }}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:outline-none focus:border-indigo-500 focus:bg-white transition-colors"
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-subtle border border-line text-sm font-medium focus:outline-none focus:border-brand focus:bg-surface transition-colors"
           />
           {searchQuery && (
             <button
               onClick={() => { setSearchQuery(''); setPage(1); setCardIndex(0); }}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-faint hover:text-muted text-xs font-bold"
             >
               지우기
             </button>
           )}
         </div>
         {isSearching && (
-          <div className="text-[11px] font-bold text-indigo-600 px-1">
-            검색 결과: {finalFilteredWords.length}개 / 전체 {vocabData.length}개
+          <div className="text-[11px] font-bold text-brand px-1">
+            검색 결과: {formatCount(finalFilteredWords.length)}개 / 전체 {formatCount(vocabData.length)}개
           </div>
         )}
 
@@ -531,31 +457,31 @@ export const VocabView: React.FC<VocabViewProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             {/* Memorization Status Filter (미암기/외움) */}
-            <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+            <div className="flex items-center gap-1 bg-subtle p-1 rounded-xl text-xs font-bold">
               <button
                 onClick={() => setFilterStatus('unmemorized')}
                 className={`px-3 py-1.5 rounded-lg transition-all ${
-                  filterStatus === 'unmemorized' ? 'bg-white text-amber-600 shadow-sm' : 'text-slate-500 hover:text-slate-800'
+                  filterStatus === 'unmemorized' ? 'bg-surface text-warning shadow-sm' : 'text-muted hover:text-ink'
                 }`}
               >
-                미암기 ({dayFilteredWords.length - dayMemorizedCount})
+                미암기 ({formatCount(dayFilteredWords.length - dayMemorizedCount)})
               </button>
               <button
                 onClick={() => setFilterStatus('memorized')}
                 className={`px-3 py-1.5 rounded-lg transition-all ${
-                  filterStatus === 'memorized' ? 'bg-white text-emerald-600 shadow-sm' : 'text-slate-500 hover:text-slate-800'
+                  filterStatus === 'memorized' ? 'bg-surface text-success shadow-sm' : 'text-muted hover:text-ink'
                 }`}
               >
-                외움 ({dayMemorizedCount})
+                외움 ({formatCount(dayMemorizedCount)})
               </button>
             </div>
 
             {/* View Mode Switcher */}
-            <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+            <div className="flex items-center gap-1 bg-subtle p-1 rounded-xl text-xs font-bold">
               <button
                 onClick={() => setViewMode('list')}
                 className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg transition-all ${
-                  viewMode === 'list' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-800'
+                  viewMode === 'list' ? 'bg-surface text-brand shadow-sm' : 'text-muted hover:text-ink'
                 }`}
                 title="한눈에 훑어보는 1열 암기 리스트"
               >
@@ -565,7 +491,7 @@ export const VocabView: React.FC<VocabViewProps> = ({
               <button
                 onClick={() => setViewMode('grid')}
                 className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg transition-all ${
-                  viewMode === 'grid' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-800'
+                  viewMode === 'grid' ? 'bg-surface text-brand shadow-sm' : 'text-muted hover:text-ink'
                 }`}
                 title="예문 중심 카드 그리드"
               >
@@ -578,7 +504,7 @@ export const VocabView: React.FC<VocabViewProps> = ({
                   setIsCardFlipped(false);
                 }}
                 className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg transition-all ${
-                  viewMode === 'card' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-800'
+                  viewMode === 'card' ? 'bg-surface text-brand shadow-sm' : 'text-muted hover:text-ink'
                 }`}
                 title="플래시카드 암기 테스트"
               >
@@ -590,11 +516,11 @@ export const VocabView: React.FC<VocabViewProps> = ({
 
           <div className="flex flex-wrap items-center gap-2">
             {/* Smart Blind Masking Toggle */}
-            <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+            <div className="flex items-center gap-1 bg-subtle p-1 rounded-xl text-xs font-bold">
               <button
                 onClick={() => setHideMode('none')}
                 className={`px-2 py-1 rounded-lg transition-all ${
-                  hideMode === 'none' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'
+                  hideMode === 'none' ? 'bg-surface text-ink shadow-sm' : 'text-muted'
                 }`}
                 title="모두 표시"
               >
@@ -603,7 +529,7 @@ export const VocabView: React.FC<VocabViewProps> = ({
               <button
                 onClick={() => setHideMode('meaning')}
                 className={`flex items-center gap-1 px-2 py-1 rounded-lg transition-all ${
-                  hideMode === 'meaning' ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                  hideMode === 'meaning' ? 'bg-warning text-canvas shadow-sm' : 'text-muted hover:text-ink'
                 }`}
                 title="한글 뜻을 블러 처리하여 능동적으로 회상합니다"
               >
@@ -613,7 +539,7 @@ export const VocabView: React.FC<VocabViewProps> = ({
               <button
                 onClick={() => setHideMode('word')}
                 className={`flex items-center gap-1 px-2 py-1 rounded-lg transition-all ${
-                  hideMode === 'word' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                  hideMode === 'word' ? 'bg-brand text-canvas shadow-sm' : 'text-muted hover:text-ink'
                 }`}
                 title="영단어를 블러 처리하여 뜻을 보고 스펠링을 회상합니다"
               >
@@ -628,14 +554,14 @@ export const VocabView: React.FC<VocabViewProps> = ({
                 onClick={handleToggleAutoPlay}
                 className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-all ${
                   isAutoPlaying
-                    ? 'bg-rose-600 text-white border-rose-600 animate-pulse shadow-sm'
-                    : 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100'
+                    ? 'bg-danger text-canvas border-danger animate-pulse shadow-sm'
+                    : 'bg-brand-soft text-brand border-brand-line hover:bg-brand-soft'
                 }`}
                 title="현재 보이는 단어 목록을 원어민 발음으로 연속 재생합니다 (1.8초 간격)"
               >
                 {isAutoPlaying ? <Pause className="w-3.5 h-3.5" /> : <Headphones className="w-3.5 h-3.5" />}
                 <span>
-                  {isAutoPlaying ? `정지 (${autoPlayIndex + 1}/${finalFilteredWords.length})` : '전체 낭독'}
+                  {isAutoPlaying ? `정지 (${autoPlayIndex + 1}/${formatCount(finalFilteredWords.length)})` : '전체 낭독'}
                 </span>
               </button>
             )}
@@ -646,8 +572,8 @@ export const VocabView: React.FC<VocabViewProps> = ({
                 onClick={() => setExpandAllSentences(!expandAllSentences)}
                 className={`px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-all ${
                   expandAllSentences
-                    ? 'bg-slate-800 text-white border-slate-800'
-                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                    ? 'bg-ink text-canvas border-ink'
+                    : 'bg-subtle text-muted border-line hover:bg-subtle'
                 }`}
               >
                 {expandAllSentences ? '예문 접기' : '예문 펼침'}
@@ -661,11 +587,11 @@ export const VocabView: React.FC<VocabViewProps> = ({
       {viewMode === 'list' && (
         <div className="space-y-4">
           {pagedWords.length === 0 ? (
-            <div className="bg-white rounded-3xl p-12 text-center border border-slate-200 text-slate-400 text-sm font-semibold">
+            <div className="bg-surface rounded-3xl p-12 text-center border border-line text-faint text-sm font-semibold">
               검색 조건에 맞는 단어가 없습니다.
             </div>
           ) : (
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm divide-y divide-slate-100 overflow-hidden">
+            <div className="bg-surface rounded-2xl border border-line shadow-sm divide-y divide-line overflow-hidden">
               {pagedWords.map((item, index) => {
                 const isMem = memorizedIds.includes(item.id);
                 const isRevealed = revealedIds[item.id];
@@ -683,10 +609,10 @@ export const VocabView: React.FC<VocabViewProps> = ({
                     key={item.id}
                     className={`transition-colors duration-150 ${
                       isAutoCurrent
-                        ? 'ring-2 ring-inset ring-indigo-500 bg-indigo-50/40'
+                        ? 'ring-2 ring-inset ring-brand bg-brand-soft'
                         : isMem
-                          ? 'bg-emerald-50/20'
-                          : 'hover:bg-slate-50/80'
+                          ? 'bg-success-soft'
+                          : 'hover:bg-subtle'
                     }`}
                   >
                     {/* Main Row: 1-Line on sm+, 2-Line (word / meaning) on mobile */}
@@ -696,16 +622,16 @@ export const VocabView: React.FC<VocabViewProps> = ({
                         <button
                           onClick={() => toggleMemorized(item.id)}
                           className={`p-1 rounded-lg transition-colors shrink-0 ${
-                            isMem ? 'text-emerald-600' : 'text-slate-300 hover:text-slate-500'
+                            isMem ? 'text-success' : 'text-faint hover:text-muted'
                           }`}
                           title={isMem ? '외운 단어 (클릭 시 미암기 변경)' : '미암기 (클릭 시 외움 표시)'}
                           aria-label={isMem ? '외운 단어 표시 해제' : '외운 단어로 표시'}
                         >
-                          <CheckCircle2 className={`w-5 h-5 ${isMem ? 'fill-emerald-100' : ''}`} />
+                          <CheckCircle2 className={`w-5 h-5 ${isMem ? 'fill-success-soft' : ''}`} />
                         </button>
 
-                        <span className="text-xs font-semibold text-slate-300 w-6 shrink-0 text-right">
-                          {(selectedDay > 0 ? (selectedDay - 1) * dayPageSize : 0) + index + 1}
+                        <span className="text-xs font-semibold text-faint w-6 shrink-0 text-right">
+                          {formatCount((selectedDay > 0 ? (selectedDay - 1) * dayPageSize : 0) + index + 1)}
                         </span>
 
                         <div className="flex flex-col min-w-0 flex-1">
@@ -715,8 +641,8 @@ export const VocabView: React.FC<VocabViewProps> = ({
                               aria-label={`${item.word} 발음 듣기`}
                               className={`p-1 rounded-lg transition-colors shrink-0 ${
                                 isPlaying && playingText === item.word
-                                  ? 'text-white bg-indigo-600'
-                                  : 'text-slate-400 hover:text-indigo-600 hover:bg-indigo-50'
+                                  ? 'text-canvas bg-brand'
+                                  : 'text-faint hover:text-brand hover:bg-brand-soft'
                               }`}
                               title="발음 듣기"
                             >
@@ -726,10 +652,10 @@ export const VocabView: React.FC<VocabViewProps> = ({
                             <div
                               onClick={() => hideMode === 'word' && toggleReveal(item.id)}
                               className={`text-lg sm:text-xl font-black tracking-tight select-text transition-all truncate ${
-                                isMem ? 'text-slate-600' : 'text-slate-900'
+                                isMem ? 'text-muted' : 'text-ink'
                               } ${
                                 shouldBlurWord
-                                  ? 'blur-sm select-none cursor-pointer bg-slate-100 px-2 rounded text-transparent hover:blur-none hover:text-slate-900'
+                                  ? 'blur-sm select-none cursor-pointer bg-subtle px-2 rounded text-transparent hover:blur-none hover:text-ink'
                                   : ''
                               }`}
                               title={shouldBlurWord ? '클릭하여 영단어 확인' : item.word}
@@ -737,7 +663,7 @@ export const VocabView: React.FC<VocabViewProps> = ({
                               {item.word}
                             </div>
 
-                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 shrink-0">
+                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-subtle text-muted shrink-0">
                               {item.partOfSpeech}
                             </span>
                           </div>
@@ -746,10 +672,10 @@ export const VocabView: React.FC<VocabViewProps> = ({
                           <div
                             onClick={() => hideMode === 'meaning' && toggleReveal(item.id)}
                             className={`sm:hidden mt-0.5 text-xs font-bold leading-snug transition-all ${
-                              isMem ? 'text-emerald-700' : 'text-indigo-700'
+                              isMem ? 'text-success' : 'text-brand'
                             } ${
                               shouldBlurMeaning
-                                ? 'blur-sm select-none cursor-pointer bg-slate-100 px-2 py-0.5 rounded text-transparent hover:blur-none hover:text-indigo-700'
+                                ? 'blur-sm select-none cursor-pointer bg-subtle px-2 py-0.5 rounded text-transparent hover:blur-none hover:text-brand'
                                 : ''
                             }`}
                             title={shouldBlurMeaning ? '클릭하여 뜻 확인' : ''}
@@ -764,10 +690,10 @@ export const VocabView: React.FC<VocabViewProps> = ({
                         <div
                           onClick={() => hideMode === 'meaning' && toggleReveal(item.id)}
                           className={`hidden sm:block text-sm sm:text-base font-bold text-right transition-all ${
-                            isMem ? 'text-emerald-700' : 'text-indigo-700'
+                            isMem ? 'text-success' : 'text-brand'
                           } ${
                             shouldBlurMeaning
-                              ? 'blur-sm select-none cursor-pointer bg-slate-100 px-2 py-0.5 rounded text-transparent hover:blur-none hover:text-indigo-700'
+                              ? 'blur-sm select-none cursor-pointer bg-subtle px-2 py-0.5 rounded text-transparent hover:blur-none hover:text-brand'
                               : ''
                           }`}
                           title={shouldBlurMeaning ? '클릭하여 뜻 확인' : ''}
@@ -779,8 +705,8 @@ export const VocabView: React.FC<VocabViewProps> = ({
                           onClick={() => toggleSentence(item.id)}
                           className={`p-1.5 rounded-lg border transition-all text-xs font-semibold flex items-center gap-1 ${
                             isSentenceOpen
-                              ? 'bg-slate-100 border-slate-300 text-slate-700'
-                              : 'bg-white border-slate-200 text-slate-400 hover:text-slate-700 hover:border-slate-300'
+                              ? 'bg-subtle border-line text-muted'
+                              : 'bg-surface border-line text-faint hover:text-muted hover:border-line'
                           }`}
                           title="예문 보기/접기"
                           aria-label={isSentenceOpen ? '예문 접기' : '예문 보기'}
@@ -793,12 +719,12 @@ export const VocabView: React.FC<VocabViewProps> = ({
 
                     {/* Accordion Example Sentence */}
                     {isSentenceOpen && (
-                      <div className="px-4 py-3 bg-slate-50/80 border-t border-slate-100 text-xs sm:text-sm pl-12 sm:pl-16 space-y-1 animate-fadeIn">
-                        <div className="flex items-start gap-2 text-slate-800 font-semibold leading-relaxed">
-                          <span className="text-indigo-500 font-bold shrink-0">EX</span>
+                      <div className="px-4 py-3 bg-subtle border-t border-line text-xs sm:text-sm pl-12 sm:pl-16 space-y-1 animate-fadeIn">
+                        <div className="flex items-start gap-2 text-ink font-semibold leading-relaxed">
+                          <span className="text-brand font-bold shrink-0">EX</span>
                           <p>{item.exampleSentence}</p>
                         </div>
-                        <p className="text-slate-500 text-xs pl-6">{item.exampleKorean}</p>
+                        <p className="text-muted text-xs pl-6">{item.exampleKorean}</p>
                       </div>
                     )}
                   </div>
@@ -813,17 +739,17 @@ export const VocabView: React.FC<VocabViewProps> = ({
               <button
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page === 1}
-                className="px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-600 disabled:opacity-40 hover:bg-slate-50"
+                className="px-4 py-2 rounded-xl border border-line bg-surface text-xs font-bold text-muted disabled:opacity-40 hover:bg-subtle"
               >
                 이전 페이지
               </button>
-              <span className="text-xs font-bold text-slate-700 px-3">
+              <span className="text-xs font-bold text-muted px-3">
                 {page} / {totalPages}
               </span>
               <button
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page === totalPages}
-                className="px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-600 disabled:opacity-40 hover:bg-slate-50"
+                className="px-4 py-2 rounded-xl border border-line bg-surface text-xs font-bold text-muted disabled:opacity-40 hover:bg-subtle"
               >
                 다음 페이지
               </button>
@@ -836,7 +762,7 @@ export const VocabView: React.FC<VocabViewProps> = ({
       {viewMode === 'grid' && (
         <div className="space-y-6">
           {pagedWords.length === 0 ? (
-            <div className="bg-white rounded-3xl p-12 text-center border border-slate-200 text-slate-400 text-sm font-semibold">
+            <div className="bg-surface rounded-3xl p-12 text-center border border-line text-faint text-sm font-semibold">
               검색 조건에 맞는 단어가 없습니다.
             </div>
           ) : (
@@ -852,14 +778,14 @@ export const VocabView: React.FC<VocabViewProps> = ({
                     key={item.id}
                     className={`p-4 rounded-2xl border transition-all duration-200 flex flex-col justify-between ${
                       isMem
-                        ? 'bg-emerald-50/30 border-emerald-200/80 hover:border-emerald-300'
-                        : 'bg-white border-slate-200/80 hover:border-indigo-300 hover:shadow-md'
+                        ? 'bg-success-soft border-success-line hover:border-success-line'
+                        : 'bg-surface border-line hover:border-brand-line hover:shadow-md'
                     }`}
                   >
                     <div>
                       {/* Top Action Row */}
                       <div className="flex items-center justify-between gap-2 mb-2">
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-500">
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-subtle text-muted">
                           {item.partOfSpeech}
                         </span>
                         <div className="flex items-center gap-1">
@@ -868,8 +794,8 @@ export const VocabView: React.FC<VocabViewProps> = ({
                             aria-label={`${item.word} 발음 듣기`}
                             className={`p-1.5 rounded-lg transition-colors ${
                               isPlaying && playingText === item.word
-                                ? 'text-white bg-indigo-600'
-                                : 'text-slate-400 hover:text-indigo-600 hover:bg-indigo-50'
+                                ? 'text-canvas bg-brand'
+                                : 'text-faint hover:text-brand hover:bg-brand-soft'
                             }`}
                             title="발음 듣기"
                           >
@@ -878,11 +804,11 @@ export const VocabView: React.FC<VocabViewProps> = ({
                           <button
                             onClick={() => toggleMemorized(item.id)}
                             className={`p-1.5 rounded-lg transition-colors ${
-                              isMem ? 'text-emerald-600' : 'text-slate-300 hover:text-slate-500'
+                              isMem ? 'text-success' : 'text-faint hover:text-muted'
                             }`}
                             title={isMem ? '외운 단어' : '외우기'}
                           >
-                            <CheckCircle2 className={`w-4 h-4 ${isMem ? 'fill-emerald-100' : ''}`} />
+                            <CheckCircle2 className={`w-4 h-4 ${isMem ? 'fill-success-soft' : ''}`} />
                           </button>
                         </div>
                       </div>
@@ -890,9 +816,9 @@ export const VocabView: React.FC<VocabViewProps> = ({
                       {/* English Word */}
                       <div
                         onClick={() => hideMode === 'word' && toggleReveal(item.id)}
-                        className={`text-xl font-black text-slate-900 tracking-tight break-words ${
+                        className={`text-xl font-black text-ink tracking-tight break-words ${
                           shouldBlurWord
-                            ? 'blur-sm select-none cursor-pointer bg-slate-100 px-2 rounded text-transparent hover:blur-none hover:text-slate-900'
+                            ? 'blur-sm select-none cursor-pointer bg-subtle px-2 rounded text-transparent hover:blur-none hover:text-ink'
                             : ''
                         }`}
                         title={item.word}
@@ -903,9 +829,9 @@ export const VocabView: React.FC<VocabViewProps> = ({
                       {/* Korean Meaning */}
                       <div
                         onClick={() => hideMode === 'meaning' && toggleReveal(item.id)}
-                        className={`mt-2 text-sm font-bold text-indigo-700 transition-all ${
+                        className={`mt-2 text-sm font-bold text-brand transition-all ${
                           shouldBlurMeaning
-                            ? 'blur-sm select-none cursor-pointer bg-slate-100 px-2 py-0.5 rounded text-transparent hover:blur-none hover:text-indigo-700'
+                            ? 'blur-sm select-none cursor-pointer bg-subtle px-2 py-0.5 rounded text-transparent hover:blur-none hover:text-brand'
                             : ''
                         }`}
                         title={shouldBlurMeaning ? '클릭하여 뜻 확인' : ''}
@@ -914,9 +840,9 @@ export const VocabView: React.FC<VocabViewProps> = ({
                       </div>
 
                       {/* Example Sentence */}
-                      <div className="mt-3 pt-2.5 border-t border-slate-100 text-xs">
-                        <p className="font-semibold text-slate-700 leading-snug">{item.exampleSentence}</p>
-                        <p className="text-[11px] text-slate-400 mt-0.5">{item.exampleKorean}</p>
+                      <div className="mt-3 pt-2.5 border-t border-line text-xs">
+                        <p className="font-semibold text-muted leading-snug">{item.exampleSentence}</p>
+                        <p className="text-[11px] text-faint mt-0.5">{item.exampleKorean}</p>
                       </div>
                     </div>
                   </div>
@@ -930,12 +856,12 @@ export const VocabView: React.FC<VocabViewProps> = ({
       {/* MODE 3: FLASHCARD TEST WITH KEYBOARD SHORTCUTS */}
       {viewMode === 'card' && currentCardWord && (
         <div className="max-w-xl mx-auto space-y-4">
-          <div className="flex items-center justify-between text-xs text-slate-500 px-2 font-medium">
+          <div className="flex items-center justify-between text-xs text-muted px-2 font-medium">
             <span>
-              카드 {cardIndex + 1} / {finalFilteredWords.length}
+              카드 {cardIndex + 1} / {formatCount(finalFilteredWords.length)}
             </span>
-            <span className="text-emerald-600 font-bold">
-              외운 단어: {dayMemorizedCount} / {dayFilteredWords.length}
+            <span className="text-success font-bold">
+              외운 단어: {formatCount(dayMemorizedCount)} / {formatCount(dayFilteredWords.length)}
             </span>
           </div>
 
@@ -943,12 +869,12 @@ export const VocabView: React.FC<VocabViewProps> = ({
             onClick={() => setIsCardFlipped(!isCardFlipped)}
             className={`min-h-[280px] p-8 rounded-3xl border text-center flex flex-col justify-between cursor-pointer transition-all duration-300 shadow-md ${
               memorizedIds.includes(currentCardWord.id)
-                ? 'bg-emerald-50/50 border-emerald-200'
-                : 'bg-white border-slate-200 hover:border-indigo-300 hover:shadow-lg'
+                ? 'bg-success-soft border-success-line'
+                : 'bg-surface border-line hover:border-brand-line hover:shadow-lg'
             }`}
           >
             <div className="flex justify-between items-center text-xs">
-              <span className="px-2.5 py-1 rounded-full bg-slate-100 font-semibold text-slate-600">
+              <span className="px-2.5 py-1 rounded-full bg-subtle font-semibold text-muted">
                 {currentCardWord.partOfSpeech}
               </span>
               <button
@@ -958,8 +884,8 @@ export const VocabView: React.FC<VocabViewProps> = ({
                 }}
                 className={`flex items-center gap-1 px-3 py-1 rounded-full font-bold transition-colors ${
                   memorizedIds.includes(currentCardWord.id)
-                    ? 'bg-emerald-600 text-white'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    ? 'bg-success text-canvas'
+                    : 'bg-subtle text-muted hover:bg-line'
                 }`}
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
@@ -968,20 +894,20 @@ export const VocabView: React.FC<VocabViewProps> = ({
             </div>
 
             <div className="my-6">
-              <h3 className="text-4xl font-black text-slate-900 tracking-tight break-words">
+              <h3 className="text-4xl font-black text-ink tracking-tight break-words">
                 {currentCardWord.word}
               </h3>
 
               {isCardFlipped ? (
                 <div className="mt-4 animate-fadeIn">
-                  <p className="text-2xl font-bold text-indigo-600">{currentCardWord.meaning}</p>
-                  <div className="mt-3 text-xs text-slate-600">
-                    <p className="font-semibold text-slate-800">{currentCardWord.exampleSentence}</p>
-                    <p className="text-slate-400 mt-0.5">{currentCardWord.exampleKorean}</p>
+                  <p className="text-2xl font-bold text-brand">{currentCardWord.meaning}</p>
+                  <div className="mt-3 text-xs text-muted">
+                    <p className="font-semibold text-ink">{currentCardWord.exampleSentence}</p>
+                    <p className="text-faint mt-0.5">{currentCardWord.exampleKorean}</p>
                   </div>
                 </div>
               ) : (
-                <p className="mt-4 text-xs font-semibold text-slate-400">
+                <p className="mt-4 text-xs font-semibold text-faint">
                   클릭하거나 [Space]를 눌러 뜻 확인
                 </p>
               )}
@@ -993,8 +919,8 @@ export const VocabView: React.FC<VocabViewProps> = ({
                 aria-label={`${currentCardWord.word} 발음 듣기`}
                 className={`p-3 rounded-2xl transition-colors ${
                   isPlaying && playingText === currentCardWord.word
-                    ? 'bg-indigo-600 text-white'
-                    : 'bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white'
+                    ? 'bg-brand text-canvas'
+                    : 'bg-brand-soft hover:bg-brand-strong text-brand hover:text-canvas'
                 }`}
                 title="발음 듣기 [S]"
               >
@@ -1009,13 +935,13 @@ export const VocabView: React.FC<VocabViewProps> = ({
                 setIsCardFlipped(false);
                 setCardIndex((i) => (i - 1 + finalFilteredWords.length) % finalFilteredWords.length);
               }}
-              className="flex-1 py-3 rounded-2xl bg-white border border-slate-200 text-slate-700 font-bold text-xs hover:bg-slate-50"
+              className="flex-1 py-3 rounded-2xl bg-surface border border-line text-muted font-bold text-xs hover:bg-subtle"
             >
               ← 이전 [←]
             </button>
             <button
               onClick={() => setIsCardFlipped(!isCardFlipped)}
-              className="px-5 py-3 rounded-2xl bg-slate-100 text-slate-700 font-bold text-xs hover:bg-slate-200"
+              className="px-5 py-3 rounded-2xl bg-subtle text-muted font-bold text-xs hover:bg-line"
             >
               {isCardFlipped ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
@@ -1024,27 +950,27 @@ export const VocabView: React.FC<VocabViewProps> = ({
                 setIsCardFlipped(false);
                 setCardIndex((i) => (i + 1) % finalFilteredWords.length);
               }}
-              className="flex-1 py-3 rounded-2xl bg-indigo-600 text-white font-bold text-xs hover:bg-indigo-700 shadow-md shadow-indigo-100"
+              className="flex-1 py-3 rounded-2xl bg-brand text-canvas font-bold text-xs hover:bg-brand-strong shadow-md "
             >
               다음 [→]
             </button>
           </div>
 
           {/* Keyboard shortcut tips */}
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] text-slate-400 pt-2">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] text-faint pt-2">
             <span className="flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded font-mono text-[10px]">Space</kbd> 뜻/예문 토글
+              <kbd className="px-1.5 py-0.5 bg-subtle border border-line rounded font-mono text-[10px]">Space</kbd> 뜻/예문 토글
             </span>
             <span className="flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded font-mono text-[10px]">1</kbd> 모름
-              <kbd className="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded font-mono text-[10px]">2</kbd> 애매함
-              <kbd className="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded font-mono text-[10px]">3</kbd> 외움
+              <kbd className="px-1.5 py-0.5 bg-subtle border border-line rounded font-mono text-[10px]">1</kbd> 모름
+              <kbd className="px-1.5 py-0.5 bg-subtle border border-line rounded font-mono text-[10px]">2</kbd> 애매함
+              <kbd className="px-1.5 py-0.5 bg-subtle border border-line rounded font-mono text-[10px]">3</kbd> 외움
             </span>
             <span className="flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded font-mono text-[10px]">R</kbd> 발음 듣기
+              <kbd className="px-1.5 py-0.5 bg-subtle border border-line rounded font-mono text-[10px]">R</kbd> 발음 듣기
             </span>
             <span className="flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded font-mono text-[10px]">← / →</kbd> 이전/다음
+              <kbd className="px-1.5 py-0.5 bg-subtle border border-line rounded font-mono text-[10px]">← / →</kbd> 이전/다음
             </span>
           </div>
         </div>

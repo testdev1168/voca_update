@@ -47,15 +47,13 @@ export const QuizSection: React.FC<QuizCardProps> = ({ quizzes, onCompleteQuiz, 
   const correctCount = quizzes.filter((q) => showResults[q.id] && selectedAnswers[q.id] === q.answer).length;
 
   return (
-    <div className="mt-8 bg-slate-900 text-white rounded-3xl p-5 sm:p-7 shadow-xl border border-slate-800">
-      <div className="flex items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-800">
+    <div className="premium-hero mt-8 p-5 sm:p-7">
+      <div className="mb-6 flex items-center justify-between gap-3 border-b border-white/10 pb-5">
         <div>
-          <span className="text-[11px] font-bold tracking-wider uppercase text-indigo-400 bg-indigo-950/60 px-2.5 py-1 rounded-full border border-indigo-800/40">
+          <span className="rounded-full border border-white/10 bg-white/[0.07] px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-indigo-200">
             Self Check Quiz
           </span>
-          <h3 className="text-lg sm:text-xl font-bold mt-2 text-white">
-            진짜 이해했는지 확인하기 🎯
-          </h3>
+          <h3 className="mt-2 text-lg font-extrabold text-white sm:text-xl">이해한 내용을 확인해보세요</h3>
           <p className="text-xs text-slate-400 mt-0.5">
             강성태 영문법 단원별 핵심 확인 문제를 풀며 개념을 확고히 다져보세요.
           </p>
@@ -163,7 +161,7 @@ export const QuizSection: React.FC<QuizCardProps> = ({ quizzes, onCompleteQuiz, 
                         {isCorrect ? (
                           <>
                             <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                            <span>정답입니다! 🎉</span>
+                            <span>정답입니다.</span>
                           </>
                         ) : (
                           <>

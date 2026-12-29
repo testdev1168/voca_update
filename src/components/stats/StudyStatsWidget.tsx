@@ -1,84 +1,78 @@
-// 학습 통계 위젯: 오늘 학습 시간/목표 달성률, 연속 학습일(스트릭), 최근 7일 그래프, 목표 시간 설정
 import React, { useState } from 'react';
-import { Flame, Target, Clock, CheckCircle2, Pencil } from 'lucide-react';
+import { ArrowRight, Bookmark, CalendarClock, CheckCircle2, Pencil, Target, X } from 'lucide-react';
 
-interface LastDay {
+interface WeekDay {
   key: string;
   label: string;
   seconds: number;
+  isToday?: boolean;
+  isFuture?: boolean;
 }
 
 interface StudyStatsWidgetProps {
-  todaySeconds: number;
-  todayPercent: number;
-  goalAchieved: boolean;
   dailyGoalMinutes: number;
   onChangeGoal: (minutes: number) => void;
-  streak: number;
-  last7Days: LastDay[];
+  weekDays: WeekDay[];
+  previousWeekSeconds: number;
   totalSeconds: number;
+  dueReviewCount: number;
+  bookmarkCount: number;
+  onOpenReview: () => void;
+  onOpenBookmarks: () => void;
 }
 
 function formatDuration(totalSec: number): string {
   const m = Math.floor(totalSec / 60);
   const h = Math.floor(m / 60);
   if (h > 0) return `${h}시간 ${m % 60}분`;
-  return `${m}분`;
+  if (m > 0) return `${m}분`;
+  return `${totalSec}초`;
 }
 
 export const StudyStatsWidget: React.FC<StudyStatsWidgetProps> = ({
-  todaySeconds,
-  todayPercent,
-  goalAchieved,
   dailyGoalMinutes,
   onChangeGoal,
-  streak,
-  last7Days,
+  weekDays,
+  previousWeekSeconds,
   totalSeconds,
+  dueReviewCount,
+  bookmarkCount,
+  onOpenReview,
+  onOpenBookmarks,
 }) => {
   const [editing, setEditing] = useState(false);
   const [goalInput, setGoalInput] = useState(String(dailyGoalMinutes));
+  const weekSeconds = weekDays.reduce((sum, day) => sum + day.seconds, 0);
+  const weekMinutes = Math.floor(weekSeconds / 60);
+  const weeklyGoalMinutes = dailyGoalMinutes * 7;
+  const maxSeconds = Math.max(...weekDays.map((day) => day.seconds), 60);
+  const changePercent = previousWeekSeconds > 0
+    ? Math.round(((weekSeconds - previousWeekSeconds) / previousWeekSeconds) * 100)
+    : null;
 
-  const maxSeconds = Math.max(...last7Days.map((d) => d.seconds), 60);
+  const cancelGoalEdit = () => {
+    setGoalInput(String(dailyGoalMinutes));
+    setEditing(false);
+  };
 
   const saveGoal = () => {
-    const n = parseInt(goalInput, 10);
-    if (!isNaN(n) && n > 0 && n <= 600) {
-      onChangeGoal(n);
+    const nextGoal = Number.parseInt(goalInput, 10);
+    if (Number.isFinite(nextGoal) && nextGoal > 0 && nextGoal <= 600) {
+      onChangeGoal(nextGoal);
       setEditing(false);
     }
   };
 
   return (
-    <div className="grid sm:grid-cols-3 gap-3">
-      {/* 오늘 학습 + 목표 */}
-      <div className="rounded-3xl bg-white border border-slate-200/80 p-4 sm:p-5 shadow-2xs">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 uppercase tracking-wide">
-            <Clock className="w-3.5 h-3.5 text-indigo-500" />
-            오늘 학습
+    <section className="grid gap-4 lg:grid-cols-2" aria-label="학습 통계와 스마트 복습">
+      <div className="surface-card p-5 sm:p-6" aria-labelledby="weekly-stats-title">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-brand">
+              <Target className="h-3.5 w-3.5" />This week
+            </p>
+            <h2 id="weekly-stats-title" className="mt-1.5 text-lg font-extrabold tracking-[-0.025em] text-ink">이번 주 학습 통계</h2>
           </div>
-          {goalAchieved && (
-            <span className="flex items-center gap-1 text-[10px] font-black text-emerald-600 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
-              <CheckCircle2 className="w-3 h-3" />
-              목표 달성
-            </span>
-          )}
-        </div>
-        <div className="mt-2 flex items-baseline gap-1.5">
-          <span className="text-2xl font-black text-slate-900">{formatDuration(todaySeconds)}</span>
-          <span className="text-xs text-slate-400 font-semibold">/ 목표 {dailyGoalMinutes}분</span>
-        </div>
-        <div className="mt-2.5 w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-          <div
-            className={`h-full rounded-full transition-all duration-500 ${
-              goalAchieved ? 'bg-emerald-500' : 'bg-gradient-to-r from-indigo-500 to-blue-400'
-            }`}
-            style={{ width: `${todayPercent}%` }}
-          />
-        </div>
-        <div className="mt-2 flex items-center justify-between">
-          <span className="text-[10px] font-bold text-slate-400">{todayPercent}% 달성</span>
           {editing ? (
             <div className="flex items-center gap-1">
               <input
@@ -86,16 +80,18 @@ export const StudyStatsWidget: React.FC<StudyStatsWidgetProps> = ({
                 min={1}
                 max={600}
                 value={goalInput}
-                onChange={(e) => setGoalInput(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && saveGoal()}
-                className="w-14 px-1.5 py-0.5 rounded-lg border border-indigo-300 text-[11px] font-bold text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-400"
+                onChange={(event) => setGoalInput(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') saveGoal();
+                  if (event.key === 'Escape') cancelGoalEdit();
+                }}
+                className="w-20 rounded-xl border border-line bg-surface px-2.5 py-2 text-xs font-bold tabular-nums text-ink"
+                aria-label="하루 목표 학습 시간(분)"
                 autoFocus
               />
-              <button
-                onClick={saveGoal}
-                className="text-[10px] font-bold text-indigo-600 hover:text-indigo-800 px-1.5 py-0.5"
-              >
-                저장
+              <button onClick={saveGoal} className="rounded-xl px-2.5 py-2 text-xs font-bold text-brand hover:bg-brand-soft">저장</button>
+              <button onClick={cancelGoalEdit} className="flex h-8 w-8 items-center justify-center rounded-xl text-faint hover:bg-subtle hover:text-ink" aria-label="목표 수정 취소">
+                <X className="h-3.5 w-3.5" />
               </button>
             </div>
           ) : (
@@ -104,62 +100,72 @@ export const StudyStatsWidget: React.FC<StudyStatsWidgetProps> = ({
                 setGoalInput(String(dailyGoalMinutes));
                 setEditing(true);
               }}
-              className="flex items-center gap-1 text-[10px] font-bold text-slate-400 hover:text-indigo-600 transition-colors"
+              className="secondary-button !px-3 !py-2 text-xs"
             >
-              <Pencil className="w-3 h-3" />
-              목표 수정
+              <Pencil className="h-3.5 w-3.5" />목표 수정
             </button>
           )}
         </div>
-      </div>
 
-      {/* 스트릭 */}
-      <div className="rounded-3xl bg-white border border-slate-200/80 p-4 sm:p-5 shadow-2xs">
-        <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 uppercase tracking-wide">
-          <Flame className={`w-3.5 h-3.5 ${streak > 0 ? 'text-rose-500' : 'text-slate-300'}`} />
-          연속 학습
+        <div className="mt-6 flex flex-wrap items-baseline gap-2">
+          <span className="text-4xl font-extrabold tabular-nums tracking-[-0.045em] text-ink">{weekMinutes}</span>
+          <span className="text-xl font-bold tabular-nums text-faint">/ {weeklyGoalMinutes}</span>
+          <span className="text-xs font-bold text-muted">분 · 주간 목표</span>
         </div>
-        <div className="mt-2 flex items-baseline gap-1.5">
-          <span className={`text-2xl font-black ${streak > 0 ? 'text-rose-500' : 'text-slate-300'}`}>
-            {streak}
+        <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+          <span className={`inline-flex items-center gap-1 font-bold ${changePercent !== null && changePercent < 0 ? 'text-danger' : 'text-success'}`}>
+            {changePercent !== null && changePercent >= 0 && <CheckCircle2 className="h-3.5 w-3.5" />}
+            {changePercent === null ? '지난주 비교 기록 없음' : `지난주 대비 ${changePercent > 0 ? '+' : ''}${changePercent}%`}
           </span>
-          <span className="text-xs text-slate-400 font-semibold">일 연속</span>
+          <span className="text-faint">하루 목표 {dailyGoalMinutes}분</span>
         </div>
-        <p className="mt-2 text-[10px] text-slate-400 leading-relaxed">
-          {streak > 0
-            ? '꾸준함이 실력입니다. 오늘도 1분만 학습해 스트릭을 이어가세요!'
-            : '오늘 첫 학습을 시작하면 스트릭이 1일부터 시작됩니다.'}
-        </p>
-        <div className="mt-2 text-[10px] font-bold text-slate-400">
-          총 누적 학습: <span className="text-slate-600">{formatDuration(totalSeconds)}</span>
-        </div>
-      </div>
 
-      {/* 최근 7일 그래프 */}
-      <div className="rounded-3xl bg-white border border-slate-200/80 p-4 sm:p-5 shadow-2xs">
-        <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 uppercase tracking-wide">
-          <Target className="w-3.5 h-3.5 text-blue-500" />
-          최근 7일
-        </div>
-        <div className="mt-3 flex items-end justify-between gap-1.5 h-16">
-          {last7Days.map((d) => {
-            const height = Math.max(4, Math.round((d.seconds / maxSeconds) * 60));
-            const isToday = d.key === last7Days[last7Days.length - 1].key;
+        <div className="mt-6 flex h-28 items-end justify-between gap-2" aria-label="월요일부터 일요일까지 학습 시간">
+          {weekDays.map((day) => {
+            const height = day.seconds > 0 ? Math.max(8, Math.round((day.seconds / maxSeconds) * 100)) : 4;
             return (
-              <div key={d.key} className="flex-1 flex flex-col items-center gap-1">
-                <div
-                  className={`w-full rounded-t-md transition-all ${isToday ? 'bg-indigo-500' : 'bg-slate-200'}`}
-                  style={{ height: `${height}%` }}
-                  title={`${d.key}: ${formatDuration(d.seconds)}`}
-                />
-                <span className={`text-[9px] font-bold ${isToday ? 'text-indigo-600' : 'text-slate-400'}`}>
-                  {d.label}
-                </span>
+              <div key={day.key} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
+                <div className="flex h-20 w-full items-end overflow-hidden rounded-xl bg-subtle p-1" title={`${day.key}: ${formatDuration(day.seconds)}`}>
+                  <div
+                    className={`w-full rounded-lg transition-all ${day.isToday ? 'bg-brand' : 'bg-faint opacity-40'} ${day.isFuture ? 'opacity-20' : ''}`}
+                    style={{ height: `${height}%` }}
+                  />
+                </div>
+                <span className={`text-[10px] font-bold ${day.isToday ? 'text-brand' : 'text-faint'}`}>{day.label}</span>
               </div>
             );
           })}
         </div>
+        <p className="mt-4 border-t border-line pt-3 text-xs font-semibold text-faint">총 누적 학습 <strong className="font-extrabold tabular-nums text-ink">{formatDuration(totalSeconds)}</strong></p>
       </div>
-    </div>
+
+      <div className="surface-card flex flex-col p-5 sm:p-6" aria-labelledby="smart-review-title">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-brand">
+              <CalendarClock className="h-3.5 w-3.5" />Smart review
+            </p>
+            <h2 id="smart-review-title" className="mt-1.5 text-lg font-extrabold tracking-[-0.025em] text-ink">스마트 복습</h2>
+          </div>
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-brand">
+            <CalendarClock className="h-5 w-5" strokeWidth={1.7} />
+          </span>
+        </div>
+        <p className="mt-3 text-sm leading-6 text-muted">망각곡선에 따라 오늘 다시 볼 문장, 오답, 단어만 모았습니다.</p>
+        <div className="mt-6 grid grid-cols-2 gap-3">
+          <div className="rounded-2xl border border-warning-line bg-warning-soft p-4">
+            <span className="text-[11px] font-bold text-warning">복습 예정</span>
+            <p className="mt-2 text-2xl font-extrabold tabular-nums text-warning">{dueReviewCount}<span className="ml-1 text-xs font-bold">개</span></p>
+          </div>
+          <button onClick={onOpenBookmarks} className="rounded-2xl border border-line bg-brand-soft p-4 text-left transition-colors hover:border-brand">
+            <span className="flex items-center gap-1 text-[11px] font-bold text-brand"><Bookmark className="h-3 w-3" />북마크</span>
+            <p className="mt-2 text-2xl font-extrabold tabular-nums text-ink">{bookmarkCount}<span className="ml-1 text-xs font-bold text-muted">개</span></p>
+          </button>
+        </div>
+        <button onClick={onOpenReview} className="primary-button mt-6 w-full justify-between">
+          지금 복습하기<ArrowRight className="h-4 w-4" />
+        </button>
+      </div>
+    </section>
   );
 };

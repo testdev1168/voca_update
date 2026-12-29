@@ -19,8 +19,8 @@ export const InstallBanner: React.FC<InstallBannerProps> = ({
   onDismiss,
 }) => {
   return (
-    <div className="fixed bottom-20 md:bottom-6 left-0 right-0 z-40 px-3.5 sm:px-6 pointer-events-none">
-      <div className="max-w-7xl mx-auto pointer-events-auto flex items-center justify-between gap-3 bg-slate-900/95 backdrop-blur-md text-white rounded-2xl px-4 py-3 shadow-2xl border border-slate-700">
+    <div className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] lg:bottom-6 left-0 right-0 z-40 px-3.5 sm:px-6 pointer-events-none">
+      <div className="mx-auto w-full max-w-[1440px] pointer-events-auto flex items-center justify-between gap-3 bg-slate-900/95 backdrop-blur-md text-white rounded-2xl px-4 py-3 shadow-2xl border border-slate-700">
         <div className="flex items-center gap-3 min-w-0">
           <span className="p-2 rounded-xl bg-indigo-500/20 text-indigo-300 shrink-0">
             {isIOS ? <Share className="w-4 h-4" /> : <Download className="w-4 h-4" />}
@@ -39,7 +39,7 @@ export const InstallBanner: React.FC<InstallBannerProps> = ({
           {deferredPrompt && (
             <button
               onClick={onInstall}
-              className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-colors"
+              className="px-3.5 py-2 rounded-xl bg-brand hover:bg-brand-strong text-canvas text-xs font-bold transition-colors"
             >
               설치하기
             </button>

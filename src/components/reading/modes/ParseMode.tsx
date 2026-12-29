@@ -46,10 +46,10 @@ function analyzeSentence(sentence: string): Token[] {
 
 const typeStyle: Record<string, string> = {
   subject: 'bg-blue-100 text-blue-800 border-b-2 border-blue-400',
-  verb: 'bg-rose-100 text-rose-800 border-b-2 border-rose-400 font-black',
-  object: 'bg-amber-100 text-amber-800 border-b-2 border-amber-400',
+  verb: 'bg-danger-soft text-danger border-b-2 border-danger-line font-black',
+  object: 'bg-warning-soft text-warning border-b-2 border-warning-line',
   prep: 'bg-purple-100 text-purple-700 border-b-2 border-purple-300',
-  other: 'text-slate-700',
+  other: 'text-muted',
 };
 
 const typeLabel: Record<string, string> = {
@@ -72,7 +72,7 @@ export const ParseMode: React.FC<ModeProps> = ({ passage, onSpeak, isPlaying, pl
           구문 분석 모드
         </div>
         <p className="text-xs text-blue-800/80 mt-1">
-          문장별로 <span className="font-bold text-blue-600">주어</span>·<span className="font-bold text-rose-600">동사</span>·<span className="font-bold text-purple-600">전치사구</span>를 색상으로 표시합니다. 긴 문장의 뼈대를 파악하세요.
+          문장별로 <span className="font-bold text-blue-600">주어</span>·<span className="font-bold text-danger">동사</span>·<span className="font-bold text-purple-600">전치사구</span>를 색상으로 표시합니다. 긴 문장의 뼈대를 파악하세요.
         </p>
         {/* 범례 */}
         <div className="flex flex-wrap gap-2 mt-2">
@@ -83,13 +83,13 @@ export const ParseMode: React.FC<ModeProps> = ({ passage, onSpeak, isPlaying, pl
       </div>
 
       {analyzed.map((a, idx) => (
-        <div key={idx} className="bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs">
+        <div key={idx} className="bg-surface rounded-3xl border border-line p-4 sm:p-5 shadow-2xs">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-black text-slate-400">문장 {idx + 1}</span>
+            <span className="text-xs font-black text-faint">문장 {idx + 1}</span>
             <button
               onClick={() => onSpeak(a.sentence)}
               className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors ${
-                isPlaying && playingText === a.sentence ? 'bg-rose-500 text-white' : 'bg-indigo-100 text-indigo-700 hover:bg-indigo-200'
+                isPlaying && playingText === a.sentence ? 'bg-danger text-canvas' : 'bg-brand-soft text-brand hover:bg-brand-soft'
               }`}
             >
               <Volume2 className="w-3 h-3" /> 듣기

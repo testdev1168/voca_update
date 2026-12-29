@@ -1,205 +1,200 @@
-// 메인 대시보드: 6개 학습 영역을 큰 카드로 구분하여 진입하는 홈 화면
 import React from 'react';
 import {
-  BookOpen, GraduationCap, Mic, Music, BookOpenText,
-  CalendarClock, ArrowRight, Play, Flame, Sparkles
+  BookOpen,
+  GraduationCap,
+  Mic,
+  Music,
+  BookOpenText,
+  ArrowRight,
+  Play,
+  Flame,
+  Sparkles,
+  Search,
 } from 'lucide-react';
-import { vocabData } from '../../data/vocabData';
-import { opicQuestions } from '../../data/opicData';
-import { lyricSongs } from '../../data/lyricsData';
-import { readingPassages } from '../../data/readingData';
+import { LEARNING_META } from '../../utils/learningMeta';
 
 type View = 'home' | 'study' | 'bookmarks' | 'overview' | 'vocab' | 'curriculum' | 'review' | 'search' | 'opic' | 'listening' | 'reading';
+type ModuleId = 'grammar' | 'vocab' | 'opic' | 'listening' | 'reading';
+
+interface ModuleProgress {
+  done: number;
+  total: number;
+}
 
 interface HomeViewProps {
   onViewChange: (view: View) => void;
   onResumeStudy?: () => void;
   resumeLabel?: string | null;
-  dueReviewCount: number;
-  bookmarkCount: number;
+  resumeProgressText: string;
+  todayPercent: number;
   streak: number;
-}
-
-interface SectionCard {
-  id: View;
-  icon: React.ElementType;
-  title: string;
-  subtitle: string;
-  count: string;
-  gradient: string;
-  iconBg: string;
-  iconColor: string;
-  hoverBorder: string;
+  moduleProgress: Record<ModuleId, ModuleProgress>;
 }
 
 export const HomeView: React.FC<HomeViewProps> = ({
   onViewChange,
   onResumeStudy,
   resumeLabel,
-  dueReviewCount,
-  bookmarkCount,
+  resumeProgressText,
+  todayPercent,
   streak,
+  moduleProgress,
 }) => {
-  const sections: SectionCard[] = [
+  const sections: Array<{
+    id: View;
+    moduleId: ModuleId;
+    icon: React.ElementType;
+    title: string;
+    meta: string;
+    barClass: string;
+  }> = [
     {
       id: 'curriculum',
+      moduleId: 'grammar',
       icon: BookOpen,
-      title: '문법 학습',
-      subtitle: '2주/4주/8주 길라잡이 커리큘럼 + 14챕터 50유닛',
-      count: '50유닛',
-      gradient: 'from-indigo-500 to-blue-500',
-      iconBg: 'bg-indigo-50',
-      iconColor: 'text-indigo-600',
-      hoverBorder: 'hover:border-indigo-400',
+      title: '문법',
+      meta: `${LEARNING_META.grammar.chapters}챕터 · ${LEARNING_META.grammar.units}유닛`,
+      barClass: 'bg-brand',
     },
     {
       id: 'vocab',
+      moduleId: 'vocab',
       icon: GraduationCap,
       title: '단어장',
-      subtitle: '초·중·고 필수 영단어 플래시카드',
-      count: `${vocabData.length.toLocaleString()}개`,
-      gradient: 'from-amber-500 to-orange-500',
-      iconBg: 'bg-amber-50',
-      iconColor: 'text-amber-600',
-      hoverBorder: 'hover:border-amber-400',
+      meta: `${LEARNING_META.vocab.total.toLocaleString()}단어 · 3레벨`,
+      barClass: 'bg-brand',
     },
     {
       id: 'opic',
+      moduleId: 'opic',
       icon: Mic,
-      title: '오픽 스피킹',
-      subtitle: 'IM/IH 빈출 질문 + 모범답안 + 마이크 녹음',
-      count: `${opicQuestions.length}문항`,
-      gradient: 'from-purple-500 to-violet-500',
-      iconBg: 'bg-purple-50',
-      iconColor: 'text-purple-600',
-      hoverBorder: 'hover:border-purple-400',
+      title: 'OPIc',
+      meta: `${LEARNING_META.opic.total}문항 · ${LEARNING_META.opic.weeks}주`,
+      barClass: 'bg-brand',
     },
     {
       id: 'listening',
+      moduleId: 'listening',
       icon: Music,
       title: '리스닝',
-      subtitle: 'TTS 가사 낭독 + 빈칸 맞히기 + 쉐도잉',
-      count: `${lyricSongs.length}세트`,
-      gradient: 'from-sky-500 to-cyan-500',
-      iconBg: 'bg-sky-50',
-      iconColor: 'text-sky-600',
-      hoverBorder: 'hover:border-sky-400',
+      meta: `${LEARNING_META.listening.songs}세트 · ${LEARNING_META.listening.poems}편`,
+      barClass: 'bg-success',
     },
     {
       id: 'reading',
+      moduleId: 'reading',
       icon: BookOpenText,
-      title: '독해',
-      subtitle: '영어 지문 읽기 + 3문항客관식 문제 풀이',
-      count: `${readingPassages.length}편`,
-      gradient: 'from-emerald-500 to-teal-500',
-      iconBg: 'bg-emerald-50',
-      iconColor: 'text-emerald-600',
-      hoverBorder: 'hover:border-emerald-400',
-    },
-    {
-      id: 'review',
-      icon: CalendarClock,
-      title: '복습 & 관리',
-      subtitle: 'SRS 간격반복 복습, 북마크, 전역 검색',
-      count: dueReviewCount > 0 ? `복습 ${dueReviewCount}개 대기` : `북마크 ${bookmarkCount}개`,
-      gradient: 'from-rose-500 to-pink-500',
-      iconBg: 'bg-rose-50',
-      iconColor: 'text-rose-600',
-      hoverBorder: 'hover:border-rose-400',
+      title: '리딩',
+      meta: `${LEARNING_META.reading.total.toLocaleString()}지문 · ${LEARNING_META.reading.modes}모드`,
+      barClass: 'bg-success',
     },
   ];
 
+  const ringRadius = 52;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const boundedTodayPercent = Math.max(0, Math.min(100, todayPercent));
+
   return (
-    <div className="space-y-6">
-      {/* 상단 환영 배너 */}
-      <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-blue-900 rounded-3xl p-4 sm:p-5 text-white shadow-xl">
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold uppercase tracking-wider flex items-center gap-1">
-            <Flame className="w-3.5 h-3.5 text-amber-400" />
-            {streak > 0 ? `${streak}일 연속 학습 중!` : '오늘도 영어 한 걸음!'}
-          </span>
-          {dueReviewCount > 0 && (
-            <span className="px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-bold flex items-center gap-1">
-              <CalendarClock className="w-3.5 h-3.5" />
-              오늘 복습할 항목 {dueReviewCount}개
+    <div className="space-y-6 sm:space-y-8">
+      <section className="home-hero p-6 sm:p-8 lg:p-10" aria-labelledby="today-learning-title">
+        <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-12">
+          <div className="min-w-0">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.07] px-3 py-1.5 text-[11px] font-bold tracking-[0.08em] text-indigo-200">
+              <Sparkles className="h-3.5 w-3.5" />오늘의 학습
             </span>
-          )}
-        </div>
-        <h2 className="text-2xl sm:text-3xl font-black mt-3 tracking-tight">
-          오늘 뭐부터 공부할까?
-        </h2>
-        <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-xl leading-relaxed">
-          아래 영역 중 하나를選んで 집중하세요. 매일 조금씩, 꾸준히!
-        </p>
-
-        {/* 이어서 학습하기 */}
-        {onResumeStudy && resumeLabel && (
-          <button
-            onClick={onResumeStudy}
-            className="mt-4 flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl px-4 py-2.5 text-sm font-bold transition-all"
-          >
-            <Play className="w-4 h-4 fill-white" />
-            <span>이어서 학습하기: {resumeLabel}</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
-        )}
-      </div>
-
-      {/* 6개 섹션 카드 그리드 */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {sections.map((section) => {
-          const Icon = section.icon;
-          return (
+            <h2 id="today-learning-title" className="text-balance mt-5 text-2xl font-extrabold leading-tight tracking-[-0.035em] text-white sm:text-3xl lg:text-[36px]">
+              {resumeLabel || '오늘의 영어 학습을 시작해 보세요'}
+            </h2>
+            <p className="mt-3 text-sm leading-6 text-slate-300 sm:text-[15px]">
+              {resumeLabel ? resumeProgressText : '문법 커리큘럼에서 오늘의 분량을 선택하고 가볍게 시작하세요.'}
+            </p>
             <button
-              key={section.id}
-              onClick={() => onViewChange(section.id)}
-              className={`group text-left bg-white rounded-2xl p-5 border-2 border-slate-100 ${section.hoverBorder} hover:shadow-lg transition-all duration-200 flex flex-col gap-3`}
+              onClick={onResumeStudy || (() => onViewChange('curriculum'))}
+              className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-white px-5 py-3.5 text-sm font-extrabold text-[#172033] shadow-lg transition-all hover:-translate-y-0.5 hover:bg-indigo-50 sm:w-auto"
             >
-              <div className="flex items-start justify-between">
-                <div className={`w-12 h-12 rounded-2xl ${section.iconBg} flex items-center justify-center shrink-0`}>
-                  <Icon className={`w-6 h-6 ${section.iconColor}`} />
-                </div>
-                <span className={`text-xs font-black px-2.5 py-1 rounded-full bg-gradient-to-r ${section.gradient} text-white`}>
-                  {section.count}
-                </span>
-              </div>
-              <div>
-                <h3 className="text-lg font-black text-slate-900 group-hover:text-indigo-700 transition-colors flex items-center gap-1.5">
-                  {section.title}
-                  <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-indigo-500 group-hover:translate-x-0.5 transition-all" />
-                </h3>
-                <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                  {section.subtitle}
-                </p>
-              </div>
+              <Play className="h-4 w-4 fill-current" />
+              {resumeLabel ? '이어서 학습하기' : '학습 시작하기'}
+              <ArrowRight className="h-4 w-4" />
             </button>
-          );
-        })}
-      </div>
+          </div>
 
-      {/* 빠른 접근: 복습/북마크/검색 바로가기 */}
-      <div className="flex flex-wrap gap-2">
-        <button
-          onClick={() => onViewChange('review')}
-          className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold hover:bg-rose-100 transition-colors"
-        >
-          <CalendarClock className="w-3.5 h-3.5" />
-          SRS 복습 {dueReviewCount > 0 && `(${dueReviewCount})`}
-        </button>
-        <button
-          onClick={() => onViewChange('bookmarks')}
-          className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 text-xs font-bold hover:bg-amber-100 transition-colors"
-        >
-          <Sparkles className="w-3.5 h-3.5" />
-          북마크 {bookmarkCount > 0 && `(${bookmarkCount})`}
-        </button>
-        <button
-          onClick={() => onViewChange('search')}
-          className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-600 text-xs font-bold hover:bg-slate-200 transition-colors"
-        >
-          🔍 전역 검색
-        </button>
-      </div>
+          <div className="mx-auto flex flex-col items-center gap-5 rounded-3xl border border-white/10 bg-white/[0.05] p-5 min-[420px]:flex-row sm:gap-6 sm:p-6">
+            <div className="relative h-32 w-32 shrink-0 min-[420px]:h-36 min-[420px]:w-36" role="img" aria-label={`오늘 목표 ${boundedTodayPercent}% 달성`}>
+              <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90" aria-hidden="true">
+                <circle cx="60" cy="60" r={ringRadius} fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="8" />
+                <circle
+                  cx="60"
+                  cy="60"
+                  r={ringRadius}
+                  fill="none"
+                  stroke="#a5b4fc"
+                  strokeWidth="8"
+                  strokeLinecap="round"
+                  strokeDasharray={ringCircumference}
+                  strokeDashoffset={ringCircumference * (1 - boundedTodayPercent / 100)}
+                  className="transition-all duration-500"
+                />
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <span className="text-3xl font-extrabold tabular-nums tracking-[-0.04em] text-white">{boundedTodayPercent}%</span>
+                <span className="mt-1 text-[11px] font-bold text-slate-300">오늘 목표</span>
+              </div>
+            </div>
+            <div className="min-w-0 text-center min-[420px]:text-left">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200/20 bg-amber-300/10 px-3 py-1.5 text-xs font-extrabold text-amber-200">
+                <Flame className="h-4 w-4" />{streak}일 연속
+              </span>
+              <p className="mt-3 max-w-32 text-xs leading-5 text-slate-300">
+                {streak > 0 ? '꾸준한 학습 기록을 이어가고 있어요.' : '오늘 첫 학습으로 기록을 시작해 보세요.'}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="learning-library-title">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3 px-1">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-brand">Learning library</p>
+            <h2 id="learning-library-title" className="mt-1 text-xl font-extrabold tracking-[-0.025em] text-ink sm:text-2xl">학습 모듈</h2>
+          </div>
+          <button onClick={() => onViewChange('search')} className="secondary-button !px-3 !py-2 text-xs">
+            <Search className="h-3.5 w-3.5" />전체 검색<ArrowRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          {sections.map((section) => {
+            const Icon = section.icon;
+            const progress = moduleProgress[section.moduleId];
+            const percent = progress.total > 0 ? Math.min(100, Math.round((progress.done / progress.total) * 100)) : 0;
+            return (
+              <button
+                key={section.id}
+                onClick={() => onViewChange(section.id)}
+                className="surface-card group flex min-w-0 flex-col p-5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-brand"
+                aria-label={`${section.title} 학습, ${section.meta}, 진행률 ${percent}%`}
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-brand">
+                    <Icon className="h-5 w-5" strokeWidth={1.7} />
+                  </span>
+                  <ArrowRight className="h-4 w-4 text-faint transition-transform group-hover:translate-x-0.5 group-hover:text-brand" />
+                </div>
+                <h3 className="mt-4 text-base font-extrabold tracking-[-0.02em] text-ink">{section.title}</h3>
+                <p className="mt-1.5 truncate text-xs font-semibold tabular-nums text-muted" title={section.meta}>{section.meta}</p>
+                <div className="mt-5 flex items-center justify-between text-[11px] font-bold tabular-nums">
+                  <span className="text-faint">{progress.done.toLocaleString()} / {progress.total.toLocaleString()}</span>
+                  <span className="text-brand">{percent}%</span>
+                </div>
+                <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-subtle">
+                  <div className={`h-full rounded-full transition-all duration-500 ${section.barClass}`} style={{ width: `${percent}%` }} />
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
     </div>
   );
 };

@@ -13,6 +13,13 @@ export function dateKey(d: Date = new Date()): string {
   return `${y}-${m}-${day}`;
 }
 
+function startOfWeek(date: Date): Date {
+  const monday = new Date(date);
+  monday.setHours(0, 0, 0, 0);
+  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+  return monday;
+}
+
 export function useStudyStats() {
   const [studyLog, setStudyLog] = useState<StudyLog>(() => {
     try {
@@ -99,6 +106,35 @@ export function useStudyStats() {
     return result;
   }, [studyLog]);
 
+  const weekDays = useMemo(() => {
+    const monday = startOfWeek(new Date());
+    const labels = ['월', '화', '수', '목', '금', '토', '일'];
+    return labels.map((label, index) => {
+      const date = new Date(monday);
+      date.setDate(monday.getDate() + index);
+      const key = dateKey(date);
+      return {
+        key,
+        label,
+        seconds: studyLog[key] ?? 0,
+        isToday: key === todayKey,
+        isFuture: key > todayKey,
+      };
+    });
+  }, [studyLog, todayKey]);
+
+  const previousWeekSeconds = useMemo(() => {
+    const previousMonday = startOfWeek(new Date());
+    previousMonday.setDate(previousMonday.getDate() - 7);
+    let seconds = 0;
+    for (let index = 0; index < 7; index++) {
+      const date = new Date(previousMonday);
+      date.setDate(previousMonday.getDate() + index);
+      seconds += studyLog[dateKey(date)] ?? 0;
+    }
+    return seconds;
+  }, [studyLog]);
+
   const totalSeconds = useMemo(
     () => Object.values(studyLog).reduce((a, b) => a + b, 0),
     [studyLog]
@@ -116,6 +152,8 @@ export function useStudyStats() {
     goalAchieved,
     streak,
     last7Days,
+    weekDays,
+    previousWeekSeconds,
     totalSeconds,
   };
 }

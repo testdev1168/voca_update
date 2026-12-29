@@ -1,78 +1,57 @@
-// 스텝업 진행 표시 공통 컴포넌트: 단계별 진행률 바 + 다음 단계 안내
 import React from 'react';
 import { Lock, Unlock, CheckCircle2, ChevronRight, Trophy } from 'lucide-react';
 
 export interface StepInfo {
   id: string;
-  label: string;        // 예: 'Step 1', '초등', '1주차'
-  title: string;      // 예: '쉬운セット', '중등 단어'
-  total: number;       // 전체 개수
-  done: number;        // 완료 개수
-  unlocked: boolean;   //解放 여부 (이전 단계 80% 이상 완료 시 true)
-  isCurrent: boolean;  // 현재 선택된 단계
+  label: string;
+  title: string;
+  total: number;
+  done: number;
+  unlocked: boolean;
+  isCurrent: boolean;
 }
 
 interface StepProgressBarProps {
   steps: StepInfo[];
   onSelectStep: (stepId: string) => void;
-  accentColor?: string;
   compact?: boolean;
-  freeMode?: boolean;           // true면 80% 잠금 없이 모든 단계解放
-  onToggleFreeMode?: () => void; // 자유 모드 토글 핸들러
+  freeMode?: boolean;
+  onToggleFreeMode?: () => void;
 }
-
-const colorMap: Record<string, { bar: string; text: string; bg: string; border: string; activeBg: string }> = {
-  sky:     { bar: 'bg-sky-500',    text: 'text-sky-700',    bg: 'bg-sky-50',    border: 'border-sky-200',    activeBg: 'bg-sky-600 text-white' },
-  emerald: { bar: 'bg-emerald-500', text: 'text-emerald-700', bg: 'bg-emerald-50', border: 'border-emerald-200', activeBg: 'bg-emerald-600 text-white' },
-  amber:   { bar: 'bg-amber-500',   text: 'text-amber-700',  bg: 'bg-amber-50',   border: 'border-amber-200',   activeBg: 'bg-amber-600 text-white' },
-  purple:  { bar: 'bg-purple-500', text: 'text-purple-700', bg: 'bg-purple-50',  border: 'border-purple-200',  activeBg: 'bg-purple-600 text-white' },
-  indigo:  { bar: 'bg-indigo-500', text: 'text-indigo-700', bg: 'bg-indigo-50',  border: 'border-indigo-200',  activeBg: 'bg-indigo-600 text-white' },
-  rose:    { bar: 'bg-rose-500',   text: 'text-rose-700',   bg: 'bg-rose-50',   border: 'border-rose-200',   activeBg: 'bg-rose-600 text-white' },
-};
 
 export const StepProgressBar: React.FC<StepProgressBarProps> = ({
   steps,
   onSelectStep,
-  accentColor = 'indigo',
   compact = false,
   freeMode = false,
   onToggleFreeMode,
 }) => {
-  const c = colorMap[accentColor] ?? colorMap.indigo;
-  const allDone = steps.every((s) => s.done >= s.total || s.total === 0);
-
-  // 자유 모드가 켜져 있으면 모든 단계解放
-  const effectiveSteps = steps.map((s) => ({ ...s, unlocked: freeMode ? true : s.unlocked }));
+  const allDone = steps.every((step) => step.done >= step.total || step.total === 0);
+  const effectiveSteps = steps.map((step) => ({ ...step, unlocked: freeMode ? true : step.unlocked }));
 
   return (
-    <div className={`${compact ? 'space-y-2' : 'space-y-3'}`}>
-      {/* 헤더 행: 타이틀 + 자유 모드 토글 */}
+    <div className={compact ? 'space-y-2' : 'space-y-3'}>
       {onToggleFreeMode && (
         <div className="flex items-center justify-end">
           <button
             onClick={onToggleFreeMode}
-            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-black transition-all border ${
-              freeMode
-                ? 'bg-amber-100 border-amber-400 text-amber-700'
-                : 'bg-slate-50 border-slate-200 text-slate-400 hover:text-slate-600'
-            }`}
+            className={`secondary-button !px-3 !py-1.5 text-[11px] ${freeMode ? '!border-brand !bg-brand-soft !text-brand' : ''}`}
             title="켜면 80% 완료 조건 없이 모든 단계를 바로 열 수 있습니다"
+            aria-pressed={freeMode}
           >
-            <Unlock className={`w-3 h-3 ${freeMode ? 'text-amber-600' : ''}`} />
+            <Unlock className="h-3.5 w-3.5" />
             자유 학습 모드 {freeMode ? 'ON' : 'OFF'}
           </button>
         </div>
       )}
 
-      {/* 전체 완료 축하 메시지 */}
       {allDone && steps.length > 0 && (
-        <div className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl ${c.bg} border ${c.border}`}>
-          <Trophy className={`w-5 h-5 ${c.text}`} />
-          <span className={`text-sm font-black ${c.text}`}>모든 단계를 완료했습니다! 🎉</span>
+        <div className="flex items-center gap-2 rounded-2xl border border-brand bg-brand-soft px-4 py-3 text-brand">
+          <Trophy className="h-5 w-5" />
+          <span className="text-sm font-extrabold">모든 단계를 완료했습니다.</span>
         </div>
       )}
 
-      {/* 단계별 바 */}
       <div className="flex flex-col gap-2">
         {effectiveSteps.map((step, idx) => {
           const percent = step.total > 0 ? Math.round((step.done / step.total) * 100) : 0;
@@ -84,47 +63,26 @@ export const StepProgressBar: React.FC<StepProgressBarProps> = ({
               key={step.id}
               onClick={() => step.unlocked && onSelectStep(step.id)}
               disabled={!step.unlocked}
-              className={`relative flex items-center gap-3 px-3.5 py-2.5 rounded-2xl border-2 transition-all text-left ${
-                step.isCurrent
-                  ? `${c.activeBg} border-transparent shadow-md`
-                  : step.unlocked
-                    ? `bg-white ${c.border} hover:shadow-sm cursor-pointer`
-                    : 'bg-slate-50 border-slate-200 cursor-not-allowed opacity-70'
-              }`}
+              className={`relative flex items-start gap-3 rounded-2xl border p-3.5 text-left transition-all ${step.isCurrent ? 'border-brand bg-brand text-canvas shadow-soft' : step.unlocked ? 'border-line bg-surface hover:border-brand hover:shadow-soft' : 'cursor-not-allowed border-line bg-subtle text-muted'}`}
             >
-              {/* 단계 번호/아이콘 */}
-              <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
-                isComplete ? 'bg-emerald-500 text-white' : step.isCurrent ? 'bg-white/20 text-white' : step.unlocked ? c.bg + ' ' + c.text : 'bg-slate-200 text-slate-400'
-              }`}>
-                {isComplete ? <CheckCircle2 className="w-4.5 h-4.5 w-5 h-5" /> : nextLocked ? <Lock className="w-4 h-4" /> : <span className="text-sm font-black">{idx + 1}</span>}
-              </div>
+              <span className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${isComplete ? 'bg-success text-canvas' : step.isCurrent ? 'bg-white/15 text-canvas dark:bg-[#0b1020]/10' : step.unlocked ? 'bg-brand-soft text-brand' : 'bg-subtle text-muted'}`}>
+                {isComplete ? <CheckCircle2 className="h-5 w-5" /> : nextLocked ? <Lock className="h-4 w-4" /> : <span className="text-sm font-extrabold">{idx + 1}</span>}
+              </span>
 
-              {/* 라벨 + 진행률 */}
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between gap-2">
-                  <span className={`text-sm font-black truncate ${step.isCurrent ? 'text-white' : nextLocked ? 'text-slate-400' : 'text-slate-700'}`}>
-                    {step.label} · {step.title}
-                  </span>
-                  <span className={`text-xs font-bold shrink-0 ${step.isCurrent ? 'text-white/80' : nextLocked ? 'text-slate-400' : c.text}`}>
-                    {step.done}/{step.total} ({percent}%)
-                  </span>
-                </div>
-                {/* 진행률 바 */}
-                <div className={`mt-1.5 w-full rounded-full h-2 overflow-hidden ${step.isCurrent ? 'bg-white/20' : 'bg-slate-100'}`}>
-                  <div
-                    className={`h-full rounded-full transition-all duration-500 ${isComplete ? 'bg-emerald-500' : step.isCurrent ? 'bg-white' : c.bar}`}
-                    style={{ width: `${percent}%` }}
-                  />
-                </div>
-              </div>
+              <span className="min-w-0 flex-1">
+                <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className={`min-w-0 flex-1 truncate text-sm font-extrabold ${step.isCurrent ? 'text-canvas' : nextLocked ? 'text-muted' : 'text-ink'}`}>{step.label} · {step.title}</span>
+                  {nextLocked && !freeMode && (
+                    <span className="block w-full text-[10px] font-bold leading-4 text-muted sm:inline sm:w-auto">이전 단계 80% 완료 시 해금</span>
+                  )}
+                  <span className={`ml-auto shrink-0 text-xs font-bold tabular-nums ${step.isCurrent ? 'text-canvas' : 'text-muted'}`}>{step.done.toLocaleString()}/{step.total.toLocaleString()} · {percent}%</span>
+                </span>
+                <span className={`mt-2 block h-1.5 w-full overflow-hidden rounded-full ${step.isCurrent ? 'bg-white/20 dark:bg-[#0b1020]/10' : 'bg-subtle'}`}>
+                  <span className={`block h-full rounded-full transition-all duration-500 ${isComplete ? 'bg-success' : step.isCurrent ? 'bg-canvas' : 'bg-brand'}`} style={{ width: `${percent}%` }} />
+                </span>
+              </span>
 
-              {/* 다음 단계 화살표 */}
-              {step.unlocked && !step.isCurrent && (
-                <ChevronRight className={`w-4 h-4 shrink-0 ${step.isCurrent ? 'text-white/60' : 'text-slate-300'}`} />
-              )}
-              {nextLocked && !freeMode && (
-                <span className="text-[10px] font-bold text-slate-400 shrink-0">이전 단계 80% 완료 시解放</span>
-              )}
+              {step.unlocked && !step.isCurrent && <ChevronRight className="mt-2 h-4 w-4 shrink-0 text-faint" />}
             </button>
           );
         })}
@@ -133,7 +91,6 @@ export const StepProgressBar: React.FC<StepProgressBarProps> = ({
   );
 };
 
-// 다음 미완료 항목 찾기 헬퍼
 export function findNextUndone<T extends { id: string }>(items: T[], doneIds: Set<string>): T | null {
   return items.find((item) => !doneIds.has(item.id)) ?? null;
 }

@@ -65,35 +65,35 @@ export const OpicQuestionCard: React.FC<OpicQuestionCardProps> = ({
   };
 
   return (
-    <div className={`rounded-3xl border bg-white shadow-2xs overflow-hidden transition-colors ${isExpanded ? 'border-indigo-300' : 'border-slate-200/80'}`}>
+    <div className={`rounded-3xl border bg-surface shadow-2xs overflow-hidden transition-colors ${isExpanded ? 'border-brand-line' : 'border-line'}`}>
       {/* 카드 헤더 (클릭 시 펼침) */}
-      <button onClick={onToggleExpand} className="w-full text-left p-4 sm:p-5 hover:bg-slate-50/60 transition-colors">
+      <button onClick={onToggleExpand} className="w-full text-left p-4 sm:p-5 hover:bg-subtle transition-colors">
         <div className="flex items-start gap-3">
           <span className={`flex-shrink-0 mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-black ${question.level === 'IH' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'}`}>
             {question.level}
           </span>
           <div className="flex-1 min-w-0">
-            <p className="text-sm sm:text-base font-bold text-slate-900 leading-snug">{question.question}</p>
-            <p className="text-xs text-slate-500 mt-0.5">{question.korean}</p>
+            <p className="text-sm sm:text-base font-bold text-ink leading-snug">{question.question}</p>
+            <p className="text-xs text-muted mt-0.5">{question.korean}</p>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
-            <span className="text-[10px] font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">{question.category}</span>
-            {memorized && <CheckCircle2 className="w-4 h-4 text-emerald-500" />}
+            <span className="text-[10px] font-bold text-faint bg-subtle px-2 py-0.5 rounded-full">{question.category}</span>
+            {memorized && <CheckCircle2 className="w-4 h-4 text-success" />}
           </div>
         </div>
       </button>
 
       {isExpanded && (
-        <div className="px-4 sm:px-5 pb-5 space-y-4 border-t border-slate-100">
+        <div className="px-4 sm:px-5 pb-5 space-y-4 border-t border-line">
           {/* 핵심 표현 */}
           <div>
-            <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wide mb-1.5">핵심 표현 (외워두기)</p>
+            <p className="text-[11px] font-bold text-muted uppercase tracking-wide mb-1.5">핵심 표현 (외워두기)</p>
             <div className="flex flex-wrap gap-1.5">
               {question.keyPhrases.map((p) => (
                 <button
                   key={p}
                   onClick={() => onSpeak(p)}
-                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-100 text-indigo-700 text-[11px] font-bold hover:bg-indigo-100 transition-colors"
+                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-brand-soft border border-brand-line text-brand text-[11px] font-bold hover:bg-brand-soft transition-colors"
                   title="클릭하면 발음 재생"
                 >
                   <Volume2 className="w-3 h-3" />
@@ -105,11 +105,11 @@ export const OpicQuestionCard: React.FC<OpicQuestionCardProps> = ({
 
           {/* 모범답안 */}
           <div className="space-y-2.5">
-            <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">모범답안 (클릭 시 질문/답안 듣기)</p>
+            <p className="text-[11px] font-bold text-muted uppercase tracking-wide">모범답안 (클릭 시 질문/답안 듣기)</p>
             {question.sampleAnswers.map((ans) => (
               <div
                 key={ans.level}
-                className={`rounded-2xl border p-3.5 ${ans.level === 'advanced' ? 'bg-purple-50/60 border-purple-200' : 'bg-slate-50 border-slate-200'}`}
+                className={`rounded-2xl border p-3.5 ${ans.level === 'advanced' ? 'bg-purple-50/60 border-purple-200' : 'bg-subtle border-line'}`}
               >
                 <div className="flex items-center justify-between gap-2 mb-1.5">
                   <span className={`text-[10px] font-black px-2 py-0.5 rounded-full ${ans.level === 'advanced' ? 'bg-purple-200 text-purple-800' : 'bg-blue-200 text-blue-800'}`}>
@@ -117,34 +117,34 @@ export const OpicQuestionCard: React.FC<OpicQuestionCardProps> = ({
                   </span>
                   <button
                     onClick={() => onSpeak(ans.text)}
-                    className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold transition-colors ${isPlaying && playingText === ans.text ? 'bg-rose-500 text-white' : 'bg-white border border-slate-200 text-slate-500 hover:text-indigo-600'}`}
+                    className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold transition-colors ${isPlaying && playingText === ans.text ? 'bg-danger text-canvas' : 'bg-surface border border-line text-muted hover:text-brand'}`}
                   >
                     <Volume2 className="w-3 h-3" />
                     답안 듣기
                   </button>
                 </div>
-                <p className="text-xs sm:text-sm text-slate-800 leading-relaxed font-medium">{ans.text}</p>
-                <p className="text-[11px] text-slate-500 mt-1.5">{ans.korean}</p>
+                <p className="text-xs sm:text-sm text-ink leading-relaxed font-medium">{ans.text}</p>
+                <p className="text-[11px] text-muted mt-1.5">{ans.korean}</p>
               </div>
             ))}
           </div>
 
           {/* 팁 */}
-          <div className="flex items-start gap-2 rounded-2xl bg-amber-50 border border-amber-200 p-3">
-            <Lightbulb className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
-            <p className="text-xs text-amber-800 leading-relaxed">{question.tip}</p>
+          <div className="flex items-start gap-2 rounded-2xl bg-warning-soft border border-warning-line p-3">
+            <Lightbulb className="w-4 h-4 text-warning shrink-0 mt-0.5" />
+            <p className="text-xs text-warning leading-relaxed">{question.tip}</p>
           </div>
 
           {/* 녹음 */}
-          <div className="rounded-2xl bg-slate-50 border border-slate-200 p-3.5">
+          <div className="rounded-2xl bg-subtle border border-line p-3.5">
             <div className="flex items-center justify-between flex-wrap gap-2">
-              <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">내 답변 녹음 (마이크)</p>
+              <p className="text-[11px] font-bold text-muted uppercase tracking-wide">내 답변 녹음 (마이크)</p>
               <button
                 onClick={isRecording ? onStopRecording : onStartRecording}
                 className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
                   isRecording
-                    ? 'bg-rose-600 text-white animate-pulse'
-                    : 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                    ? 'bg-danger text-canvas animate-pulse'
+                    : 'bg-brand hover:bg-brand-strong text-canvas'
                 }`}
               >
                 {isRecording ? <Square className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
@@ -154,12 +154,12 @@ export const OpicQuestionCard: React.FC<OpicQuestionCardProps> = ({
             {recordings.length > 0 && (
               <div className="mt-3 space-y-1.5">
                 {recordings.slice(0, 5).map((rec) => (
-                  <div key={rec.id} className="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-3 py-2">
+                  <div key={rec.id} className="flex items-center gap-2 bg-surface border border-line rounded-xl px-3 py-2">
                     <audio src={rec.blobUrl} controls className="flex-1 h-8" />
-                    <span className="text-[10px] font-bold text-slate-400 whitespace-nowrap">{formatTime(rec.durationSec)}</span>
+                    <span className="text-[10px] font-bold text-faint whitespace-nowrap">{formatTime(rec.durationSec)}</span>
                     <button
                       onClick={() => onDeleteRecording(rec.id)}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                      className="p-1.5 rounded-lg text-faint hover:text-danger hover:bg-danger-soft transition-colors"
                       title="삭제"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -175,8 +175,8 @@ export const OpicQuestionCard: React.FC<OpicQuestionCardProps> = ({
             onClick={toggleMemorized}
             className={`w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
               memorized
-                ? 'bg-emerald-100 text-emerald-700 border border-emerald-300'
-                : 'bg-white border border-slate-200 text-slate-500 hover:border-emerald-300 hover:text-emerald-600'
+                ? 'bg-success-soft text-success border border-success-line'
+                : 'bg-surface border border-line text-muted hover:border-success-line hover:text-success'
             }`}
           >
             {memorized ? <CheckCircle2 className="w-4 h-4" /> : <BadgeCheck className="w-4 h-4" />}

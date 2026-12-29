@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ExampleSentence, QuizQuestion } from '../../types';
 import { SentenceCard } from '../study/SentenceCard';
+import { PageHeader } from '../common/PageHeader';
 import { Star, BookmarkX, Headphones, Pause, XCircle, ArrowRight, Trash2, BookOpenCheck } from 'lucide-react';
 
 export interface WrongQuizItem {
@@ -15,6 +16,7 @@ interface BookmarksViewProps {
   isBookmarked: (id: string) => boolean;
   isCompleted: (id: string) => boolean;
   onSpeak: (text: string, customRate?: number, onEndCallback?: () => void) => void;
+  onAddToSRS?: (word: string, meaning: string) => boolean;
   isPlaying: boolean;
   playingText?: string | null;
   isAutoPlaying: boolean;
@@ -32,6 +34,7 @@ export const BookmarksView: React.FC<BookmarksViewProps> = ({
   isBookmarked,
   isCompleted,
   onSpeak,
+  onAddToSRS,
   isPlaying,
   playingText = null,
   isAutoPlaying,
@@ -45,104 +48,50 @@ export const BookmarksView: React.FC<BookmarksViewProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="bg-amber-500/10 border border-amber-200/80 rounded-3xl p-6 text-amber-900">
-        <div className="flex items-center gap-2 text-amber-700 font-bold text-xs uppercase tracking-wide">
-          <Star className="w-4 h-4 fill-amber-500 text-amber-500" />
-          <span>My Review Note</span>
-        </div>
-
-        {/* 복습 탭 전환 */}
-        <div className="mt-3 flex items-center gap-1.5 bg-white/70 p-1 rounded-2xl border border-amber-200/70 text-xs font-bold w-full sm:w-auto sm:inline-flex">
+      <PageHeader
+        icon={Star}
+        eyebrow="My review note"
+        title={tab === 'bookmarks' ? `북마크 복습함 · ${bookmarkedSentences.length}문장` : `오답 노트 · ${wrongQuizItems.length}문제`}
+        description={tab === 'bookmarks' ? '다시 듣고 싶은 문장을 모았습니다. 소리 내어 반복하며 오래 기억해보세요.' : '틀린 문제의 정답과 해설을 확인하고 해당 유닛에서 다시 도전해보세요.'}
+        aside={tab === 'bookmarks' && bookmarkedSentences.length > 0 ? (
+          <button
+            onClick={onToggleAutoPlay}
+            className={`flex shrink-0 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition-all ${isAutoPlaying ? 'bg-white text-[#172033]' : 'border border-white/15 bg-white/[0.07] text-white hover:bg-white/15'}`}
+            title="북마크된 문장을 원어민 발음으로 연속 재생합니다"
+          >
+            {isAutoPlaying ? <Pause className="h-4 w-4" /> : <Headphones className="h-4 w-4" />}
+            {isAutoPlaying ? `모아듣기 정지 (${autoPlayIndex + 1}/${bookmarkedSentences.length})` : '전체 모아듣기'}
+          </button>
+        ) : undefined}
+      >
+        <div className="flex w-full items-center gap-1 rounded-2xl border border-white/10 bg-white/[0.07] p-1 text-xs font-bold sm:w-fit">
           <button
             onClick={() => setTab('bookmarks')}
-            className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl transition-all whitespace-nowrap ${
-              tab === 'bookmarks'
-                ? 'bg-amber-500 text-white shadow-sm'
-                : 'text-amber-800/70 hover:text-amber-900'
-            }`}
+            className={`flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2.5 transition-all sm:flex-initial ${tab === 'bookmarks' ? 'bg-white text-[#172033] shadow-sm' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}
+            aria-pressed={tab === 'bookmarks'}
           >
-            <Star className="w-3.5 h-3.5" />
-            <span>북마크 문장</span>
-            <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${tab === 'bookmarks' ? 'bg-white/25 text-white' : 'bg-amber-100 text-amber-800'}`}>
-              {bookmarkedSentences.length}
-            </span>
+            <Star className="h-3.5 w-3.5" />북마크 문장
+            <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums ${tab === 'bookmarks' ? 'bg-brand text-white dark:text-[#0b1020]' : 'bg-white/10 text-slate-300'}`}>{bookmarkedSentences.length}</span>
           </button>
           <button
             onClick={() => setTab('wrongs')}
-            className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl transition-all whitespace-nowrap ${
-              tab === 'wrongs'
-                ? 'bg-rose-500 text-white shadow-sm'
-                : 'text-rose-800/70 hover:text-rose-900'
-            }`}
+            className={`flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2.5 transition-all sm:flex-initial ${tab === 'wrongs' ? 'bg-white text-[#172033] shadow-sm' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}
+            aria-pressed={tab === 'wrongs'}
           >
-            <XCircle className="w-3.5 h-3.5" />
-            <span>오답 노트</span>
-            <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${tab === 'wrongs' ? 'bg-white/25 text-white' : 'bg-rose-100 text-rose-700'}`}>
-              {wrongQuizItems.length}
-            </span>
+            <XCircle className="h-3.5 w-3.5" />오답 노트
+            <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums ${tab === 'wrongs' ? 'bg-brand text-white dark:text-[#0b1020]' : 'bg-white/10 text-slate-300'}`}>{wrongQuizItems.length}</span>
           </button>
         </div>
-
-        {tab === 'bookmarks' && (
-          <>
-            <div className="flex flex-wrap items-start justify-between gap-3 mt-3">
-              <div>
-                <h2 className="text-xl sm:text-2xl font-black">
-                  북마크 복습함 (총 {bookmarkedSentences.length}문장)
-                </h2>
-                <p className="text-xs sm:text-sm text-amber-800/80 mt-1">
-                  어려웠거나 반복해서 낭독하고 싶은 문장들을 모아두었습니다. 10회 이상 직접 소리 내어 말해보세요!
-                </p>
-              </div>
-
-              {bookmarkedSentences.length > 0 && (
-                <button
-                  onClick={onToggleAutoPlay}
-                  className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all shadow-sm ${
-                    isAutoPlaying
-                      ? 'bg-rose-600 text-white animate-pulse shadow-rose-200'
-                      : 'bg-white border border-amber-300 text-amber-800 hover:bg-amber-50'
-                  }`}
-                  title="북마크된 문장만 모아서 원어민 발음으로 연속 재생합니다 (1.8초 쉐도잉 간격)"
-                >
-                  {isAutoPlaying ? (
-                    <>
-                      <Pause className="w-3.5 h-3.5" />
-                      <span className="whitespace-nowrap">모아듣기 정지 ({autoPlayIndex + 1}/{bookmarkedSentences.length})</span>
-                    </>
-                  ) : (
-                    <>
-                      <Headphones className="w-3.5 h-3.5" />
-                      <span className="whitespace-nowrap">북마크 전체 연속 낭독 (모아듣기)</span>
-                    </>
-                  )}
-                </button>
-              )}
-            </div>
-          </>
-        )}
-
-        {tab === 'wrongs' && (
-          <>
-            <h2 className="text-xl sm:text-2xl font-black mt-3">
-              오답 노트 (총 {wrongQuizItems.length}문제)
-            </h2>
-            <p className="text-xs sm:text-sm text-amber-800/80 mt-1">
-              퀴즈에서 틀린 문제만 모았습니다. 정답과 해설을 확인하고 해당 유닛으로 돌아가 다시 도전해보세요.
-            </p>
-          </>
-        )}
-      </div>
+      </PageHeader>
 
       {/* 북마크 탭 */}
       {tab === 'bookmarks' && (
         bookmarkedSentences.length === 0 ? (
-          <div className="bg-white rounded-3xl p-12 text-center border border-slate-200/80 shadow-xs">
-            <BookmarkX className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-            <h3 className="text-base font-bold text-slate-700">북마크된 문장이 없습니다</h3>
-            <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
-              학습 중 문장 우측 상단의 별(⭐) 버튼을 눌러 중요한 문장을 북마크함에 추가해보세요.
+          <div className="surface-card p-10 text-center sm:p-12">
+            <BookmarkX className="w-12 h-12 text-faint mx-auto mb-3" />
+            <h3 className="text-base font-bold text-muted">북마크된 문장이 없습니다</h3>
+            <p className="text-xs text-muted mt-1 max-w-sm mx-auto">
+              학습 중 문장의 별 버튼을 눌러 중요한 문장을 북마크함에 추가해보세요.
             </p>
           </div>
         ) : (
@@ -151,11 +100,13 @@ export const BookmarksView: React.FC<BookmarksViewProps> = ({
               <SentenceCard
                 key={s.id}
                 sentence={s}
+                index={idx + 1}
                 isBookmarked={isBookmarked(s.id)}
                 isCompleted={isCompleted(s.id)}
                 onToggleBookmark={onToggleBookmark}
                 onToggleComplete={onToggleComplete}
                 onSpeak={onSpeak}
+                onAddToSRS={onAddToSRS}
                 isPlaying={isPlaying}
                 playingText={playingText}
                 isCurrentPlaying={isAutoPlaying && autoPlayIndex === idx}
@@ -168,10 +119,10 @@ export const BookmarksView: React.FC<BookmarksViewProps> = ({
       {/* 오답 노트 탭 */}
       {tab === 'wrongs' && (
         wrongQuizItems.length === 0 ? (
-          <div className="bg-white rounded-3xl p-12 text-center border border-slate-200/80 shadow-xs">
-            <BookOpenCheck className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-            <h3 className="text-base font-bold text-slate-700">틀린 문제가 없습니다</h3>
-            <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+          <div className="surface-card p-10 text-center sm:p-12">
+            <BookOpenCheck className="w-12 h-12 text-faint mx-auto mb-3" />
+            <h3 className="text-base font-bold text-muted">틀린 문제가 없습니다</h3>
+            <p className="text-xs text-muted mt-1 max-w-sm mx-auto">
               퀴즈에서 오답을 내면 이곳에 자동으로 모입니다. 유닛 학습의 Self Check Quiz를 풀어보세요.
             </p>
           </div>
@@ -180,44 +131,44 @@ export const BookmarksView: React.FC<BookmarksViewProps> = ({
             {wrongQuizItems.map(({ quiz, chapterId }, idx) => (
               <div
                 key={quiz.id}
-                className="p-4 sm:p-5 rounded-2xl bg-white border border-rose-200/70 shadow-2xs"
+                className="p-4 sm:p-5 rounded-2xl bg-surface border border-danger-line shadow-2xs"
               >
                 <div className="flex items-start gap-3">
-                  <span className="flex-shrink-0 w-6 h-6 rounded-full bg-rose-100 text-rose-600 font-bold text-xs flex items-center justify-center mt-0.5">
+                  <span className="flex-shrink-0 w-6 h-6 rounded-full bg-danger-soft text-danger font-bold text-xs flex items-center justify-center mt-0.5">
                     {idx + 1}
                   </span>
                   <div className="flex-1 min-w-0">
-                    <div className="text-sm sm:text-base font-bold text-slate-900 leading-snug">
+                    <div className="text-sm sm:text-base font-bold text-ink leading-snug">
                       {quiz.question}
                     </div>
                     {quiz.koreanPrompt && (
-                      <div className="text-xs text-slate-500 mt-1">{quiz.koreanPrompt}</div>
+                      <div className="text-xs text-muted mt-1">{quiz.koreanPrompt}</div>
                     )}
 
                     <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs">
-                      <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-100 font-bold">
+                      <span className="px-2.5 py-1 rounded-lg bg-success-soft text-success border border-success-line font-bold">
                         정답: {quiz.answer}
                       </span>
-                      <span className="px-2 py-1 rounded-lg bg-slate-100 text-slate-500 font-semibold">
+                      <span className="px-2 py-1 rounded-lg bg-subtle text-muted font-semibold">
                         {quiz.type}
                       </span>
                     </div>
 
-                    <p className="mt-2 text-xs text-slate-600 leading-relaxed bg-slate-50 border border-slate-100 rounded-xl p-3">
+                    <p className="mt-2 text-xs text-muted leading-relaxed bg-subtle border border-line rounded-xl p-3">
                       {quiz.explanation}
                     </p>
 
                     <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
                       <button
                         onClick={() => onSelectUnit(chapterId, quiz.unitId)}
-                        className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold transition-colors"
+                        className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-brand hover:bg-brand-strong text-canvas text-[11px] font-bold transition-colors"
                       >
                         <span>해당 유닛으로 이동</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </button>
                       <button
                         onClick={() => onClearWrong(quiz.id)}
-                        className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-rose-600 hover:border-rose-200 text-[11px] font-bold transition-colors"
+                        className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-surface border border-line text-muted hover:text-danger hover:border-danger-line text-[11px] font-bold transition-colors"
                         title="오답 노트에서 제거 (해당 유닛에서 정답을 맞히면 자동으로 제거됩니다)"
                       >
                         <Trash2 className="w-3.5 h-3.5" />

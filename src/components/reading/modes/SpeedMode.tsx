@@ -66,38 +66,38 @@ export const SpeedMode: React.FC<ModeProps> = ({ passage }) => {
 
   return (
     <div className="space-y-4">
-      <div className="bg-rose-50 border border-rose-200 rounded-2xl p-4">
-        <div className="flex items-center gap-2 text-rose-700 text-xs font-black uppercase tracking-wide">
+      <div className="bg-danger-soft border border-danger-line rounded-2xl p-4">
+        <div className="flex items-center gap-2 text-danger text-xs font-black uppercase tracking-wide">
           <Timer className="w-4 h-4" />
           속독 훈련 모드
         </div>
-        <p className="text-xs text-rose-800/80 mt-1">
+        <p className="text-xs text-danger mt-1">
           {wordCount}단어 · 목표 시간 <span className="font-black">{Math.floor(targetSec / 60)}분 {targetSec % 60}초</span> (200wpm 기준)
           {bestRecord && <span> · 내 최고 기록 <span className="font-black">{fmt(bestRecord)}</span></span>}
         </p>
       </div>
 
       {/* 타이머 컨트롤 */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-2xs flex flex-wrap items-center gap-3">
-        <div className={`text-4xl font-black tabular-nums tracking-tight ${running ? 'text-rose-600 animate-pulse' : 'text-slate-900'}`}>
+      <div className="bg-surface rounded-3xl border border-line p-5 shadow-2xs flex flex-wrap items-center gap-3">
+        <div className={`text-4xl font-black tabular-nums tracking-tight ${running ? 'text-danger animate-pulse' : 'text-ink'}`}>
           {fmt(elapsed)}
         </div>
-        <div className="text-xs font-bold text-slate-400">
+        <div className="text-xs font-bold text-faint">
           {wordCount}단어 · {wpm} wpm
         </div>
         <div className="flex gap-2 ml-auto">
           {!running && !finished && (
-            <button onClick={start} className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold transition-colors">
+            <button onClick={start} className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-danger hover:bg-danger-strong text-canvas text-sm font-bold transition-colors">
               <Play className="w-4 h-4" /> 시작
             </button>
           )}
           {running && (
-            <button onClick={stop} className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition-colors">
+            <button onClick={stop} className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-success hover:bg-success-strong text-canvas text-sm font-bold transition-colors">
               <Square className="w-4 h-4" /> 다 읽음!
             </button>
           )}
           {(finished || running) && (
-            <button onClick={reset} className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-sm font-bold transition-colors">
+            <button onClick={reset} className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-subtle hover:bg-line text-muted text-sm font-bold transition-colors">
               <RotateCcw className="w-4 h-4" /> 다시
             </button>
           )}
@@ -106,7 +106,7 @@ export const SpeedMode: React.FC<ModeProps> = ({ passage }) => {
 
       {/* 결과 */}
       {finished && (
-        <div className={`rounded-2xl p-4 border text-sm font-bold ${isUnderTarget ? 'bg-emerald-50 border-emerald-300 text-emerald-700' : 'bg-amber-50 border-amber-300 text-amber-700'}`}>
+        <div className={`rounded-2xl p-4 border text-sm font-bold ${isUnderTarget ? 'bg-success-soft border-success-line text-success' : 'bg-warning-soft border-warning-line text-warning'}`}>
           {isUnderTarget ? (
             <span className="flex items-center gap-2"><Trophy className="w-5 h-5" /> 목표 시간 내 완독! ({fmt(elapsed)} / 목표 {Math.floor(targetSec / 60)}:{String(targetSec % 60).padStart(2, '0')})</span>
           ) : (
@@ -117,9 +117,9 @@ export const SpeedMode: React.FC<ModeProps> = ({ passage }) => {
       )}
 
       {/* 지문 (읽기용) */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs">
-        <h3 className="text-base font-black text-slate-900 mb-3">{passage.title}</h3>
-        <p className={`text-sm sm:text-[15px] leading-relaxed text-slate-800 font-medium ${running ? '' : 'select-none'}`}>
+      <div className="bg-surface rounded-3xl border border-line p-5 sm:p-6 shadow-2xs">
+        <h3 className="text-base font-black text-ink mb-3">{passage.title}</h3>
+        <p className={`text-sm sm:text-[15px] leading-relaxed text-ink font-medium ${running ? '' : 'select-none'}`}>
           {passage.passage}
         </p>
       </div>

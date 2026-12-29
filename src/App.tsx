@@ -316,7 +316,7 @@ export const App: React.FC = () => {
   const resumeStudyLabel = useMemo(() => {
     if (!lastStudy) return null;
     const day = getCurriculumDayForUnit(curriculumPlanId, lastStudy.unitId);
-    return day ? `Week ${day.weekNumber} · Day ${day.dayNumber} ${day.title}` : lastStudyLabel?.label ?? null;
+    return day ? `Day ${String(day.dayNumber).padStart(2, '0')} · ${day.title}` : lastStudyLabel?.label ?? null;
   }, [lastStudy, curriculumPlanId, lastStudyLabel]);
 
   // 현재 유닛의 예문 완료 수/진행률
@@ -662,6 +662,9 @@ export const App: React.FC = () => {
             onClearWrong={handleClearQuizWrong}
             onSelectUnit={goToUnit}
             onGoStudy={lastStudyLabel ? () => goToUnit(lastStudyLabel.chapterId, lastStudyLabel.unitId) : undefined}
+            bookmarkCount={bookmarks.length}
+            onOpenBookmarks={() => changeView('bookmarks')}
+            installBannerVisible={showInstallBanner}
           />
         )}
 

@@ -49,7 +49,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             <button
               key={item.id}
               onClick={() => onNavigate(item.view)}
-              className="relative flex min-h-[60px] whitespace-nowrap flex-1 flex-col items-center justify-center gap-1 rounded-2xl px-1 py-1.5"
+              className="relative flex min-h-[56px] flex-1 flex-col items-center justify-center gap-1 whitespace-nowrap rounded-2xl px-1 py-1.5"
               aria-current={isActive ? 'page' : undefined}
             >
               <span className={`relative flex h-8 w-12 items-center justify-center rounded-full transition-colors ${isActive ? 'bg-brand-soft text-brand' : 'text-faint'}`}>
@@ -60,7 +60,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   </span>
                 )}
               </span>
-              <span className={`text-[11px] tracking-tight ${isActive ? 'font-extrabold text-ink' : 'font-semibold text-muted'}`}>
+              <span className={`text-[11px] tracking-tight ${isActive ? 'font-extrabold text-brand' : 'font-semibold text-muted'}`}>
                 {item.label}
               </span>
             </button>

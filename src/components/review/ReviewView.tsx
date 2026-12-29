@@ -29,6 +29,9 @@ interface ReviewViewProps {
   onClearWrong: (id: string) => void;
   onSelectUnit: (chapterId: string, unitId: string) => void;
   onGoStudy?: () => void;
+  bookmarkCount: number;
+  onOpenBookmarks: () => void;
+  installBannerVisible?: boolean;
 }
 
 // 단계 라벨: 다음 복습까지 남은 기간 표시
@@ -56,6 +59,9 @@ export const ReviewView: React.FC<ReviewViewProps> = ({
   onClearWrong,
   onSelectUnit,
   onGoStudy,
+  bookmarkCount,
+  onOpenBookmarks,
+  installBannerVisible = false,
 }) => {
   const total = dueSentences.length + dueWrongQuizzes.length + dueWords.length;
 
@@ -83,14 +89,61 @@ export const ReviewView: React.FC<ReviewViewProps> = ({
     );
   };
 
+  const handleSentenceNavigate = (index: number) => {
+    const sentence = dueSentences[index];
+    if (!sentence) return;
+    const card = document.getElementById(`review-sentence-${sentence.id}`);
+    if (!card) return;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    card.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    card.focus({ preventScroll: true });
+  };
+
+  const handleStartReview = () => {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const behavior = reduceMotion ? 'auto' : 'smooth';
+    if (dueSentences.length > 0) {
+      handleSentenceNavigate(0);
+      onSpeak(dueSentences[0].sentence, 1);
+      return;
+    }
+    if (dueWords.length > 0) {
+      onSpeak(dueWords[0].word, 1);
+      document.getElementById('review-words')?.scrollIntoView({ behavior, block: 'start' });
+      return;
+    }
+    document.getElementById('review-quizzes')?.scrollIntoView({ behavior, block: 'start' });
+  };
+
   return (
-    <div className="space-y-6">
-      <PageHeader
-        icon={CalendarClock}
-        eyebrow="Spaced repetition review"
-        title={`오늘 복습할 항목 ${total}개`}
-        description="망각곡선에 따라 1일 → 3일 → 7일 → 14일 → 30일 간격으로 복습 일정을 잡아드립니다. 복습을 완료할 때마다 다음 단계로 이동합니다."
-      />
+    <div className={`space-y-6 sm:pb-0 ${installBannerVisible ? 'pb-40' : 'pb-20'}`}>
+      <div className="hidden sm:block">
+        <PageHeader
+          icon={CalendarClock}
+          eyebrow="Spaced repetition review"
+          title={`오늘 복습할 항목 ${total}개`}
+          description="망각곡선에 따라 1일 → 3일 → 7일 → 14일 → 30일 간격으로 복습 일정을 잡아드립니다. 복습을 완료할 때마다 다음 단계로 이동합니다."
+        />
+      </div>
+
+      <div className="grid grid-cols-2 gap-1 rounded-2xl border border-line bg-subtle p-1 dark:bg-surface" aria-label="복습 범위">
+        <button
+          type="button"
+          className="flex items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2.5 text-xs font-extrabold text-ink shadow-sm dark:bg-subtle"
+          aria-pressed={true}
+        >
+          <CalendarClock className="h-3.5 w-3.5 text-brand" />복습 예정
+          <span className="rounded-full bg-brand px-1.5 py-0.5 text-[10px] tabular-nums text-canvas">{total}</span>
+        </button>
+        <button
+          onClick={onOpenBookmarks}
+          className="flex items-center justify-center gap-1.5 rounded-xl border border-transparent px-3 py-2.5 text-xs font-bold text-muted transition-colors hover:bg-surface hover:text-ink dark:hover:bg-subtle"
+          aria-pressed={false}
+        >
+          북마크
+          <span className="rounded-full bg-surface px-1.5 py-0.5 text-[10px] tabular-nums text-muted dark:bg-subtle">{bookmarkCount}</span>
+        </button>
+      </div>
 
       {total === 0 && (
         <div className="surface-card p-10 text-center sm:p-12">
@@ -103,8 +156,50 @@ export const ReviewView: React.FC<ReviewViewProps> = ({
         </div>
       )}
 
+      {dueSentences.length > 0 && (
+        <div id="review-sentences" className="scroll-mt-28 space-y-3">
+          <h3 className="hidden text-sm font-bold text-muted px-1 items-center gap-1.5 sm:flex">
+            <span className="w-2 h-2 rounded-full bg-amber-400" />
+            북마크 문장 복습 ({dueSentences.length})
+          </h3>
+          {dueSentences.map((s, idx) => (
+            <div key={s.id} className="relative">
+              <SentenceCard
+                id={`review-sentence-${s.id}`}
+                sentence={s}
+                index={idx + 1}
+                total={dueSentences.length}
+                variant="review"
+                installBannerVisible={installBannerVisible}
+                onPrevious={idx > 0 ? () => handleSentenceNavigate(idx - 1) : undefined}
+                onNext={idx < dueSentences.length - 1 ? () => handleSentenceNavigate(idx + 1) : undefined}
+                footer={
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-[11px] font-semibold text-faint">{stageLabel(getStage(s.id))}</span>
+                    <button
+                      onClick={() => onCompleteReview(s.id)}
+                      className="secondary-button !border-success-line !bg-success-soft !py-2 text-[11px] !text-success"
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5" />복습 완료
+                    </button>
+                  </div>
+                }
+                isBookmarked={isBookmarked(s.id)}
+                isCompleted={isCompleted(s.id)}
+                onToggleBookmark={onToggleBookmark}
+                onToggleComplete={onToggleComplete}
+                onSpeak={onSpeak}
+                onAddToSRS={onAddToSRS}
+                isPlaying={isPlaying}
+                playingText={playingText}
+              />
+            </div>
+          ))}
+        </div>
+      )}
+
       {dueWords.length > 0 && (
-        <div className="space-y-3">
+        <div id="review-words" className="scroll-mt-28 space-y-3">
           <h3 className="text-sm font-bold text-muted px-1 flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-indigo-400" />
             단어 복습 ({dueWords.length})
@@ -143,45 +238,8 @@ export const ReviewView: React.FC<ReviewViewProps> = ({
         </div>
       )}
 
-      {dueSentences.length > 0 && (
-        <div className="space-y-3">
-          <h3 className="text-sm font-bold text-muted px-1 flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-amber-400" />
-            북마크 문장 복습 ({dueSentences.length})
-          </h3>
-          {dueSentences.map((s, idx) => (
-            <div key={s.id} className="relative">
-              <SentenceCard
-                sentence={s}
-                index={idx + 1}
-                isBookmarked={isBookmarked(s.id)}
-                isCompleted={isCompleted(s.id)}
-                onToggleBookmark={onToggleBookmark}
-                onToggleComplete={onToggleComplete}
-                onSpeak={onSpeak}
-                onAddToSRS={onAddToSRS}
-                isPlaying={isPlaying}
-                playingText={playingText}
-              />
-              <div className="flex items-center justify-end gap-2 px-1 -mt-1">
-                <span className="text-[10px] text-faint font-semibold">
-                  {stageLabel(getStage(s.id))}
-                </span>
-                <button
-                  onClick={() => onCompleteReview(s.id)}
-                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-success-soft border border-success-line text-success hover:bg-success-soft text-[10px] font-bold transition-colors"
-                >
-                  <CheckCircle2 className="w-3 h-3" />
-                  복습 완료
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-
       {dueWrongQuizzes.length > 0 && (
-        <div className="space-y-3">
+        <div id="review-quizzes" className="scroll-mt-28 space-y-3">
           <h3 className="text-sm font-bold text-muted px-1 flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-rose-400" />
             오답 문제 복습 ({dueWrongQuizzes.length})
@@ -238,6 +296,15 @@ export const ReviewView: React.FC<ReviewViewProps> = ({
           ))}
         </div>
       )}
+      {total > 0 && (
+        <button
+          onClick={handleStartReview}
+          className={`primary-button fixed inset-x-4 z-40 mx-auto flex min-h-12 max-w-lg justify-between rounded-2xl px-5 py-3.5 text-sm sm:hidden ${installBannerVisible ? 'bottom-[calc(10.5rem+env(safe-area-inset-bottom))]' : 'bottom-[calc(5.25rem+env(safe-area-inset-bottom))]'}`}
+        >
+          복습 시작하기<ArrowRight className="h-4 w-4" />
+        </button>
+      )}
+
       <section className="surface-card p-5 sm:p-6" aria-labelledby="review-backup-title">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>

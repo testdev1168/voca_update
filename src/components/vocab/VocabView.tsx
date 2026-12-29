@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
-import { vocabData } from '../../data/vocabData';
+import { vocabData } from '../../data/vocabCanonicalData';
 import { VocabLevel } from '../../types';
+import { migrateVocabIds, migrateVocabStatus, VocabStatus } from '../../utils/vocabMigration';
 import { StepProgressBar, StepInfo } from '../common/StepProgressBar';
 import {
   Volume2,
@@ -99,17 +100,13 @@ export const VocabView: React.FC<VocabViewProps> = ({
   const pageSize = 30;
 
   // 3단계 암기 상태: 'unknown'(모름) | 'vague'(애매함) | 'known'(외움) — SRS 연동
-  const [vocabStatus, setVocabStatus] = useState<Record<string, 'unknown' | 'vague' | 'known'>>(() => {
+  const [vocabStatus, setVocabStatus] = useState<Record<string, VocabStatus>>(() => {
     try {
       const saved = localStorage.getItem('vocab_status_v2');
-      if (saved) return JSON.parse(saved);
-      // 구버전 memorized_words 마이그레이션
+      if (saved) return migrateVocabStatus(JSON.parse(saved));
       const old = localStorage.getItem('memorized_words');
       if (old) {
-        const ids: string[] = JSON.parse(old);
-        const migrated: Record<string, 'known'> = {};
-        ids.forEach((id) => { migrated[id] = 'known'; });
-        return migrated;
+        return Object.fromEntries(migrateVocabIds(JSON.parse(old)).map((id) => [id, 'known' as const]));
       }
       return {};
     } catch { return {}; }
@@ -119,7 +116,7 @@ export const VocabView: React.FC<VocabViewProps> = ({
   }, [vocabStatus]);
 
   // 하위호환: memorizedIds (외움=known)
-  const memorizedIds = useMemo(() => Object.keys(vocabStatus).filter((id) => vocabStatus[id] === 'known'), [vocabStatus]);
+  const memorizedIds = useMemo(() => new Set(Object.keys(vocabStatus).filter((id) => vocabStatus[id] === 'known')), [vocabStatus]);
 
   const setStatus = useCallback((id: string, status: 'unknown' | 'vague' | 'known') => {
     setVocabStatus((prev) => ({ ...prev, [id]: status }));
@@ -175,7 +172,7 @@ export const VocabView: React.FC<VocabViewProps> = ({
     const baseWords = q ? vocabData : dayFilteredWords;
     return baseWords.filter((w) => {
       const matchQuery = !q || w.word.toLowerCase().includes(q) || w.meaning.includes(q);
-      const isMem = memorizedIds.includes(w.id);
+      const isMem = memorizedIds.has(w.id);
       if (!matchQuery) return false;
       if (filterStatus === 'memorized') return isMem;
       return !isMem;
@@ -245,11 +242,11 @@ export const VocabView: React.FC<VocabViewProps> = ({
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [viewMode, currentCardWord, finalFilteredWords, toggleReveal, setStatus, onSpeak]);
-  const levelMemorizedCount = levelFilteredWords.filter((w) => memorizedIds.includes(w.id)).length;
+  const levelMemorizedCount = useMemo(() => levelFilteredWords.filter((w) => memorizedIds.has(w.id)).length, [levelFilteredWords, memorizedIds]);
   const progressPercent = levelFilteredWords.length > 0 ? Math.round((levelMemorizedCount / levelFilteredWords.length) * 100) : 0;
 
   // 현재 Day의 외운 개수
-  const dayMemorizedCount = dayFilteredWords.filter((w) => memorizedIds.includes(w.id)).length;
+  const dayMemorizedCount = useMemo(() => dayFilteredWords.filter((w) => memorizedIds.has(w.id)).length, [dayFilteredWords, memorizedIds]);
   const dayProgressPercent = dayFilteredWords.length > 0 ? Math.round((dayMemorizedCount / dayFilteredWords.length) * 100) : 0;
 
   const elemCount = useMemo(() => vocabData.filter((w) => w.level === 'elementary').length, []);
@@ -279,17 +276,17 @@ export const VocabView: React.FC<VocabViewProps> = ({
   };
 
   // 스텝업: 레벨별 3단계 (초등→중등→고등), 외운 단어 기준 진행률
-  const levelSteps: Array<{ id: VocabLevel; label: string; title: string }> = [
+  const levelSteps = useMemo<Array<{ id: VocabLevel; label: string; title: string }>>(() => [
     { id: 'elementary', label: 'Step 1', title: '초등 필수' },
     { id: 'middle', label: 'Step 2', title: '중등 핵심' },
     { id: 'high', label: 'Step 3', title: '고등 심화' },
-  ];
-  const stepInfos: StepInfo[] = levelSteps.map((ls, idx) => {
+  ], []);
+  const stepInfos = useMemo<StepInfo[]>(() => levelSteps.map((ls, idx) => {
     const items = vocabData.filter((w) => w.level === ls.id);
-    const done = items.filter((w) => memorizedIds.includes(w.id)).length;
+    const done = items.filter((w) => memorizedIds.has(w.id)).length;
     const prevStep = idx > 0 ? levelSteps[idx - 1] : null;
     const prevItems = prevStep ? vocabData.filter((w) => w.level === prevStep.id) : [];
-    const prevDone = prevStep ? prevItems.filter((w) => memorizedIds.includes(w.id)).length : 0;
+    const prevDone = prevStep ? prevItems.filter((w) => memorizedIds.has(w.id)).length : 0;
     const prevPercent = prevItems.length > 0 ? prevDone / prevItems.length : 1;
     const unlocked = idx === 0 || prevPercent >= 0.8;
     return {
@@ -301,7 +298,7 @@ export const VocabView: React.FC<VocabViewProps> = ({
       unlocked,
       isCurrent: selectedLevel === ls.id,
     };
-  });
+  }), [levelSteps, memorizedIds, selectedLevel]);
   const handleSelectStep = (stepId: string) => {
     setSelectedLevel(stepId as VocabLevel);
     setSelectedDay(1);
@@ -344,7 +341,7 @@ export const VocabView: React.FC<VocabViewProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [viewMode, currentCardWord, finalFilteredWords.length, toggleMemorized, onSpeak]);
 
-  const currentCardIsMemorized = currentCardWord ? memorizedIds.includes(currentCardWord.id) : false;
+  const currentCardIsMemorized = currentCardWord ? memorizedIds.has(currentCardWord.id) : false;
   const currentCardIsSaved = currentCardWord ? isSrsSaved(currentCardWord.word) : false;
   const currentCardIsRevealed = currentCardWord ? Boolean(revealedIds[currentCardWord.id]) : false;
   const currentCardShouldBlurMeaning = Boolean(currentCardWord && hideMode === 'meaning' && !currentCardIsRevealed);
@@ -629,7 +626,7 @@ export const VocabView: React.FC<VocabViewProps> = ({
           ) : (
             <>
               {pagedWords.map((item) => {
-                const isMem = memorizedIds.includes(item.id);
+                const isMem = memorizedIds.has(item.id);
                 const isRevealed = revealedIds[item.id];
                 const isSentenceOpen = expandAllSentences || expandedSentenceIds[item.id];
                 const shouldBlurMeaning = hideMode === 'meaning' && !isRevealed;

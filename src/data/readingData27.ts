@@ -28,7 +28,7 @@ export const readingPassages27: ReadingPassage[] = [
     koreanSummary: "Sora은 열 살 때 Hana에게 rabbit를 선물받아 Bella이라 이름 짓고 마당에 집을 만들어줬다. 방과 후 the cafe에서 놀아주며 늘 따라다녔는데, 작년 겨울 아프다 죽어지금도 사진을 간직하며 보고 싶어한다.",
     questions: [
       { id: 'r573-q1', question: "What did Sora receive as a birthday gift?", options: ["A rabbit", "A bicycle", "A book", "A game"], answerIndex: 0, explanation: "rabbit를 선물받았다고 했습니다." },
-      { id: 'r573-q2', question: "What was the pet's name?", options: ["Bella", "Coco", "Bella", "Max"], answerIndex: 0, explanation: "이름은 Bella였습니다." },
+      { id: 'r573-q2', question: "What was the pet's name?", options: ["Bella", "Coco", "Luna", "Max"], answerIndex: 0, explanation: "이름은 Bella였습니다." },
       { id: 'r573-q3', question: "Why does Sora keep the photos?", options: ["Because Sora still misses the pet", "Because the photos are beautiful", "Because friends asked", "Because of homework"], answerIndex: 0, explanation: "아직도 보고 싶어서 사진을 간직한다고 했습니다." },
     ],
   },
@@ -157,7 +157,7 @@ export const readingPassages27: ReadingPassage[] = [
     passage: `Minjun visited Busan last spring with Chloe's family. They stayed in a small hotel near the city center. Every morning, they walked around and took photos of old buildings. On the last day, they ate pasta at a famous local restaurant. Minjun said Busan was the most beautiful city Minjun had ever seen. Visitors to Busan can still see the place where it happened. Minjun likes to tell this story to friends who visit the park. Experts say stories like this one help people understand each other better. Chloe often says it changed Chloe's life in a small but important way.`,
     koreanSummary: "Minjun은 작년 spring에 가족과 Busan를 여행했고, 매일 오래된 건물을 보며 사진을 찍었으며 마지막 날 유명한 식당에서 pasta를 먹었다. Busan가 가장 아름다운 도시였다고 했다.",
     questions: [
-      { id: 'r586-q1', question: "Where did Minjun go last spring?", options: ["Busan", "Busan", "Paris", "Tokyo"], answerIndex: 0, explanation: "Busan에 갔다고 했습니다." },
+      { id: 'r586-q1', question: "Where did Minjun go last spring?", options: ["Busan", "Seoul", "Paris", "Tokyo"], answerIndex: 0, explanation: "Busan에 갔다고 했습니다." },
       { id: 'r586-q2', question: "What did they do every morning?", options: ["Walked around and took photos", "Slept late", "Went shopping", "Played games"], answerIndex: 0, explanation: "매일 아침 산책하며 사진을 찍었다고 했습니다." },
       { id: 'r586-q3', question: "What did they eat on the last day?", options: ["pasta", "Pizza", "Salad", "Soup"], answerIndex: 0, explanation: "마지막 날 pasta를 먹었다고 했습니다." },
     ],
@@ -178,7 +178,7 @@ export const readingPassages27: ReadingPassage[] = [
     koreanSummary: "Daniel은 열 살 때 Sora에게 hamster를 선물받아 Max이라 이름 짓고 마당에 집을 만들어줬다. 방과 후 the market에서 놀아주며 늘 따라다녔는데, 작년 겨울 아프다 죽어지금도 사진을 간직하며 보고 싶어한다.",
     questions: [
       { id: 'r588-q1', question: "What did Daniel receive as a birthday gift?", options: ["A hamster", "A bicycle", "A book", "A game"], answerIndex: 0, explanation: "hamster를 선물받았다고 했습니다." },
-      { id: 'r588-q2', question: "What was the pet's name?", options: ["Max", "Coco", "Bella", "Max"], answerIndex: 0, explanation: "이름은 Max였습니다." },
+      { id: 'r588-q2', question: "What was the pet's name?", options: ["Max", "Coco", "Bella", "Luna"], answerIndex: 0, explanation: "이름은 Max였습니다." },
       { id: 'r588-q3', question: "Why does Daniel keep the photos?", options: ["Because Daniel still misses the pet", "Because the photos are beautiful", "Because friends asked", "Because of homework"], answerIndex: 0, explanation: "아직도 보고 싶어서 사진을 간직한다고 했습니다." },
     ],
   },

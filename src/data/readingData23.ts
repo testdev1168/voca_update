@@ -28,7 +28,7 @@ export const readingPassages23: ReadingPassage[] = [
     koreanSummary: "Emma은 열 살 때 Mason에게 rabbit를 선물받아 Coco이라 이름 짓고 마당에 집을 만들어줬다. 방과 후 the bookstore에서 놀아주며 늘 따라다녔는데, 작년 겨울 아프다 죽어지금도 사진을 간직하며 보고 싶어한다.",
     questions: [
       { id: 'r453-q1', question: "What did Emma receive as a birthday gift?", options: ["A rabbit", "A bicycle", "A book", "A game"], answerIndex: 0, explanation: "rabbit를 선물받았다고 했습니다." },
-      { id: 'r453-q2', question: "What was the pet's name?", options: ["Coco", "Coco", "Bella", "Max"], answerIndex: 0, explanation: "이름은 Coco였습니다." },
+      { id: 'r453-q2', question: "What was the pet's name?", options: ["Coco", "Luna", "Bella", "Max"], answerIndex: 0, explanation: "이름은 Coco였습니다." },
       { id: 'r453-q3', question: "Why does Emma keep the photos?", options: ["Because Emma still misses the pet", "Because the photos are beautiful", "Because friends asked", "Because of homework"], answerIndex: 0, explanation: "아직도 보고 싶어서 사진을 간직한다고 했습니다." },
     ],
   },
@@ -178,7 +178,7 @@ export const readingPassages23: ReadingPassage[] = [
     koreanSummary: "Daniel은 열 살 때 Ethan에게 parrot를 선물받아 Max이라 이름 짓고 마당에 집을 만들어줬다. 방과 후 the beach에서 놀아주며 늘 따라다녔는데, 작년 겨울 아프다 죽어지금도 사진을 간직하며 보고 싶어한다.",
     questions: [
       { id: 'r468-q1', question: "What did Daniel receive as a birthday gift?", options: ["A parrot", "A bicycle", "A book", "A game"], answerIndex: 0, explanation: "parrot를 선물받았다고 했습니다." },
-      { id: 'r468-q2', question: "What was the pet's name?", options: ["Max", "Coco", "Bella", "Max"], answerIndex: 0, explanation: "이름은 Max였습니다." },
+      { id: 'r468-q2', question: "What was the pet's name?", options: ["Max", "Coco", "Bella", "Luna"], answerIndex: 0, explanation: "이름은 Max였습니다." },
       { id: 'r468-q3', question: "Why does Daniel keep the photos?", options: ["Because Daniel still misses the pet", "Because the photos are beautiful", "Because friends asked", "Because of homework"], answerIndex: 0, explanation: "아직도 보고 싶어서 사진을 간직한다고 했습니다." },
     ],
   },

@@ -28,7 +28,7 @@ export const readingPassages24: ReadingPassage[] = [
     koreanSummary: "Liam은 열 살 때 Sora에게 rabbit를 선물받아 Max이라 이름 짓고 마당에 집을 만들어줬다. 방과 후 the beach에서 놀아주며 늘 따라다녔는데, 작년 겨울 아프다 죽어지금도 사진을 간직하며 보고 싶어한다.",
     questions: [
       { id: 'r483-q1', question: "What did Liam receive as a birthday gift?", options: ["A rabbit", "A bicycle", "A book", "A game"], answerIndex: 0, explanation: "rabbit를 선물받았다고 했습니다." },
-      { id: 'r483-q2', question: "What was the pet's name?", options: ["Max", "Coco", "Bella", "Max"], answerIndex: 0, explanation: "이름은 Max였습니다." },
+      { id: 'r483-q2', question: "What was the pet's name?", options: ["Max", "Coco", "Bella", "Luna"], answerIndex: 0, explanation: "이름은 Max였습니다." },
       { id: 'r483-q3', question: "Why does Liam keep the photos?", options: ["Because Liam still misses the pet", "Because the photos are beautiful", "Because friends asked", "Because of homework"], answerIndex: 0, explanation: "아직도 보고 싶어서 사진을 간직한다고 했습니다." },
     ],
   },
@@ -178,7 +178,7 @@ export const readingPassages24: ReadingPassage[] = [
     koreanSummary: "Sora은 열 살 때 Mason에게 parrot를 선물받아 Bella이라 이름 짓고 마당에 집을 만들어줬다. 방과 후 the market에서 놀아주며 늘 따라다녔는데, 작년 겨울 아프다 죽어지금도 사진을 간직하며 보고 싶어한다.",
     questions: [
       { id: 'r498-q1', question: "What did Sora receive as a birthday gift?", options: ["A parrot", "A bicycle", "A book", "A game"], answerIndex: 0, explanation: "parrot를 선물받았다고 했습니다." },
-      { id: 'r498-q2', question: "What was the pet's name?", options: ["Bella", "Coco", "Bella", "Max"], answerIndex: 0, explanation: "이름은 Bella였습니다." },
+      { id: 'r498-q2', question: "What was the pet's name?", options: ["Bella", "Coco", "Luna", "Max"], answerIndex: 0, explanation: "이름은 Bella였습니다." },
       { id: 'r498-q3', question: "Why does Sora keep the photos?", options: ["Because Sora still misses the pet", "Because the photos are beautiful", "Because friends asked", "Because of homework"], answerIndex: 0, explanation: "아직도 보고 싶어서 사진을 간직한다고 했습니다." },
     ],
   },

@@ -28,7 +28,7 @@ export const readingPassages16: ReadingPassage[] = [
     koreanSummary: "Logan은 열 살 때 Ethan에게 cat를 선물받아 Max이라 이름 짓고 마당에 집을 만들어줬다. 방과 후 the cafe에서 놀아주며 늘 따라다녔는데, 작년 겨울 아프다 죽어지금도 사진을 간직하며 보고 싶어한다.",
     questions: [
       { id: 'r273-q1', question: "What did Logan receive as a birthday gift?", options: ["A cat", "A bicycle", "A book", "A game"], answerIndex: 0, explanation: "cat를 선물받았다고 했습니다." },
-      { id: 'r273-q2', question: "What was the pet's name?", options: ["Max", "Coco", "Bella", "Max"], answerIndex: 0, explanation: "이름은 Max였습니다." },
+      { id: 'r273-q2', question: "What was the pet's name?", options: ["Max", "Coco", "Bella", "Luna"], answerIndex: 0, explanation: "이름은 Max였습니다." },
       { id: 'r273-q3', question: "Why does Logan keep the photos?", options: ["Because Logan still misses the pet", "Because the photos are beautiful", "Because friends asked", "Because of homework"], answerIndex: 0, explanation: "아직도 보고 싶어서 사진을 간직한다고 했습니다." },
     ],
   },
@@ -178,7 +178,7 @@ export const readingPassages16: ReadingPassage[] = [
     koreanSummary: "Minjun은 열 살 때 Mason에게 rabbit를 선물받아 Coco이라 이름 짓고 마당에 집을 만들어줬다. 방과 후 the mountain에서 놀아주며 늘 따라다녔는데, 작년 겨울 아프다 죽어지금도 사진을 간직하며 보고 싶어한다.",
     questions: [
       { id: 'r288-q1', question: "What did Minjun receive as a birthday gift?", options: ["A rabbit", "A bicycle", "A book", "A game"], answerIndex: 0, explanation: "rabbit를 선물받았다고 했습니다." },
-      { id: 'r288-q2', question: "What was the pet's name?", options: ["Coco", "Coco", "Bella", "Max"], answerIndex: 0, explanation: "이름은 Coco였습니다." },
+      { id: 'r288-q2', question: "What was the pet's name?", options: ["Coco", "Luna", "Bella", "Max"], answerIndex: 0, explanation: "이름은 Coco였습니다." },
       { id: 'r288-q3', question: "Why does Minjun keep the photos?", options: ["Because Minjun still misses the pet", "Because the photos are beautiful", "Because friends asked", "Because of homework"], answerIndex: 0, explanation: "아직도 보고 싶어서 사진을 간직한다고 했습니다." },
     ],
   },
@@ -297,7 +297,7 @@ export const readingPassages16: ReadingPassage[] = [
     passage: `Last summer, Hana decided to try a new hobby: cooking. At first, Hana was not very good at it, but Hana practiced every weekend. Soon, Hana became much better and started to enjoy it a lot. Now Hana spends every Saturday at the market doing cooking. Hana says the hobby helped Hana meet many new friends.`,
     koreanSummary: "Hana은 작년 summer에 cooking를 시작해 처음엔 서툴렀지만 꾸준히 연습해 능숙해졌고, 지금은 토요일마다 the market에서 즐기며 새 친구들도 사귀었다.",
     questions: [
-      { id: 'r300-q1', question: "What new hobby did Hana start?", options: ["cooking", "cooking", "swimming", "gaming"], answerIndex: 0, explanation: "지문에서 Hana이 cooking를 시작했다고 했습니다." },
+      { id: 'r300-q1', question: "What new hobby did Hana start?", options: ["cooking", "reading", "swimming", "gaming"], answerIndex: 0, explanation: "지문에서 Hana이 cooking를 시작했다고 했습니다." },
       { id: 'r300-q2', question: "When does Hana practice the hobby now?", options: ["Every weekday", "Every Saturday", "Every Sunday", "Every month"], answerIndex: 1, explanation: "토요일마다 연습한다고 했습니다." },
       { id: 'r300-q3', question: "What did the hobby help Hana do?", options: ["Meet new friends", "Earn money", "Travel abroad", "Cook dinner"], answerIndex: 0, explanation: "새 친구를 사귀는 데 도움이 됐다고 했습니다." },
     ],

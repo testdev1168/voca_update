@@ -28,7 +28,7 @@ export const readingPassages25: ReadingPassage[] = [
     koreanSummary: "Logan은 열 살 때 Daniel에게 goldfish를 선물받아 Max이라 이름 짓고 마당에 집을 만들어줬다. 방과 후 the cafe에서 놀아주며 늘 따라다녔는데, 작년 겨울 아프다 죽어지금도 사진을 간직하며 보고 싶어한다.",
     questions: [
       { id: 'r513-q1', question: "What did Logan receive as a birthday gift?", options: ["A goldfish", "A bicycle", "A book", "A game"], answerIndex: 0, explanation: "goldfish를 선물받았다고 했습니다." },
-      { id: 'r513-q2', question: "What was the pet's name?", options: ["Max", "Coco", "Bella", "Max"], answerIndex: 0, explanation: "이름은 Max였습니다." },
+      { id: 'r513-q2', question: "What was the pet's name?", options: ["Max", "Coco", "Bella", "Luna"], answerIndex: 0, explanation: "이름은 Max였습니다." },
       { id: 'r513-q3', question: "Why does Logan keep the photos?", options: ["Because Logan still misses the pet", "Because the photos are beautiful", "Because friends asked", "Because of homework"], answerIndex: 0, explanation: "아직도 보고 싶어서 사진을 간직한다고 했습니다." },
     ],
   },
@@ -147,7 +147,7 @@ export const readingPassages25: ReadingPassage[] = [
     passage: `Last autumn, Daniel decided to try a new hobby: cooking. At first, Daniel was not very good at it, but Daniel practiced every weekend. Soon, Daniel became much better and started to enjoy it a lot. Now Daniel spends every Saturday at the museum doing cooking. Daniel says the hobby helped Daniel meet many new friends. Everyone in the neighborhood knows about this story now. If you ever visit Berlin, Daniel recommends going there first. Even now, Daniel smiles whenever Daniel remembers that autumn. Daniel likes to tell this story to friends who visit the museum.`,
     koreanSummary: "Daniel은 작년 autumn에 cooking를 시작해 처음엔 서툴렀지만 꾸준히 연습해 능숙해졌고, 지금은 토요일마다 the museum에서 즐기며 새 친구들도 사귀었다.",
     questions: [
-      { id: 'r525-q1', question: "What new hobby did Daniel start?", options: ["cooking", "cooking", "swimming", "gaming"], answerIndex: 0, explanation: "지문에서 Daniel이 cooking를 시작했다고 했습니다." },
+      { id: 'r525-q1', question: "What new hobby did Daniel start?", options: ["cooking", "reading", "swimming", "gaming"], answerIndex: 0, explanation: "지문에서 Daniel이 cooking를 시작했다고 했습니다." },
       { id: 'r525-q2', question: "When does Daniel practice the hobby now?", options: ["Every weekday", "Every Saturday", "Every Sunday", "Every month"], answerIndex: 1, explanation: "토요일마다 연습한다고 했습니다." },
       { id: 'r525-q3', question: "What did the hobby help Daniel do?", options: ["Meet new friends", "Earn money", "Travel abroad", "Cook dinner"], answerIndex: 0, explanation: "새 친구를 사귀는 데 도움이 됐다고 했습니다." },
     ],
@@ -297,7 +297,7 @@ export const readingPassages25: ReadingPassage[] = [
     passage: `Last autumn, Ryan decided to try a new hobby: cooking. At first, Ryan was not very good at it, but Ryan practiced every weekend. Soon, Ryan became much better and started to enjoy it a lot. Now Ryan spends every Saturday at the bookstore doing cooking. Ryan says the hobby helped Ryan meet many new friends. Everyone in the neighborhood knows about this story now. Yuna often says it changed Yuna's life in a small but important way. Ryan likes to tell this story to friends who visit the bookstore. The lesson Ryan learned that day is still important to Ryan today.`,
     koreanSummary: "Ryan은 작년 autumn에 cooking를 시작해 처음엔 서툴렀지만 꾸준히 연습해 능숙해졌고, 지금은 토요일마다 the bookstore에서 즐기며 새 친구들도 사귀었다.",
     questions: [
-      { id: 'r540-q1', question: "What new hobby did Ryan start?", options: ["cooking", "cooking", "swimming", "gaming"], answerIndex: 0, explanation: "지문에서 Ryan이 cooking를 시작했다고 했습니다." },
+      { id: 'r540-q1', question: "What new hobby did Ryan start?", options: ["cooking", "reading", "swimming", "gaming"], answerIndex: 0, explanation: "지문에서 Ryan이 cooking를 시작했다고 했습니다." },
       { id: 'r540-q2', question: "When does Ryan practice the hobby now?", options: ["Every weekday", "Every Saturday", "Every Sunday", "Every month"], answerIndex: 1, explanation: "토요일마다 연습한다고 했습니다." },
       { id: 'r540-q3', question: "What did the hobby help Ryan do?", options: ["Meet new friends", "Earn money", "Travel abroad", "Cook dinner"], answerIndex: 0, explanation: "새 친구를 사귀는 데 도움이 됐다고 했습니다." },
     ],

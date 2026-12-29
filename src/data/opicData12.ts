@@ -3,7 +3,7 @@ import { OpicQuestion } from '../types';
 
 export const opicQuestions12: OpicQuestion[] = [
   {
-    "id": "opic-228",
+    "id": "opic-228b",
     "level": "IM",
     "category": "자기소개",
     "week": 1,

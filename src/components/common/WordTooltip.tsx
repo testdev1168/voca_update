@@ -1,7 +1,7 @@
 // 단어 클릭 시 툴팁(팝오버)으로 뜻을 보여주고 [+ SRS 복습에 추가] 버튼 제공
 import React, { useState, useRef, useEffect } from 'react';
 import { Plus, Check, X } from 'lucide-react';
-import { vocabData } from '../../data/vocabData';
+import { vocabData } from '../../data/vocabCanonicalData';
 
 // 단어장 사전
 const dict = new Map<string, { meaning: string; pos: string }>();

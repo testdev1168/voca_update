@@ -2,7 +2,6 @@ import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { vocabData } from '../../data/vocabData';
 import { VocabLevel } from '../../types';
 import { StepProgressBar, StepInfo } from '../common/StepProgressBar';
-import { PageHeader } from '../common/PageHeader';
 import {
   Volume2,
   CheckCircle2,
@@ -15,9 +14,12 @@ import {
   GraduationCap,
   Calendar,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ChevronUp,
   Headphones,
-  Pause
+  Pause,
+  Star
 } from 'lucide-react';
 
 const formatCount = (value: number) => value.toLocaleString();
@@ -31,6 +33,8 @@ interface VocabViewProps {
   autoPlayIndex?: number;
   onAutoPlay?: (items: string[]) => void;
   onStopAutoPlay?: () => void;
+  onToggleSRS: (word: string, meaning: string) => boolean;
+  srsAddedWords: Set<string>;
 }
 
 export const VocabView: React.FC<VocabViewProps> = ({
@@ -42,6 +46,8 @@ export const VocabView: React.FC<VocabViewProps> = ({
   autoPlayIndex = -1,
   onAutoPlay,
   onStopAutoPlay,
+  onToggleSRS,
+  srsAddedWords,
 }) => {
   // UI 상태들을 localStorage에 저장해 앱 전역에서 유지 (다른 뷰 갔다 와도 설정 유지)
   const loadSaved = <T,>(key: string, fallback: T): T => {
@@ -57,6 +63,7 @@ export const VocabView: React.FC<VocabViewProps> = ({
   const [viewMode, setViewMode] = useState<'list' | 'grid' | 'card'>(() => loadSaved('vocab_view_mode', 'list'));
   const [filterStatus, setFilterStatus] = useState<'unmemorized' | 'memorized'>(() => loadSaved('vocab_filter_status', 'unmemorized'));
   const [searchQuery, setSearchQuery] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
 
   // Day 분할 학습 (0이면 전체) — localStorage에 저장해 전역 유지
   const [selectedDay, setSelectedDay] = useState<number>(() => {
@@ -208,25 +215,30 @@ export const VocabView: React.FC<VocabViewProps> = ({
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      const cur = viewMode === 'card' ? currentCardWord : finalFilteredWords[0];
+      const cur = viewMode === 'list' ? finalFilteredWords[0] : currentCardWord;
       if (!cur) return;
       switch (e.key) {
         case ' ':
-          e.preventDefault();
-          if (viewMode === 'card') setIsCardFlipped((v) => !v);
-          else toggleReveal(cur.id);
+          if (viewMode === 'list') {
+            e.preventDefault();
+            toggleReveal(cur.id);
+          }
           break;
         case '1': setStatus(cur.id, 'unknown'); break;
         case '2': setStatus(cur.id, 'vague'); break;
         case '3': setStatus(cur.id, 'known'); break;
         case 'r': case 'R': onSpeak(cur.word); break;
         case 'ArrowLeft':
-          e.preventDefault();
-          if (viewMode === 'card') { setCardIndex((i) => Math.max(0, i - 1)); setIsCardFlipped(false); }
+          if (viewMode === 'grid') {
+            e.preventDefault();
+            setCardIndex((i) => Math.max(0, i - 1));
+          }
           break;
         case 'ArrowRight':
-          e.preventDefault();
-          if (viewMode === 'card') { setCardIndex((i) => Math.min(finalFilteredWords.length - 1, i + 1)); setIsCardFlipped(false); }
+          if (viewMode === 'grid') {
+            e.preventDefault();
+            setCardIndex((i) => Math.min(finalFilteredWords.length - 1, i + 1));
+          }
           break;
       }
     };
@@ -243,6 +255,28 @@ export const VocabView: React.FC<VocabViewProps> = ({
   const elemCount = useMemo(() => vocabData.filter((w) => w.level === 'elementary').length, []);
   const midCount = useMemo(() => vocabData.filter((w) => w.level === 'middle').length, []);
   const highCount = useMemo(() => vocabData.filter((w) => w.level === 'high').length, []);
+  const levelOptions: Array<{ id: VocabLevel | 'all'; label: string; count: number }> = [
+    { id: 'elementary', label: '초등', count: elemCount },
+    { id: 'middle', label: '중등', count: midCount },
+    { id: 'high', label: '고등', count: highCount },
+    { id: 'all', label: '전체', count: vocabData.length },
+  ];
+  const levelLabels: Record<VocabLevel, string> = { elementary: '초등', middle: '중등', high: '고등' };
+  const listProgressPercent = selectedDay === 0 || isSearching ? progressPercent : dayProgressPercent;
+  const currentCardNumber = finalFilteredWords.length > 0 ? Math.min(cardIndex + 1, finalFilteredWords.length) : 0;
+  const cardProgressPercent = finalFilteredWords.length > 0 ? Math.round((currentCardNumber / finalFilteredWords.length) * 100) : 0;
+  const isSrsSaved = (word: string) => srsAddedWords.has(word.toLowerCase());
+  const changeViewMode = (mode: 'list' | 'grid' | 'card') => {
+    setViewMode(mode);
+    setCardIndex(0);
+    setIsCardFlipped(false);
+  };
+  const changeDay = (day: number) => {
+    setSelectedDay(day);
+    setPage(1);
+    setCardIndex(0);
+    setIsCardFlipped(false);
+  };
 
   // 스텝업: 레벨별 3단계 (초등→중등→고등), 외운 단어 기준 진행률
   const levelSteps: Array<{ id: VocabLevel; label: string; title: string }> = [
@@ -310,670 +344,645 @@ export const VocabView: React.FC<VocabViewProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [viewMode, currentCardWord, finalFilteredWords.length, toggleMemorized, onSpeak]);
 
-  return (
-    <div className="space-y-6">
-      <PageHeader
-        icon={GraduationCap}
-        eyebrow={selectedLevel === 'all' ? `전체 어휘 ${vocabData.length.toLocaleString()}` : selectedLevel === 'elementary' ? `초등 필수 ${formatCount(elemCount)}` : selectedLevel === 'middle' ? `중등 핵심 ${formatCount(midCount)}` : `고등 심화 ${formatCount(highCount)}`}
-        title="레벨별로 외우는 필수 영단어"
-        description="하루 30단어 루틴과 플래시카드로 부담은 줄이고 회상 횟수는 늘려보세요."
-        aside={<span className="text-xs font-semibold tabular-nums text-slate-300">암기 {formatCount(levelMemorizedCount)}/{formatCount(levelFilteredWords.length)} · {progressPercent}%</span>}
-      >
-        <div className="flex flex-wrap items-center gap-2 border-t border-white/10 pt-5">
-          <span className="mr-1 flex items-center gap-1.5 text-[11px] font-semibold text-slate-400"><GraduationCap className="h-3.5 w-3.5 text-indigo-300" />과정</span>
-          <button
-            onClick={() => { setSelectedLevel('elementary'); setSelectedDay(1); setPage(1); setCardIndex(0); }}
-            className={`shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition-all ${selectedLevel === 'elementary' ? 'bg-white text-[#172033] shadow-sm' : 'bg-white/[0.07] text-slate-300 hover:bg-white/15 hover:text-white'}`}
-          >초등 필수 ({formatCount(elemCount)})</button>
-          <button
-            onClick={() => { setSelectedLevel('middle'); setSelectedDay(1); setPage(1); setCardIndex(0); }}
-            className={`shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition-all ${selectedLevel === 'middle' ? 'bg-white text-[#172033] shadow-sm' : 'bg-white/[0.07] text-slate-300 hover:bg-white/15 hover:text-white'}`}
-          >중등 핵심 ({formatCount(midCount)})</button>
-          <button
-            onClick={() => { setSelectedLevel('high'); setSelectedDay(1); setPage(1); setCardIndex(0); }}
-            className={`shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition-all ${selectedLevel === 'high' ? 'bg-white text-[#172033] shadow-sm' : 'bg-white/[0.07] text-slate-300 hover:bg-white/15 hover:text-white'}`}
-          >고등 심화 ({formatCount(highCount)})</button>
-          <button
-            onClick={() => { setSelectedLevel('all'); setSelectedDay(1); setPage(1); setCardIndex(0); }}
-            className={`shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition-all ${selectedLevel === 'all' ? 'bg-white text-[#172033] shadow-sm' : 'bg-white/[0.07] text-slate-300 hover:bg-white/15 hover:text-white'}`}
-          >전체 통합 ({formatCount(vocabData.length)})</button>
-        </div>
-        <div className="mt-5 h-2 w-full overflow-hidden rounded-full border border-white/10 bg-white/10">
-          <div className="h-full rounded-full bg-indigo-300 transition-all duration-500" style={{ width: `${progressPercent}%` }} />
-        </div>
-      </PageHeader>
+  const currentCardIsMemorized = currentCardWord ? memorizedIds.includes(currentCardWord.id) : false;
+  const currentCardIsSaved = currentCardWord ? isSrsSaved(currentCardWord.word) : false;
+  const currentCardIsRevealed = currentCardWord ? Boolean(revealedIds[currentCardWord.id]) : false;
+  const currentCardShouldBlurMeaning = Boolean(currentCardWord && hideMode === 'meaning' && !currentCardIsRevealed);
+  const currentCardShouldBlurWord = Boolean(currentCardWord && hideMode === 'word' && !currentCardIsRevealed);
 
-      {/* 스텝업 진행률 (레벨별 3단계) */}
-      <div className="bg-surface rounded-3xl border border-line p-4 sm:p-5 shadow-2xs">
-        <div className="text-xs font-bold text-muted uppercase tracking-wide mb-3">
-          단계별 진행 (외운 기준 80% 시 다음 단계 해금)
+  return (
+    <div className="space-y-4 sm:space-y-5">
+      <div className="hidden items-end justify-between gap-4 px-1 sm:flex">
+        <div>
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-brand">Vocabulary</p>
+          <h1 className="mt-1 text-2xl font-extrabold tracking-[-0.03em] text-ink">단어장</h1>
+          <p className="mt-1 text-sm text-muted">하루 30단어 루틴과 집중 카드로 회상 횟수를 늘려보세요.</p>
         </div>
-        <StepProgressBar
-          steps={stepInfos}
-          onSelectStep={handleSelectStep}
-          freeMode={freeMode}
-          onToggleFreeMode={() => setFreeMode((v) => !v)}
-        />
+        <span className="shrink-0 text-xs font-bold tabular-nums text-muted">
+          암기 {formatCount(levelMemorizedCount)} / {formatCount(levelFilteredWords.length)}
+        </span>
       </div>
 
-      {/* DAY SELECTOR & DAILY GOAL BAR */}
-      <div className="bg-surface rounded-2xl p-4 sm:p-5 border border-line shadow-sm space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <Calendar className="w-4 h-4 text-brand" />
-            <span className="text-xs font-bold text-muted whitespace-nowrap">학습 단위(Day):</span>
+      <section className="surface-card p-3 sm:p-4" aria-label="단어 레벨 선택">
+        <div className="grid grid-cols-4 gap-1 rounded-2xl bg-subtle p-1.5">
+          {levelOptions.map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              onClick={() => { setSelectedLevel(option.id); changeDay(1); }}
+              className={`min-w-0 rounded-xl px-1 py-2.5 text-center transition-all ${
+                selectedLevel === option.id
+                  ? 'bg-surface text-brand shadow-sm'
+                  : 'text-muted hover:bg-surface/60 hover:text-ink'
+              }`}
+              aria-pressed={selectedLevel === option.id}
+            >
+              <span className="block text-xs font-extrabold sm:text-sm">{option.label}</span>
+              <span className="mt-0.5 block text-[10px] font-semibold tabular-nums opacity-80">{formatCount(option.count)}</span>
+            </button>
+          ))}
+        </div>
+        <div className="mt-3 flex items-center gap-3">
+          <div className="h-2 flex-1 overflow-hidden rounded-full bg-subtle">
+            <div className="h-full rounded-full bg-brand transition-all duration-300" style={{ width: `${progressPercent}%` }} />
+          </div>
+          <span className="shrink-0 text-[11px] font-bold tabular-nums text-muted">{progressPercent}%</span>
+        </div>
+      </section>
+
+      <details className="surface-card group overflow-hidden">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 text-xs font-bold text-muted [&::-webkit-details-marker]:hidden">
+          <span className="flex items-center gap-2"><GraduationCap className="h-4 w-4 text-brand" />단계별 진행·해금 설정</span>
+          <ChevronDown className="h-4 w-4 shrink-0" />
+        </summary>
+        <div className="border-t border-line p-4">
+          <StepProgressBar
+            steps={stepInfos}
+            onSelectStep={handleSelectStep}
+            freeMode={freeMode}
+            onToggleFreeMode={() => setFreeMode((value) => !value)}
+          />
+        </div>
+      </details>
+
+      <section className="surface-card space-y-3 p-3 sm:p-4" aria-label="학습 Day 및 단어 검색">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative min-w-[150px] flex-1">
+            <Calendar className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-brand" />
             <select
               value={selectedDay}
-              onChange={(e) => {
-                setSelectedDay(Number(e.target.value));
+              onChange={(event) => changeDay(Number(event.target.value))}
+              className="h-11 w-full appearance-none rounded-xl border border-line bg-surface pl-9 pr-8 text-xs font-extrabold text-ink focus:border-brand focus:outline-none"
+              aria-label="학습 Day 선택"
+            >
+              {Array.from({ length: totalDays }, (_, index) => index + 1).map((day) => (
+                <option key={day} value={day}>
+                  Day {day} ({formatCount((day - 1) * dayPageSize + 1)}~{formatCount(Math.min(day * dayPageSize, levelFilteredWords.length))})
+                </option>
+              ))}
+              <option value={0}>전체 ({formatCount(levelFilteredWords.length)}단어)</option>
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+          </div>
+          <button
+            type="button"
+            onClick={() => changeDay(Math.max(1, selectedDay - 1))}
+            disabled={selectedDay <= 1}
+            className="secondary-button !h-11 !w-11 shrink-0 !rounded-xl !p-0 disabled:cursor-not-allowed disabled:opacity-40"
+            aria-label="이전 Day"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => changeDay(Math.min(totalDays, selectedDay + 1))}
+            disabled={selectedDay === 0 || selectedDay >= totalDays}
+            className="secondary-button !h-11 !w-11 shrink-0 !rounded-xl !p-0 disabled:cursor-not-allowed disabled:opacity-40"
+            aria-label="다음 Day"
+          >
+            <ChevronRight className="h-5 w-5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setSearchOpen((value) => !value)}
+            className={`secondary-button !h-11 !w-11 shrink-0 !rounded-xl !p-0 ml-auto min-[380px]:ml-0 ${searchOpen || isSearching ? '!border-brand !bg-brand-soft !text-brand' : ''}`}
+            aria-label="단어 검색"
+            aria-expanded={searchOpen || isSearching}
+          >
+            <Search className="h-5 w-5" />
+          </button>
+        </div>
+
+        {(searchOpen || isSearching) && (
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" />
+            <input
+              type="text"
+              placeholder={`전체 ${formatCount(vocabData.length)}단어에서 검색`}
+              value={searchQuery}
+              onChange={(event) => {
+                setSearchQuery(event.target.value);
                 setPage(1);
                 setCardIndex(0);
               }}
-              className="w-full min-w-0 rounded-xl border border-line bg-subtle px-3 py-1.5 text-xs font-bold text-ink focus:border-brand focus:outline-none min-[420px]:w-auto min-[420px]:flex-1"
-            >
-              {Array.from({ length: totalDays }, (_, i) => i + 1).map((d) => (
-                <option key={d} value={d}>
-                  Day {d} (단어 {formatCount((d - 1) * dayPageSize + 1)} ~ {formatCount(Math.min(d * dayPageSize, levelFilteredWords.length))})
-                </option>
-              ))}
-              <option value={0}>전체 한꺼번에 보기 ({formatCount(levelFilteredWords.length)}단어)</option>
-            </select>
-          </div>
-
-          {selectedDay !== 0 && (
-            <div className="flex flex-wrap items-center gap-3 text-xs">
-              <span className="text-muted">
-                오늘의 Day {selectedDay} 목표: <strong className="text-success">{formatCount(dayMemorizedCount)}</strong> / {formatCount(dayFilteredWords.length)}개 암기
-              </span>
-              <div className="w-24 shrink-0 bg-subtle rounded-full h-2 overflow-hidden border border-line">
-                <div
-                  className="bg-success h-full rounded-full transition-all duration-300"
-                  style={{ width: `${dayProgressPercent}%` }}
-                />
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Quick Day Chips (First 10 or current window) */}
-        {selectedDay !== 0 && (
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs scrollbar-thin">
-            <span className="text-[11px] font-semibold text-faint shrink-0">빠른 이동:</span>
-            {Array.from({ length: totalDays }, (_, i) => i + 1).map((d) => {
-              const isCurrent = selectedDay === d;
-              return (
-                <button
-                  key={d}
-                  onClick={() => {
-                    setSelectedDay(d);
-                    setCardIndex(0);
-                  }}
-                  className={`px-2.5 py-1 rounded-lg font-bold shrink-0 transition-all ${
-                    isCurrent
-                      ? 'bg-brand text-canvas shadow-sm'
-                      : 'bg-subtle text-muted hover:bg-line'
-                  }`}
-                >
-                  D{d}
-                </button>
-              );
-            })}
+              className="h-11 w-full rounded-xl border border-line bg-subtle pl-10 pr-16 text-sm font-medium text-ink focus:border-brand focus:bg-surface focus:outline-none"
+              aria-label="단어 또는 뜻 검색"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => { setSearchQuery(''); setSearchOpen(false); setPage(1); setCardIndex(0); }}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-faint hover:text-ink"
+              >
+                지우기
+              </button>
+            )}
           </div>
         )}
+        {isSearching && (
+          <p className="text-[11px] font-bold text-brand">검색 결과 {formatCount(finalFilteredWords.length)}개 / 전체 {formatCount(vocabData.length)}개</p>
+        )}
+      </section>
+
+      <div className="grid grid-cols-3 gap-1 rounded-2xl bg-subtle p-1.5" aria-label="단어 학습 보기">
+        {([
+          { id: 'list', label: '리스트', icon: List },
+          { id: 'grid', label: '카드', icon: LayoutGrid },
+          { id: 'card', label: '플래시', icon: Layers },
+        ] as const).map((tab) => {
+          const Icon = tab.icon;
+          const active = viewMode === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => changeViewMode(tab.id)}
+              className={`flex min-h-10 items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-extrabold transition-all ${
+                active ? 'bg-surface text-brand shadow-sm' : 'text-muted hover:text-ink'
+              }`}
+              aria-pressed={active}
+            >
+              <Icon className="h-4 w-4" />
+              {tab.label}
+            </button>
+          );
+        })}
       </div>
 
-      {/* FILTER & STUDY CONTROLS TOOLBAR (검색창을 독립된 윗줄로 분리) */}
-      <div className="bg-surface rounded-2xl p-3 sm:p-4 border border-line shadow-sm space-y-2.5 text-xs">
-        {/* 1줄: 검색창 전체 너비 */}
-        <div className="relative w-full">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-faint" />
-          <input
-            type="text"
-            placeholder={`전체 ${vocabData.length.toLocaleString()}단어에서 검색 (단어 또는 뜻)...`}
-            value={searchQuery}
-            onChange={(e) => {
-              setSearchQuery(e.target.value);
-              setPage(1);
-              setCardIndex(0);
-            }}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-subtle border border-line text-sm font-medium focus:outline-none focus:border-brand focus:bg-surface transition-colors"
-          />
-          {searchQuery && (
+      <div className="space-y-2 px-1">
+        <div className="flex items-center gap-3">
+          <div className="h-2 flex-1 overflow-hidden rounded-full bg-subtle">
+            <div
+              className="h-full rounded-full bg-brand transition-all duration-300"
+              style={{ width: `${viewMode === 'list' ? listProgressPercent : cardProgressPercent}%` }}
+            />
+          </div>
+          {viewMode === 'list' ? (
             <button
-              onClick={() => { setSearchQuery(''); setPage(1); setCardIndex(0); }}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-faint hover:text-muted text-xs font-bold"
+              type="button"
+              onClick={() => setHideMode(hideMode === 'meaning' ? 'none' : 'meaning')}
+              className={`flex shrink-0 items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-bold ${
+                hideMode === 'meaning' ? 'bg-warning-soft text-warning' : 'text-muted hover:bg-subtle hover:text-ink'
+              }`}
+              aria-pressed={hideMode === 'meaning'}
             >
-              지우기
+              {hideMode === 'meaning' ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+              {hideMode === 'meaning' ? '뜻 보기' : '뜻 가리기'}
+            </button>
+          ) : (
+            <span className="shrink-0 text-[11px] font-bold tabular-nums text-muted">
+              {currentCardNumber} / {formatCount(finalFilteredWords.length)}
+            </span>
+          )}
+        </div>
+        <div className="flex items-center justify-between gap-3 text-[11px] font-semibold text-faint">
+          <span>{viewMode === 'list' ? `단어 ${formatCount(pagedWords.length)}개` : viewMode === 'grid' ? '집중 카드' : '플래시카드'}</span>
+          <span>
+            {viewMode === 'list' && selectedDay !== 0
+              ? `Day ${selectedDay} 암기 ${formatCount(dayMemorizedCount)}/${formatCount(dayFilteredWords.length)}`
+              : filterStatus === 'memorized' ? '외운 단어 보기' : '미암기 단어 보기'}
+          </span>
+        </div>
+      </div>
+
+      <details className="surface-card group overflow-hidden text-xs">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-3.5 font-bold text-muted [&::-webkit-details-marker]:hidden">
+          <span>학습 옵션 · {filterStatus === 'memorized' ? '외움' : '미암기'}</span>
+          <ChevronDown className="h-4 w-4 shrink-0" />
+        </summary>
+        <div className="flex flex-wrap items-center gap-2 border-t border-line p-3 sm:p-4">
+          <div className="flex items-center gap-1 rounded-xl bg-subtle p-1 font-bold">
+            <button
+              type="button"
+              onClick={() => { setFilterStatus('unmemorized'); setPage(1); setCardIndex(0); }}
+              className={`rounded-lg px-3 py-1.5 ${filterStatus === 'unmemorized' ? 'bg-surface text-warning shadow-sm' : 'text-muted'}`}
+              aria-pressed={filterStatus === 'unmemorized'}
+            >
+              미암기 ({formatCount(dayFilteredWords.length - dayMemorizedCount)})
+            </button>
+            <button
+              type="button"
+              onClick={() => { setFilterStatus('memorized'); setPage(1); setCardIndex(0); }}
+              className={`rounded-lg px-3 py-1.5 ${filterStatus === 'memorized' ? 'bg-surface text-success shadow-sm' : 'text-muted'}`}
+              aria-pressed={filterStatus === 'memorized'}
+            >
+              외움 ({formatCount(dayMemorizedCount)})
+            </button>
+          </div>
+          <div className="flex items-center gap-1 rounded-xl bg-subtle p-1 font-bold">
+            <button
+              type="button"
+              onClick={() => setHideMode('none')}
+              className={`rounded-lg px-2.5 py-1.5 ${hideMode === 'none' ? 'bg-surface text-ink shadow-sm' : 'text-muted'}`}
+              aria-pressed={hideMode === 'none'}
+            >
+              기본
+            </button>
+            <button
+              type="button"
+              onClick={() => setHideMode('meaning')}
+              className={`rounded-lg px-2.5 py-1.5 ${hideMode === 'meaning' ? 'bg-surface text-warning shadow-sm' : 'text-muted'}`}
+              aria-pressed={hideMode === 'meaning'}
+            >
+              뜻 가림
+            </button>
+            <button
+              type="button"
+              onClick={() => setHideMode('word')}
+              className={`rounded-lg px-2.5 py-1.5 ${hideMode === 'word' ? 'bg-surface text-brand shadow-sm' : 'text-muted'}`}
+              aria-pressed={hideMode === 'word'}
+            >
+              단어 가림
+            </button>
+          </div>
+          {finalFilteredWords.length > 0 && (
+            <button
+              type="button"
+              onClick={handleToggleAutoPlay}
+              className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 font-bold ${
+                isAutoPlaying ? 'border-danger bg-danger-soft text-danger' : 'border-brand-line bg-brand-soft text-brand'
+              }`}
+            >
+              {isAutoPlaying ? <Pause className="h-3.5 w-3.5" /> : <Headphones className="h-3.5 w-3.5" />}
+              {isAutoPlaying ? `정지 (${autoPlayIndex + 1}/${formatCount(finalFilteredWords.length)})` : '전체 낭독'}
+            </button>
+          )}
+          {viewMode === 'list' && (
+            <button
+              type="button"
+              onClick={() => setExpandAllSentences((value) => !value)}
+              className="rounded-xl border border-line bg-surface px-3 py-2 font-bold text-muted hover:bg-subtle"
+              aria-pressed={expandAllSentences}
+            >
+              {expandAllSentences ? '예문 접기' : '예문 펼침'}
             </button>
           )}
         </div>
-        {isSearching && (
-          <div className="text-[11px] font-bold text-brand px-1">
-            검색 결과: {formatCount(finalFilteredWords.length)}개 / 전체 {formatCount(vocabData.length)}개
-          </div>
-        )}
+      </details>
 
-        {/* 2줄: 필터/뷰모드/가림/액션 */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Memorization Status Filter (미암기/외움) */}
-            <div className="flex items-center gap-1 bg-subtle p-1 rounded-xl text-xs font-bold">
-              <button
-                onClick={() => setFilterStatus('unmemorized')}
-                className={`px-3 py-1.5 rounded-lg transition-all ${
-                  filterStatus === 'unmemorized' ? 'bg-surface text-warning shadow-sm' : 'text-muted hover:text-ink'
-                }`}
-              >
-                미암기 ({formatCount(dayFilteredWords.length - dayMemorizedCount)})
-              </button>
-              <button
-                onClick={() => setFilterStatus('memorized')}
-                className={`px-3 py-1.5 rounded-lg transition-all ${
-                  filterStatus === 'memorized' ? 'bg-surface text-success shadow-sm' : 'text-muted hover:text-ink'
-                }`}
-              >
-                외움 ({formatCount(dayMemorizedCount)})
-              </button>
-            </div>
-
-            {/* View Mode Switcher */}
-            <div className="flex items-center gap-1 bg-subtle p-1 rounded-xl text-xs font-bold">
-              <button
-                onClick={() => setViewMode('list')}
-                className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg transition-all ${
-                  viewMode === 'list' ? 'bg-surface text-brand shadow-sm' : 'text-muted hover:text-ink'
-                }`}
-                title="한눈에 훑어보는 1열 암기 리스트"
-              >
-                <List className="w-3.5 h-3.5" />
-                <span>리스트</span>
-              </button>
-              <button
-                onClick={() => setViewMode('grid')}
-                className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg transition-all ${
-                  viewMode === 'grid' ? 'bg-surface text-brand shadow-sm' : 'text-muted hover:text-ink'
-                }`}
-                title="예문 중심 카드 그리드"
-              >
-                <LayoutGrid className="w-3.5 h-3.5" />
-                <span>카드</span>
-              </button>
-              <button
-                onClick={() => {
-                  setViewMode('card');
-                  setIsCardFlipped(false);
-                }}
-                className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg transition-all ${
-                  viewMode === 'card' ? 'bg-surface text-brand shadow-sm' : 'text-muted hover:text-ink'
-                }`}
-                title="플래시카드 암기 테스트"
-              >
-                <Layers className="w-3.5 h-3.5" />
-                <span>플래시</span>
-              </button>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Smart Blind Masking Toggle */}
-            <div className="flex items-center gap-1 bg-subtle p-1 rounded-xl text-xs font-bold">
-              <button
-                onClick={() => setHideMode('none')}
-                className={`px-2 py-1 rounded-lg transition-all ${
-                  hideMode === 'none' ? 'bg-surface text-ink shadow-sm' : 'text-muted'
-                }`}
-                title="모두 표시"
-              >
-                기본
-              </button>
-              <button
-                onClick={() => setHideMode('meaning')}
-                className={`flex items-center gap-1 px-2 py-1 rounded-lg transition-all ${
-                  hideMode === 'meaning' ? 'bg-warning text-canvas shadow-sm' : 'text-muted hover:text-ink'
-                }`}
-                title="한글 뜻을 블러 처리하여 능동적으로 회상합니다"
-              >
-                <EyeOff className="w-3 h-3" />
-                <span>뜻 가림</span>
-              </button>
-              <button
-                onClick={() => setHideMode('word')}
-                className={`flex items-center gap-1 px-2 py-1 rounded-lg transition-all ${
-                  hideMode === 'word' ? 'bg-brand text-canvas shadow-sm' : 'text-muted hover:text-ink'
-                }`}
-                title="영단어를 블러 처리하여 뜻을 보고 스펠링을 회상합니다"
-              >
-                <EyeOff className="w-3 h-3" />
-                <span>단어 가림</span>
-              </button>
-            </div>
-
-            {/* Day/필터 전체 단어 연속 낭독 */}
-            {finalFilteredWords.length > 0 && (
-              <button
-                onClick={handleToggleAutoPlay}
-                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-all ${
-                  isAutoPlaying
-                    ? 'bg-danger text-canvas border-danger animate-pulse shadow-sm'
-                    : 'bg-brand-soft text-brand border-brand-line hover:bg-brand-soft'
-                }`}
-                title="현재 보이는 단어 목록을 원어민 발음으로 연속 재생합니다 (1.8초 간격)"
-              >
-                {isAutoPlaying ? <Pause className="w-3.5 h-3.5" /> : <Headphones className="w-3.5 h-3.5" />}
-                <span>
-                  {isAutoPlaying ? `정지 (${autoPlayIndex + 1}/${formatCount(finalFilteredWords.length)})` : '전체 낭독'}
-                </span>
-              </button>
-            )}
-
-            {/* Expand/Collapse All Sentences (in List Mode) */}
-            {viewMode === 'list' && (
-              <button
-                onClick={() => setExpandAllSentences(!expandAllSentences)}
-                className={`px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-all ${
-                  expandAllSentences
-                    ? 'bg-ink text-canvas border-ink'
-                    : 'bg-subtle text-muted border-line hover:bg-subtle'
-                }`}
-              >
-                {expandAllSentences ? '예문 접기' : '예문 펼침'}
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* MODE 1: STREAMLINED VERTICAL MEMORIZATION LIST (OPTION A) */}
       {viewMode === 'list' && (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {pagedWords.length === 0 ? (
-            <div className="bg-surface rounded-3xl p-12 text-center border border-line text-faint text-sm font-semibold">
+            <div className="surface-card rounded-2xl p-10 text-center text-sm font-semibold text-faint">
               검색 조건에 맞는 단어가 없습니다.
             </div>
           ) : (
-            <div className="bg-surface rounded-2xl border border-line shadow-sm divide-y divide-line overflow-hidden">
-              {pagedWords.map((item, index) => {
-                const isMem = memorizedIds.includes(item.id);
-                const isRevealed = revealedIds[item.id];
-                const isSentenceOpen = expandAllSentences || expandedSentenceIds[item.id];
-
-                const shouldBlurMeaning = hideMode === 'meaning' && !isRevealed;
-                const shouldBlurWord = hideMode === 'word' && !isRevealed;
-
-                // 연속 낭독 중 현재 재생 중인 단어인지 (전체 목록 기준 인덱스)
-                const globalIndex = (selectedDay !== 0 ? (selectedDay - 1) * dayPageSize : (page - 1) * pageSize) + index;
-                const isAutoCurrent = isAutoPlaying && autoPlayIndex === globalIndex;
-
-                return (
-                  <div
-                    key={item.id}
-                    className={`transition-colors duration-150 ${
-                      isAutoCurrent
-                        ? 'ring-2 ring-inset ring-brand bg-brand-soft'
-                        : isMem
-                          ? 'bg-success-soft'
-                          : 'hover:bg-subtle'
-                    }`}
-                  >
-                    {/* Main Row: 1-Line on sm+, 2-Line (word / meaning) on mobile */}
-                    <div className="p-3.5 sm:p-4 flex items-center justify-between gap-2.5 sm:gap-4">
-                      {/* Left: Checkbox + Number + English Word (+ meaning 2nd line on mobile) */}
-                      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
-                        <button
-                          onClick={() => toggleMemorized(item.id)}
-                          className={`p-1 rounded-lg transition-colors shrink-0 ${
-                            isMem ? 'text-success' : 'text-faint hover:text-muted'
-                          }`}
-                          title={isMem ? '외운 단어 (클릭 시 미암기 변경)' : '미암기 (클릭 시 외움 표시)'}
-                          aria-label={isMem ? '외운 단어 표시 해제' : '외운 단어로 표시'}
-                        >
-                          <CheckCircle2 className={`w-5 h-5 ${isMem ? 'fill-success-soft' : ''}`} />
-                        </button>
-
-                        <span className="text-xs font-semibold text-faint w-6 shrink-0 text-right">
-                          {formatCount((selectedDay > 0 ? (selectedDay - 1) * dayPageSize : 0) + index + 1)}
-                        </span>
-
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <div className="flex items-center gap-2 min-w-0">
-                            <button
-                              onClick={() => onSpeak(item.word)}
-                              aria-label={`${item.word} 발음 듣기`}
-                              className={`p-1 rounded-lg transition-colors shrink-0 ${
-                                isPlaying && playingText === item.word
-                                  ? 'text-canvas bg-brand'
-                                  : 'text-faint hover:text-brand hover:bg-brand-soft'
-                              }`}
-                              title="발음 듣기"
-                            >
-                              <Volume2 className="w-4 h-4" />
-                            </button>
-
-                            <div
-                              onClick={() => hideMode === 'word' && toggleReveal(item.id)}
-                              className={`text-lg sm:text-xl font-black tracking-tight select-text transition-all truncate ${
-                                isMem ? 'text-muted' : 'text-ink'
-                              } ${
-                                shouldBlurWord
-                                  ? 'blur-sm select-none cursor-pointer bg-subtle px-2 rounded text-transparent hover:blur-none hover:text-ink'
-                                  : ''
-                              }`}
-                              title={shouldBlurWord ? '클릭하여 영단어 확인' : item.word}
-                            >
-                              {item.word}
-                            </div>
-
-                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-subtle text-muted shrink-0">
-                              {item.partOfSpeech}
-                            </span>
-                          </div>
-
-                          {/* Korean Meaning: 2nd line on mobile so it never overlaps the word */}
-                          <div
-                            onClick={() => hideMode === 'meaning' && toggleReveal(item.id)}
-                            className={`sm:hidden mt-0.5 text-xs font-bold leading-snug transition-all ${
-                              isMem ? 'text-success' : 'text-brand'
-                            } ${
-                              shouldBlurMeaning
-                                ? 'blur-sm select-none cursor-pointer bg-subtle px-2 py-0.5 rounded text-transparent hover:blur-none hover:text-brand'
-                                : ''
-                            }`}
-                            title={shouldBlurMeaning ? '클릭하여 뜻 확인' : ''}
-                          >
-                            {item.meaning}
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Right: Korean Meaning (sm+) + Sentence Accordion Toggle */}
-                      <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-                        <div
-                          onClick={() => hideMode === 'meaning' && toggleReveal(item.id)}
-                          className={`hidden sm:block text-sm sm:text-base font-bold text-right transition-all ${
-                            isMem ? 'text-success' : 'text-brand'
-                          } ${
-                            shouldBlurMeaning
-                              ? 'blur-sm select-none cursor-pointer bg-subtle px-2 py-0.5 rounded text-transparent hover:blur-none hover:text-brand'
-                              : ''
-                          }`}
-                          title={shouldBlurMeaning ? '클릭하여 뜻 확인' : ''}
-                        >
-                          {item.meaning}
-                        </div>
-
-                        <button
-                          onClick={() => toggleSentence(item.id)}
-                          className={`p-1.5 rounded-lg border transition-all text-xs font-semibold flex items-center gap-1 ${
-                            isSentenceOpen
-                              ? 'bg-subtle border-line text-muted'
-                              : 'bg-surface border-line text-faint hover:text-muted hover:border-line'
-                          }`}
-                          title="예문 보기/접기"
-                          aria-label={isSentenceOpen ? '예문 접기' : '예문 보기'}
-                        >
-                          <span className="hidden sm:inline text-[11px]">예문</span>
-                          {isSentenceOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Accordion Example Sentence */}
-                    {isSentenceOpen && (
-                      <div className="px-4 py-3 bg-subtle border-t border-line text-xs sm:text-sm pl-12 sm:pl-16 space-y-1 animate-fadeIn">
-                        <div className="flex items-start gap-2 text-ink font-semibold leading-relaxed">
-                          <span className="text-brand font-bold shrink-0">EX</span>
-                          <p>{item.exampleSentence}</p>
-                        </div>
-                        <p className="text-muted text-xs pl-6">{item.exampleKorean}</p>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          )}
-
-          {/* Full-view Pagination if Day is 0 or searching */}
-          {(selectedDay === 0 || isSearching) && (
-            <div className="flex items-center justify-center gap-2 pt-3">
-              <button
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                disabled={page === 1}
-                className="px-4 py-2 rounded-xl border border-line bg-surface text-xs font-bold text-muted disabled:opacity-40 hover:bg-subtle"
-              >
-                이전 페이지
-              </button>
-              <span className="text-xs font-bold text-muted px-3">
-                {page} / {totalPages}
-              </span>
-              <button
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                disabled={page === totalPages}
-                className="px-4 py-2 rounded-xl border border-line bg-surface text-xs font-bold text-muted disabled:opacity-40 hover:bg-subtle"
-              >
-                다음 페이지
-              </button>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* MODE 2: COMPACT CARD GRID */}
-      {viewMode === 'grid' && (
-        <div className="space-y-6">
-          {pagedWords.length === 0 ? (
-            <div className="bg-surface rounded-3xl p-12 text-center border border-line text-faint text-sm font-semibold">
-              검색 조건에 맞는 단어가 없습니다.
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            <>
               {pagedWords.map((item) => {
                 const isMem = memorizedIds.includes(item.id);
                 const isRevealed = revealedIds[item.id];
+                const isSentenceOpen = expandAllSentences || expandedSentenceIds[item.id];
                 const shouldBlurMeaning = hideMode === 'meaning' && !isRevealed;
                 const shouldBlurWord = hideMode === 'word' && !isRevealed;
+                const globalIndex = finalFilteredWords.findIndex((word) => word.id === item.id);
+                const isAutoCurrent = isAutoPlaying && autoPlayIndex === globalIndex;
+                const isSaved = isSrsSaved(item.word);
 
                 return (
-                  <div
+                  <article
                     key={item.id}
-                    className={`p-4 rounded-2xl border transition-all duration-200 flex flex-col justify-between ${
-                      isMem
-                        ? 'bg-success-soft border-success-line hover:border-success-line'
-                        : 'bg-surface border-line hover:border-brand-line hover:shadow-md'
+                    className={`surface-card rounded-2xl p-4 transition-all ${
+                      isAutoCurrent
+                        ? 'border-brand ring-2 ring-brand'
+                        : isMem
+                          ? 'border-success-line bg-success-soft'
+                          : 'hover:border-brand-line'
                     }`}
                   >
-                    <div>
-                      {/* Top Action Row */}
-                      <div className="flex items-center justify-between gap-2 mb-2">
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-subtle text-muted">
-                          {item.partOfSpeech}
-                        </span>
-                        <div className="flex items-center gap-1">
-                          <button
-                            onClick={() => onSpeak(item.word)}
-                            aria-label={`${item.word} 발음 듣기`}
-                            className={`p-1.5 rounded-lg transition-colors ${
-                              isPlaying && playingText === item.word
-                                ? 'text-canvas bg-brand'
-                                : 'text-faint hover:text-brand hover:bg-brand-soft'
-                            }`}
-                            title="발음 듣기"
+                    <div className="flex items-center gap-3">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2">
+                          <div
+                            onClick={() => hideMode === 'word' && toggleReveal(item.id)}
+                            className={`min-w-0 truncate text-xl font-extrabold tracking-[-0.03em] ${
+                              isMem ? 'text-muted' : 'text-ink'
+                            } ${shouldBlurWord ? 'cursor-pointer blur-sm select-none' : ''}`}
+                            title={shouldBlurWord ? '클릭하여 영단어 확인' : item.word}
                           >
-                            <Volume2 className="w-4 h-4" />
-                          </button>
+                            {item.word}
+                          </div>
+                          <span className="shrink-0 rounded-full bg-subtle px-2 py-0.5 text-[10px] font-bold text-muted">
+                            {item.partOfSpeech}
+                          </span>
                           <button
-                            onClick={() => toggleMemorized(item.id)}
-                            className={`p-1.5 rounded-lg transition-colors ${
-                              isMem ? 'text-success' : 'text-faint hover:text-muted'
-                            }`}
-                            title={isMem ? '외운 단어' : '외우기'}
+                            type="button"
+                            onClick={() => toggleSentence(item.id)}
+                            className="ml-auto flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-faint hover:bg-subtle hover:text-ink sm:ml-0"
+                            aria-label={isSentenceOpen ? `${item.word} 예문 접기` : `${item.word} 예문 보기`}
+                            aria-expanded={isSentenceOpen}
                           >
-                            <CheckCircle2 className={`w-4 h-4 ${isMem ? 'fill-success-soft' : ''}`} />
+                            {isSentenceOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                           </button>
+                        </div>
+                        <div
+                          onClick={() => hideMode === 'meaning' && toggleReveal(item.id)}
+                          className={`mt-1 text-sm font-semibold leading-relaxed ${
+                            isMem ? 'text-success' : 'text-muted'
+                          } ${shouldBlurMeaning ? 'cursor-pointer blur-sm select-none' : ''}`}
+                          title={shouldBlurMeaning ? '클릭하여 뜻 확인' : item.meaning}
+                        >
+                          {item.meaning}
                         </div>
                       </div>
 
-                      {/* English Word */}
-                      <div
-                        onClick={() => hideMode === 'word' && toggleReveal(item.id)}
-                        className={`text-xl font-black text-ink tracking-tight break-words ${
-                          shouldBlurWord
-                            ? 'blur-sm select-none cursor-pointer bg-subtle px-2 rounded text-transparent hover:blur-none hover:text-ink'
-                            : ''
-                        }`}
-                        title={item.word}
-                      >
-                        {item.word}
-                      </div>
-
-                      {/* Korean Meaning */}
-                      <div
-                        onClick={() => hideMode === 'meaning' && toggleReveal(item.id)}
-                        className={`mt-2 text-sm font-bold text-brand transition-all ${
-                          shouldBlurMeaning
-                            ? 'blur-sm select-none cursor-pointer bg-subtle px-2 py-0.5 rounded text-transparent hover:blur-none hover:text-brand'
-                            : ''
-                        }`}
-                        title={shouldBlurMeaning ? '클릭하여 뜻 확인' : ''}
-                      >
-                        {item.meaning}
-                      </div>
-
-                      {/* Example Sentence */}
-                      <div className="mt-3 pt-2.5 border-t border-line text-xs">
-                        <p className="font-semibold text-muted leading-snug">{item.exampleSentence}</p>
-                        <p className="text-[11px] text-faint mt-0.5">{item.exampleKorean}</p>
+                      <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => onSpeak(item.word)}
+                          className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors sm:h-10 sm:w-10 ${
+                            isPlaying && playingText === item.word
+                              ? 'bg-brand text-canvas'
+                              : 'bg-subtle text-muted hover:bg-brand-soft hover:text-brand'
+                          }`}
+                          aria-label={`${item.word} 발음 듣기`}
+                        >
+                          <Volume2 className="h-[18px] w-[18px]" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onToggleSRS(item.word, item.meaning)}
+                          className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors sm:h-10 sm:w-10 ${
+                            isSaved ? 'bg-brand-soft text-brand' : 'bg-subtle text-faint hover:bg-brand-soft hover:text-brand'
+                          }`}
+                          aria-label={isSaved ? `${item.word} 복습 단어장에서 제거` : `${item.word} 복습 단어장에 저장`}
+                          aria-pressed={isSaved}
+                        >
+                          <Star className={`h-[18px] w-[18px] ${isSaved ? 'fill-current' : ''}`} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => toggleMemorized(item.id)}
+                          className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors sm:h-10 sm:w-10 ${
+                            isMem ? 'bg-success-soft text-success' : 'bg-subtle text-faint hover:bg-success-soft hover:text-success'
+                          }`}
+                          aria-label={isMem ? `${item.word} 외움 취소` : `${item.word} 외웠어요`}
+                          aria-pressed={isMem}
+                        >
+                          <CheckCircle2 className="h-5 w-5" />
+                        </button>
                       </div>
                     </div>
-                  </div>
+
+                    {isSentenceOpen && (
+                      <div className="mt-3 animate-fadeIn rounded-xl bg-subtle p-3 text-xs sm:text-sm">
+                        <p className="font-semibold leading-relaxed text-ink">{item.exampleSentence}</p>
+                        <p className="mt-1 leading-relaxed text-muted">{item.exampleKorean}</p>
+                      </div>
+                    )}
+                  </article>
                 );
               })}
-            </div>
+
+              {(selectedDay === 0 || isSearching) && (
+                <div className="flex items-center justify-center gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setPage((value) => Math.max(1, value - 1))}
+                    disabled={page === 1}
+                    className="secondary-button disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    이전
+                  </button>
+                  <span className="px-3 text-xs font-bold tabular-nums text-muted">{page} / {totalPages}</span>
+                  <button
+                    type="button"
+                    onClick={() => setPage((value) => Math.min(totalPages, value + 1))}
+                    disabled={page === totalPages}
+                    className="secondary-button disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    다음
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </div>
       )}
 
-      {/* MODE 3: FLASHCARD TEST WITH KEYBOARD SHORTCUTS */}
-      {viewMode === 'card' && currentCardWord && (
-        <div className="max-w-xl mx-auto space-y-4">
-          <div className="flex items-center justify-between text-xs text-muted px-2 font-medium">
-            <span>
-              카드 {cardIndex + 1} / {formatCount(finalFilteredWords.length)}
-            </span>
-            <span className="text-success font-bold">
-              외운 단어: {formatCount(dayMemorizedCount)} / {formatCount(dayFilteredWords.length)}
-            </span>
-          </div>
+      {viewMode === 'grid' && (
+        currentCardWord ? (
+          <div className="mx-auto max-w-xl space-y-4">
+            <article className="surface-card rounded-[1.75rem] p-5 sm:p-7">
+              <div className="flex items-center justify-between gap-3">
+                <span className="rounded-full bg-subtle px-3 py-1.5 text-[11px] font-bold text-muted">
+                  {levelLabels[currentCardWord.level]} · {currentCardWord.partOfSpeech}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onToggleSRS(currentCardWord.word, currentCardWord.meaning)}
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors ${
+                    currentCardIsSaved ? 'bg-brand-soft text-brand' : 'bg-subtle text-faint hover:bg-brand-soft hover:text-brand'
+                  }`}
+                  aria-label={currentCardIsSaved ? `${currentCardWord.word} 복습 단어장에서 제거` : `${currentCardWord.word} 복습 단어장에 저장`}
+                  aria-pressed={currentCardIsSaved}
+                >
+                  <Star className={`h-5 w-5 ${currentCardIsSaved ? 'fill-current' : ''}`} />
+                </button>
+              </div>
 
-          <div
-            onClick={() => setIsCardFlipped(!isCardFlipped)}
-            className={`min-h-[280px] p-8 rounded-3xl border text-center flex flex-col justify-between cursor-pointer transition-all duration-300 shadow-md ${
-              memorizedIds.includes(currentCardWord.id)
-                ? 'bg-success-soft border-success-line'
-                : 'bg-surface border-line hover:border-brand-line hover:shadow-lg'
-            }`}
-          >
-            <div className="flex justify-between items-center text-xs">
-              <span className="px-2.5 py-1 rounded-full bg-subtle font-semibold text-muted">
-                {currentCardWord.partOfSpeech}
-              </span>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  toggleMemorized(currentCardWord.id);
-                }}
-                className={`flex items-center gap-1 px-3 py-1 rounded-full font-bold transition-colors ${
-                  memorizedIds.includes(currentCardWord.id)
-                    ? 'bg-success text-canvas'
-                    : 'bg-subtle text-muted hover:bg-line'
-                }`}
-              >
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>{memorizedIds.includes(currentCardWord.id) ? '외움' : '외우기 [M]'}</span>
-              </button>
-            </div>
-
-            <div className="my-6">
-              <h3 className="text-4xl font-black text-ink tracking-tight break-words">
-                {currentCardWord.word}
-              </h3>
-
-              {isCardFlipped ? (
-                <div className="mt-4 animate-fadeIn">
-                  <p className="text-2xl font-bold text-brand">{currentCardWord.meaning}</p>
-                  <div className="mt-3 text-xs text-muted">
-                    <p className="font-semibold text-ink">{currentCardWord.exampleSentence}</p>
-                    <p className="text-faint mt-0.5">{currentCardWord.exampleKorean}</p>
-                  </div>
+              <div className="py-7 text-center sm:py-9">
+                <div
+                  onClick={() => hideMode === 'word' && toggleReveal(currentCardWord.id)}
+                  className={`break-words text-4xl font-black tracking-[-0.04em] text-ink sm:text-5xl ${
+                    currentCardShouldBlurWord ? 'cursor-pointer blur-sm select-none' : ''
+                  }`}
+                  title={currentCardShouldBlurWord ? '클릭하여 영단어 확인' : currentCardWord.word}
+                >
+                  {currentCardWord.word}
                 </div>
-              ) : (
-                <p className="mt-4 text-xs font-semibold text-faint">
-                  클릭하거나 [Space]를 눌러 뜻 확인
+                <p className="mt-2 font-mono text-sm font-medium text-faint">
+                  {currentCardWord.pronunciation || '발음기호 미제공'}
                 </p>
-              )}
-            </div>
+                <button
+                  type="button"
+                  onClick={() => onSpeak(currentCardWord.word)}
+                  className={`mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-extrabold transition-colors ${
+                    isPlaying && playingText === currentCardWord.word
+                      ? 'bg-brand text-canvas'
+                      : 'bg-brand-soft text-brand hover:bg-brand-line'
+                  }`}
+                  aria-label={`${currentCardWord.word} 발음 듣기`}
+                >
+                  <Volume2 className="h-4 w-4" />
+                  발음 듣기
+                </button>
+              </div>
 
-            <div className="flex justify-center" onClick={(e) => e.stopPropagation()}>
+              <div className="border-t border-line pt-5 text-center">
+                <div
+                  onClick={() => hideMode === 'meaning' && toggleReveal(currentCardWord.id)}
+                  className={`text-xl font-extrabold tracking-[-0.02em] text-ink ${
+                    currentCardShouldBlurMeaning ? 'cursor-pointer blur-sm select-none' : ''
+                  }`}
+                  title={currentCardShouldBlurMeaning ? '클릭하여 뜻 확인' : currentCardWord.meaning}
+                >
+                  {currentCardWord.meaning}
+                </div>
+                <div className="mt-4 rounded-2xl bg-subtle p-4 text-left">
+                  <p className="text-sm font-bold leading-relaxed text-ink">{currentCardWord.exampleSentence}</p>
+                  <p className={`mt-1 text-xs leading-relaxed text-muted ${currentCardShouldBlurMeaning ? 'blur-sm select-none' : ''}`}>
+                    {currentCardWord.exampleKorean}
+                  </p>
+                </div>
+              </div>
+            </article>
+
+            <div className="grid grid-cols-[auto_1fr_auto] items-center gap-2 sm:gap-3">
               <button
-                onClick={() => onSpeak(currentCardWord.word)}
-                aria-label={`${currentCardWord.word} 발음 듣기`}
-                className={`p-3 rounded-2xl transition-colors ${
-                  isPlaying && playingText === currentCardWord.word
-                    ? 'bg-brand text-canvas'
-                    : 'bg-brand-soft hover:bg-brand-strong text-brand hover:text-canvas'
-                }`}
-                title="발음 듣기 [S]"
+                type="button"
+                onClick={() => setCardIndex((index) => Math.max(0, index - 1))}
+                disabled={currentCardNumber <= 1}
+                className="secondary-button min-h-12 !px-4 disabled:cursor-not-allowed disabled:opacity-40"
+                aria-label="이전 단어"
               >
-                <Volume2 className="w-5 h-5" />
+                이전
+              </button>
+              <button
+                type="button"
+                onClick={() => toggleMemorized(currentCardWord.id)}
+                className={`min-h-12 rounded-2xl px-3 text-sm font-extrabold text-white shadow-sm transition-colors ${
+                  currentCardIsMemorized ? 'bg-emerald-800 hover:bg-emerald-900' : 'bg-emerald-700 hover:bg-emerald-800'
+                }`}
+                aria-pressed={currentCardIsMemorized}
+              >
+                {currentCardIsMemorized ? '외움 취소' : '외웠어요'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setCardIndex((index) => Math.min(finalFilteredWords.length - 1, index + 1))}
+                disabled={currentCardNumber >= finalFilteredWords.length}
+                className="secondary-button min-h-12 !px-4 disabled:cursor-not-allowed disabled:opacity-40"
+                aria-label="다음 단어"
+              >
+                다음
               </button>
             </div>
+            <p className="text-center text-[11px] font-medium text-faint">← → 이동 · R 발음 · 3 외움</p>
           </div>
+        ) : (
+          <div className="surface-card rounded-2xl p-10 text-center text-sm font-semibold text-faint">
+            검색 조건에 맞는 단어가 없습니다.
+          </div>
+        )
+      )}
 
-          <div className="flex items-center justify-between gap-3 pt-2">
-            <button
-              onClick={() => {
-                setIsCardFlipped(false);
-                setCardIndex((i) => (i - 1 + finalFilteredWords.length) % finalFilteredWords.length);
-              }}
-              className="flex-1 py-3 rounded-2xl bg-surface border border-line text-muted font-bold text-xs hover:bg-subtle"
+      {viewMode === 'card' && (
+        currentCardWord ? (
+          <div className="mx-auto max-w-xl space-y-4">
+            <div
+              onClick={() => setIsCardFlipped((value) => !value)}
+              className={`flex min-h-[320px] cursor-pointer flex-col rounded-[1.75rem] border p-5 text-center transition-all sm:p-7 ${
+                currentCardIsMemorized
+                  ? 'border-success-line bg-success-soft'
+                  : 'border-line bg-surface shadow-soft hover:border-brand-line'
+              }`}
             >
-              ← 이전 [←]
-            </button>
-            <button
-              onClick={() => setIsCardFlipped(!isCardFlipped)}
-              className="px-5 py-3 rounded-2xl bg-subtle text-muted font-bold text-xs hover:bg-line"
-            >
-              {isCardFlipped ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-            </button>
-            <button
-              onClick={() => {
-                setIsCardFlipped(false);
-                setCardIndex((i) => (i + 1) % finalFilteredWords.length);
-              }}
-              className="flex-1 py-3 rounded-2xl bg-brand text-canvas font-bold text-xs hover:bg-brand-strong shadow-md "
-            >
-              다음 [→]
-            </button>
-          </div>
+              <div className="flex items-center justify-between gap-2 text-left">
+                <span className="rounded-full bg-subtle px-3 py-1.5 text-[11px] font-bold text-muted">
+                  {levelLabels[currentCardWord.level]} · {currentCardWord.partOfSpeech}
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={(event) => { event.stopPropagation(); onToggleSRS(currentCardWord.word, currentCardWord.meaning); }}
+                    className={`flex h-9 w-9 items-center justify-center rounded-full ${
+                      currentCardIsSaved ? 'bg-brand-soft text-brand' : 'bg-subtle text-faint hover:text-brand'
+                    }`}
+                    aria-label={currentCardIsSaved ? `${currentCardWord.word} 복습 단어장에서 제거` : `${currentCardWord.word} 복습 단어장에 저장`}
+                    aria-pressed={currentCardIsSaved}
+                  >
+                    <Star className={`h-4 w-4 ${currentCardIsSaved ? 'fill-current' : ''}`} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(event) => { event.stopPropagation(); toggleMemorized(currentCardWord.id); }}
+                    className={`flex h-9 items-center gap-1 rounded-full px-3 text-[11px] font-bold ${
+                      currentCardIsMemorized ? 'bg-success text-canvas' : 'bg-subtle text-muted'
+                    }`}
+                    aria-pressed={currentCardIsMemorized}
+                  >
+                    <CheckCircle2 className="h-4 w-4" />
+                    {currentCardIsMemorized ? '외움' : '외우기'}
+                  </button>
+                </div>
+              </div>
 
-          {/* Keyboard shortcut tips */}
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] text-faint pt-2">
-            <span className="flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 bg-subtle border border-line rounded font-mono text-[10px]">Space</kbd> 뜻/예문 토글
-            </span>
-            <span className="flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 bg-subtle border border-line rounded font-mono text-[10px]">1</kbd> 모름
-              <kbd className="px-1.5 py-0.5 bg-subtle border border-line rounded font-mono text-[10px]">2</kbd> 애매함
-              <kbd className="px-1.5 py-0.5 bg-subtle border border-line rounded font-mono text-[10px]">3</kbd> 외움
-            </span>
-            <span className="flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 bg-subtle border border-line rounded font-mono text-[10px]">R</kbd> 발음 듣기
-            </span>
-            <span className="flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 bg-subtle border border-line rounded font-mono text-[10px]">← / →</kbd> 이전/다음
-            </span>
+              <div className="flex flex-1 flex-col items-center justify-center py-7">
+                <h3 className="break-words text-4xl font-black tracking-[-0.04em] text-ink sm:text-5xl">{currentCardWord.word}</h3>
+                <p className="mt-2 font-mono text-xs text-faint">{currentCardWord.pronunciation || '발음기호 미제공'}</p>
+                {isCardFlipped ? (
+                  <div className="mt-5 animate-fadeIn">
+                    <p className="text-2xl font-extrabold text-brand">{currentCardWord.meaning}</p>
+                    <div className="mt-4 rounded-2xl bg-subtle p-4 text-left text-xs">
+                      <p className="font-bold leading-relaxed text-ink">{currentCardWord.exampleSentence}</p>
+                      <p className="mt-1 leading-relaxed text-muted">{currentCardWord.exampleKorean}</p>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="mt-5 text-xs font-semibold text-faint">카드를 누르거나 Space로 뜻 확인</p>
+                )}
+              </div>
+
+              <div className="flex justify-center" onClick={(event) => event.stopPropagation()}>
+                <button
+                  type="button"
+                  onClick={() => onSpeak(currentCardWord.word)}
+                  className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-extrabold transition-colors ${
+                    isPlaying && playingText === currentCardWord.word
+                      ? 'bg-brand text-canvas'
+                      : 'bg-brand-soft text-brand hover:bg-brand-line'
+                  }`}
+                  aria-label={`${currentCardWord.word} 발음 듣기`}
+                >
+                  <Volume2 className="h-4 w-4" />
+                  발음 듣기
+                </button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsCardFlipped(false);
+                  setCardIndex((index) => (index - 1 + finalFilteredWords.length) % finalFilteredWords.length);
+                }}
+                className="secondary-button min-h-12"
+              >
+                이전
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsCardFlipped((value) => !value)}
+                className="secondary-button min-h-12 !w-12 !px-0"
+                aria-label={isCardFlipped ? '뜻 가리기' : '뜻 보기'}
+              >
+                {isCardFlipped ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsCardFlipped(false);
+                  setCardIndex((index) => (index + 1) % finalFilteredWords.length);
+                }}
+                className="primary-button min-h-12"
+              >
+                다음
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] font-medium text-faint">
+              <span>Space 뜻 토글</span>
+              <span>1 모름 · 2 애매함 · 3 외움</span>
+              <span>R 발음</span>
+              <span>← → 이동</span>
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="surface-card rounded-2xl p-10 text-center text-sm font-semibold text-faint">
+            검색 조건에 맞는 단어가 없습니다.
+          </div>
+        )
       )}
     </div>
   );

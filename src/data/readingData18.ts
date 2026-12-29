@@ -7,7 +7,7 @@ export const readingPassages18: ReadingPassage[] = [
     passage: `Sophia visited Tokyo last autumn with Chloe's family. They stayed in a small hotel near the city center. Every morning, they walked around and took photos of old buildings. On the last day, they ate salad at a famous local restaurant. Sophia said Tokyo was the most beautiful city Sophia had ever seen. Chloe often says it changed Chloe's life in a small but important way. The lesson Sophia learned that day is still important to Sophia today. Visitors to Tokyo can still see the place where it happened. Even now, Sophia smiles whenever Sophia remembers that autumn.`,
     koreanSummary: "Sophia은 작년 autumn에 가족과 Tokyo를 여행했고, 매일 오래된 건물을 보며 사진을 찍었으며 마지막 날 유명한 식당에서 salad를 먹었다. Tokyo가 가장 아름다운 도시였다고 했다.",
     questions: [
-      { id: 'r301-q1', question: "Where did Sophia go last autumn?", options: ["Tokyo", "Busan", "Paris", "Tokyo"], answerIndex: 0, explanation: "Tokyo에 갔다고 했습니다." },
+      { id: 'r301-q1', question: "Where did Sophia go last autumn?", options: ["Tokyo", "Busan", "Paris", "Seoul"], answerIndex: 0, explanation: "Tokyo에 갔다고 했습니다." },
       { id: 'r301-q2', question: "What did they do every morning?", options: ["Walked around and took photos", "Slept late", "Went shopping", "Played games"], answerIndex: 0, explanation: "매일 아침 산책하며 사진을 찍었다고 했습니다." },
       { id: 'r301-q3', question: "What did they eat on the last day?", options: ["salad", "Pizza", "Salad", "Soup"], answerIndex: 0, explanation: "마지막 날 salad를 먹었다고 했습니다." },
     ],
@@ -87,7 +87,7 @@ export const readingPassages18: ReadingPassage[] = [
     passage: `Liam's birthday was last Friday, and Olivia planned a surprise. Olivia invited all of Liam's friends to the beach secretly. When Liam arrived, everyone shouted "Happy Birthday!" There was a big cake with 20 candles. Liam was so surprised that Liam could not speak for a minute. Later, Liam said it was the happiest birthday ever. Even now, Olivia smiles whenever Olivia remembers that winter. Liam often says it changed Liam's life in a small but important way. Visitors to Tokyo can still see the place where it happened. The lesson Olivia learned that day is still important to Olivia today.`,
     koreanSummary: "지난 금요일 Liam의 생일에 Olivia이 깜짝 파티를 계획해 the beach에 친구들을 비밀리에 초대했다. 도착하자 모두 \"생일 축하해!\"라고 외쳤고 20개의 양초가 꽂힌 큰 케이크가 있었다. 너무 놀라 한동안 말이 없었고, 가장한 생일이었다고 했다.",
     questions: [
-      { id: 'r309-q1', question: "Where did the surprise party take place?", options: ["At the beach", "At school", "At the beach", "Online"], answerIndex: 0, explanation: "the beach에서 열렸다고 했습니다." },
+      { id: 'r309-q1', question: "Where did the surprise party take place?", options: ["At the beach", "At school", "At the park", "Online"], answerIndex: 0, explanation: "the beach에서 열렸다고 했습니다." },
       { id: 'r309-q2', question: "How many candles were on the cake?", options: ["20", "Ten", "Five", "One"], answerIndex: 0, explanation: "양초는 20개였습니다." },
       { id: 'r309-q3', question: "How did Liam feel?", options: ["Very surprised and happy", "Angry", "Sleepy", "Bored"], answerIndex: 0, explanation: "너무 놀라 말이 없었고했다고 했습니다." },
     ],
@@ -178,7 +178,7 @@ export const readingPassages18: ReadingPassage[] = [
     koreanSummary: "Mia은 열 살 때 Hana에게 goldfish를 선물받아 Coco이라 이름 짓고 마당에 집을 만들어줬다. 방과 후 the library에서 놀아주며 늘 따라다녔는데, 작년 겨울 아프다 죽어지금도 사진을 간직하며 보고 싶어한다.",
     questions: [
       { id: 'r318-q1', question: "What did Mia receive as a birthday gift?", options: ["A goldfish", "A bicycle", "A book", "A game"], answerIndex: 0, explanation: "goldfish를 선물받았다고 했습니다." },
-      { id: 'r318-q2', question: "What was the pet's name?", options: ["Coco", "Coco", "Bella", "Max"], answerIndex: 0, explanation: "이름은 Coco였습니다." },
+      { id: 'r318-q2', question: "What was the pet's name?", options: ["Coco", "Luna", "Bella", "Max"], answerIndex: 0, explanation: "이름은 Coco였습니다." },
       { id: 'r318-q3', question: "Why does Mia keep the photos?", options: ["Because Mia still misses the pet", "Because the photos are beautiful", "Because friends asked", "Because of homework"], answerIndex: 0, explanation: "아직도 보고 싶어서 사진을 간직한다고 했습니다." },
     ],
   },

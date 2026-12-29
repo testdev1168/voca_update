@@ -1,5 +1,5 @@
 // 리스닝 뷰: 문장/시 한 줄씩 TTS로 듣기, 구간 반복(3회), 전체 연속 재생, 빈칸 채우기(cloze)
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { PageHeader } from '../common/PageHeader';
 import { lyricSongs } from '../../data/lyricsData';
 import { allPoemSongs as poemSongs } from '../../data/poemData';
@@ -17,6 +17,7 @@ interface ListeningViewProps {
   onAutoPlay: (items: string[]) => void;
   onStopAutoPlay: () => void;
   onAddToSRS?: (word: string, meaning: string) => boolean;
+  srsAddedWords?: Set<string>;
 }
 
 type Mode = 'lyrics' | 'cloze';
@@ -56,6 +57,7 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
   onAutoPlay,
   onStopAutoPlay,
   onAddToSRS,
+  srsAddedWords,
 }) => {
   // 필터/모드 상태를 localStorage에 저장해 하단바 프리셋 진입 시에도 유지
   const [source, setSource] = useState<'songs' | 'poems'>(() => loadSaved('listening_source', 'songs'));
@@ -156,7 +158,7 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
     return list;
   }, [songs, statusFilter, searchQuery, doneIds]);
 
-  const song: LyricSong = songs.find((s) => s.id === selectedSongId) ?? baseList[0];
+  const song: LyricSong = songs.find((s) => s.id === selectedSongId) ?? songs[0] ?? baseList[0];
 
   // 자료 종류 전환
   const switchSource = (next: 'songs' | 'poems') => {
@@ -168,6 +170,9 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
     setCloze(null);
     setClozeResult(null);
     setClozeInput('');
+    setCurrentLineIdx(0);
+    setLoopLine(false);
+    setRepeatLineIndex(null);
   };
 
   // 곡 선택
@@ -178,6 +183,9 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
     setCloze(null);
     setClozeResult(null);
     setClozeInput('');
+    setCurrentLineIdx(0);
+    setLoopLine(false);
+    setRepeatLineIndex(null);
   };
 
   // 전체 연속 재생 (쉐도잉 모드)
@@ -185,12 +193,17 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
     if (isAutoPlaying) {
       onStopAutoPlay();
     } else {
+      setRepeatLineIndex(null);
+      setLoopLine(false);
       onAutoPlay(song.lines.map((l) => l.text));
     }
   };
 
   // 한 줄 3회 반복
-  const handleRepeatLine = (text: string) => {
+  const handleRepeatLine = (text: string, index: number) => {
+    setRepeatLineIndex(index);
+    setCurrentLineIdx(index);
+    setLoopLine(false);
     onAutoPlay([text, text, text]);
   };
 
@@ -223,46 +236,91 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
 
   // 현재 문장 인덱스 추적 (단축키용)
   const [currentLineIdx, setCurrentLineIdx] = useState(0);
+  const [repeatLineIndex, setRepeatLineIndex] = useState<number | null>(null);
   // 무한 반복 토글
   const [loopLine, setLoopLine] = useState(false);
+
+  useEffect(() => {
+    if (songs.length === 0 || songs.some((item) => item.id === selectedSongId)) return;
+    onStopAutoPlay();
+    setSelectedSongId(songs[0].id);
+    setHiddenLines({});
+    setCloze(null);
+    setClozeResult(null);
+    setClozeInput('');
+    setCurrentLineIdx(0);
+    setLoopLine(false);
+    setRepeatLineIndex(null);
+  }, [songs, selectedSongId, onStopAutoPlay]);
+
+  const loopLineRef = useRef(false);
+  const playLineRef = useRef<(index: number) => void>(() => {});
+
+  useEffect(() => {
+    loopLineRef.current = loopLine;
+  }, [loopLine]);
+
+  playLineRef.current = (index: number) => {
+    const line = song.lines[index];
+    if (!line) return;
+    setCurrentLineIdx(index);
+    const play = () => {
+      const current = song.lines[index];
+      if (!current) return;
+      if (!loopLineRef.current) {
+        onSpeak(current.text);
+        return;
+      }
+      onSpeak(current.text, undefined, () => {
+        if (loopLineRef.current) playLineRef.current(index);
+      });
+    };
+    play();
+  };
 
   // 키보드 단축키: Space(재생/정지), R(현재 문장 다시), ←/→(이전/다음 문장)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      const target = e.target;
+      if (target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'A'].includes(target.tagName))) return;
       const line = song.lines[currentLineIdx];
       if (!line) return;
       switch (e.key) {
         case ' ':
           e.preventDefault();
           if (isPlaying && playingText === line.text) onStopAutoPlay();
-          else onSpeak(line.text);
+          else playLineRef.current(currentLineIdx);
           break;
         case 'r': case 'R':
-          onSpeak(line.text);
+          playLineRef.current(currentLineIdx);
           break;
-        case 'ArrowLeft':
+        case 'ArrowLeft': {
           e.preventDefault();
-          setCurrentLineIdx((i) => Math.max(0, i - 1));
+          const next = Math.max(0, currentLineIdx - 1);
+          setCurrentLineIdx(next);
+          if (loopLineRef.current) playLineRef.current(next);
           break;
-        case 'ArrowRight':
+        }
+        case 'ArrowRight': {
           e.preventDefault();
-          setCurrentLineIdx((i) => Math.min(song.lines.length - 1, i + 1));
+          const next = Math.min(song.lines.length - 1, currentLineIdx + 1);
+          setCurrentLineIdx(next);
+          if (loopLineRef.current) playLineRef.current(next);
           break;
+        }
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [song.lines, currentLineIdx, isPlaying, playingText, onSpeak, onStopAutoPlay]);
+  }, [song.lines, currentLineIdx, isPlaying, playingText, onStopAutoPlay]);
 
-  // 무한 반복: 현재 문장 재생 끝나면 같은 문장 다시 재생
-  useEffect(() => {
-    if (!loopLine) return;
-    if (isPlaying && playingText === song.lines[currentLineIdx]?.text) return;
-    onSpeak(song.lines[currentLineIdx]?.text, undefined, loopLine ? () => {
-      onSpeak(song.lines[currentLineIdx]?.text);
-    } : undefined);
-  }, [loopLine, isPlaying]);
+  const toggleLoopLine = () => {
+    const next = !loopLine;
+    loopLineRef.current = next;
+    setLoopLine(next);
+    if (next) playLineRef.current(currentLineIdx);
+    else onStopAutoPlay();
+  };
 
   return (
     <div className="space-y-6">
@@ -410,7 +468,7 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
           {isAutoPlaying ? (
             <>
               <Pause className="w-3.5 h-3.5" />
-              전체 정지 ({autoPlayIndex + 1}/{song.lines.length})
+              전체 정지 ({autoPlayIndex + 1}/{repeatLineIndex === null ? song.lines.length : 3})
             </>
           ) : (
             <>
@@ -421,7 +479,7 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
         </button>
         {/* 무한 반복 토글 */}
         <button
-          onClick={() => setLoopLine((v) => !v)}
+          onClick={toggleLoopLine}
           className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition-all ${
             loopLine ? 'bg-warning border-warning text-canvas' : 'bg-surface border-line text-muted hover:text-ink'
           }`}
@@ -445,7 +503,7 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
           <p className="text-xs text-muted px-1">{song.note}</p>
           {song.lines.map((line, idx) => {
             const hidden = !!hiddenLines[idx];
-            const isCurrent = isAutoPlaying && autoPlayIndex === idx;
+            const isCurrent = isAutoPlaying && (repeatLineIndex === null ? autoPlayIndex === idx : repeatLineIndex === idx);
             return (
               <div
                 key={idx}
@@ -456,20 +514,20 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
                 <span className="text-[10px] font-black text-faint w-5 text-right shrink-0">{idx + 1}</span>
                 <div className="flex-1 min-w-0">
                   <p className={`text-sm font-bold leading-snug ${hidden ? 'text-transparent bg-line rounded select-none' : 'text-ink'}`}>
-                    {hidden ? line.text : <WordTooltip text={line.text} onAddToSRS={onAddToSRS} />}
+                    {hidden ? line.text : <WordTooltip text={line.text} onAddToSRS={onAddToSRS} srsAddedWords={srsAddedWords} />}
                   </p>
                   <p className="text-[11px] text-muted mt-0.5">{hidden ? '' : line.korean}</p>
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
                   <button
-                    onClick={() => handleRepeatLine(line.text)}
+                    onClick={() => handleRepeatLine(line.text, idx)}
                     className="p-2 rounded-xl bg-warning-soft border border-warning-line text-warning hover:bg-warning-soft transition-colors"
                     title="이 줄 3번 반복 재생"
                   >
                     <Repeat className="w-3.5 h-3.5" />
                   </button>
                   <button
-                    onClick={() => onSpeak(line.text)}
+                    onClick={() => playLineRef.current(idx)}
                     className={`p-2 rounded-xl border transition-colors ${
                       isPlaying && playingText === line.text
                         ? 'bg-danger border-danger text-canvas'

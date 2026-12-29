@@ -23,6 +23,8 @@ export function useSpeech() {
   const autoPlayTimerRef = useRef<NodeJS.Timeout | null>(null);
   const autoPlayIndexRef = useRef<number>(-1);
   const isAutoPlayingRef = useRef<boolean>(false);
+  const speechRequestRef = useRef(0);
+  const autoSpeakRef = useRef(false);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
@@ -57,12 +59,18 @@ export function useSpeech() {
     window.speechSynthesis.onvoiceschanged = updateVoices;
 
     return () => {
+      speechRequestRef.current += 1;
+      autoSpeakRef.current = false;
+      isAutoPlayingRef.current = false;
+      window.speechSynthesis.onvoiceschanged = null;
       window.speechSynthesis.cancel();
       if (autoPlayTimerRef.current) clearTimeout(autoPlayTimerRef.current);
     };
   }, []);
 
   const stop = useCallback(() => {
+    speechRequestRef.current += 1;
+    autoSpeakRef.current = false;
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
     }
@@ -85,30 +93,52 @@ export function useSpeech() {
         return;
       }
 
+      const requestId = ++speechRequestRef.current;
+      if (!autoSpeakRef.current) {
+        isAutoPlayingRef.current = false;
+        autoPlayIndexRef.current = -1;
+        setIsAutoPlaying(false);
+        setAutoPlayIndex(-1);
+        if (autoPlayTimerRef.current) {
+          clearTimeout(autoPlayTimerRef.current);
+          autoPlayTimerRef.current = null;
+        }
+      }
+
       window.speechSynthesis.cancel();
 
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = 'en-US';
-      utterance.rate = customRate || rate;
+      utterance.rate = customRate ?? rate;
       if (voice) {
         utterance.voice = voice;
       }
 
       utterance.onstart = () => {
+        if (requestId !== speechRequestRef.current) return;
         setIsPlaying(true);
         setCurrentText(text);
       };
 
       utterance.onend = () => {
+        if (requestId !== speechRequestRef.current) return;
         setIsPlaying(false);
         setCurrentText(null);
-        if (onEndCallback) onEndCallback();
+        onEndCallback?.();
       };
 
       utterance.onerror = () => {
+        if (requestId !== speechRequestRef.current) return;
+        isAutoPlayingRef.current = false;
+        autoPlayIndexRef.current = -1;
         setIsPlaying(false);
         setCurrentText(null);
-        if (onEndCallback) onEndCallback();
+        setIsAutoPlaying(false);
+        setAutoPlayIndex(-1);
+        if (autoPlayTimerRef.current) {
+          clearTimeout(autoPlayTimerRef.current);
+          autoPlayTimerRef.current = null;
+        }
       };
 
       window.speechSynthesis.speak(utterance);
@@ -124,19 +154,28 @@ export function useSpeech() {
         return;
       }
 
+      if (autoPlayTimerRef.current) {
+        clearTimeout(autoPlayTimerRef.current);
+        autoPlayTimerRef.current = null;
+      }
       autoPlayIndexRef.current = index;
       setAutoPlayIndex(index);
       const textToPlay = autoPlayItemsRef.current[index];
 
-      speak(textToPlay, rate, () => {
-        if (!isAutoPlayingRef.current) return;
-        // 문장 낭독 완료 후 따라 읽기(쉐도잉)를 위한 1.8초 무음 버퍼
-        autoPlayTimerRef.current = setTimeout(() => {
-          if (isAutoPlayingRef.current) {
-            playNextAutoItem(index + 1);
-          }
-        }, 1800);
-      });
+      autoSpeakRef.current = true;
+      try {
+        speak(textToPlay, rate, () => {
+          if (!isAutoPlayingRef.current) return;
+          // 문장 낭독 완료 후 따라 읽기(쉐도잉)를 위한 1.8초 무음 버퍼
+          autoPlayTimerRef.current = setTimeout(() => {
+            if (isAutoPlayingRef.current) {
+              playNextAutoItem(index + 1);
+            }
+          }, 1800);
+        });
+      } finally {
+        autoSpeakRef.current = false;
+      }
     },
     [speak, rate, stop]
   );

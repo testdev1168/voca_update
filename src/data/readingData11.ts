@@ -17,7 +17,7 @@ export const readingPassages11: ReadingPassage[] = [
     passage: `Hana still remembers Liam, a English teacher from middle school. The teacher was strict but always kind and patient with every student. She explained difficult topics in simple ways and never gave up on anyone. Thanks to her, Hana developed a love for English. Last year, Hana visited the school and thanked the teacher in person. Hana hopes to become a teacher like her someday.`,
     koreanSummary: "Hana은 중학교 English 선생님 Liam를 기억한다. 엄격했지만 친절하고 인내심이 있었고, 어려운 내용을 쉽게 설명해 Hana가 과목을 좋아하게 됐으며, 작년 직접 찾아가 감사 인사를 드렸고 언젠가그런 선생님이 되고 싶다고 한다.",
     questions: [
-      { id: 'r122-q1', question: "What subject did the teacher teach?", options: ["English", "Math", "English", "Music"], answerIndex: 0, explanation: "English 선생님이었다고 했습니다." },
+      { id: 'r122-q1', question: "What subject did the teacher teach?", options: ["English", "Math", "Science", "Music"], answerIndex: 0, explanation: "English 선생님이었다고 했습니다." },
       { id: 'r122-q2', question: "Why does Hana remember the teacher?", options: ["She was kind, patient, and explained things simply", "She was very strict", "She gave a lot of homework", "She was famous"], answerIndex: 0, explanation: "친절하고 인내심 있으며 쉽게 설명해줬기 때문입니다." },
       { id: 'r122-q3', question: "What does Hana hope to become?", options: ["A teacher like her", "A doctor", "A singer", "A pilot"], answerIndex: 0, explanation: "그런 선생님이 되고 싶다고 했습니다." },
     ],
@@ -157,7 +157,7 @@ export const readingPassages11: ReadingPassage[] = [
     passage: `Chloe visited Paris last winter with Olivia's family. They stayed in a small hotel near the city center. Every morning, they walked around and took photos of old buildings. On the last day, they ate dumplings at a famous local restaurant. Chloe said Paris was the most beautiful city Chloe had ever seen.`,
     koreanSummary: "Chloe은 작년 winter에 가족과 Paris를 여행했고, 매일 오래된 건물을 보며 사진을 찍었으며 마지막 날 유명한 식당에서 dumplings를 먹었다. Paris가 가장 아름다운 도시였다고 했다.",
     questions: [
-      { id: 'r136-q1', question: "Where did Chloe go last winter?", options: ["Paris", "Busan", "Paris", "Tokyo"], answerIndex: 0, explanation: "Paris에 갔다고 했습니다." },
+      { id: 'r136-q1', question: "Where did Chloe go last winter?", options: ["Paris", "Busan", "Seoul", "Tokyo"], answerIndex: 0, explanation: "Paris에 갔다고 했습니다." },
       { id: 'r136-q2', question: "What did they do every morning?", options: ["Walked around and took photos", "Slept late", "Went shopping", "Played games"], answerIndex: 0, explanation: "매일 아침 산책하며 사진을 찍었다고 했습니다." },
       { id: 'r136-q3', question: "What did they eat on the last day?", options: ["dumplings", "Pizza", "Salad", "Soup"], answerIndex: 0, explanation: "마지막 날 dumplings를 먹었다고 했습니다." },
     ],

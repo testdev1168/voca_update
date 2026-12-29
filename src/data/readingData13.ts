@@ -17,7 +17,7 @@ export const readingPassages13: ReadingPassage[] = [
     passage: `Ethan still remembers Hana, a English teacher from middle school. The teacher was strict but always kind and patient with every student. She explained difficult topics in simple ways and never gave up on anyone. Thanks to her, Ethan developed a love for English. Last year, Ethan visited the school and thanked the teacher in person. Ethan hopes to become a teacher like her someday.`,
     koreanSummary: "Ethan은 중학교 English 선생님 Hana를 기억한다. 엄격했지만 친절하고 인내심이 있었고, 어려운 내용을 쉽게 설명해 Ethan가 과목을 좋아하게 됐으며, 작년 직접 찾아가 감사 인사를 드렸고 언젠가그런 선생님이 되고 싶다고 한다.",
     questions: [
-      { id: 'r182-q1', question: "What subject did the teacher teach?", options: ["English", "Math", "English", "Music"], answerIndex: 0, explanation: "English 선생님이었다고 했습니다." },
+      { id: 'r182-q1', question: "What subject did the teacher teach?", options: ["English", "Math", "Science", "Music"], answerIndex: 0, explanation: "English 선생님이었다고 했습니다." },
       { id: 'r182-q2', question: "Why does Ethan remember the teacher?", options: ["She was kind, patient, and explained things simply", "She was very strict", "She gave a lot of homework", "She was famous"], answerIndex: 0, explanation: "친절하고 인내심 있으며 쉽게 설명해줬기 때문입니다." },
       { id: 'r182-q3', question: "What does Ethan hope to become?", options: ["A teacher like her", "A doctor", "A singer", "A pilot"], answerIndex: 0, explanation: "그런 선생님이 되고 싶다고 했습니다." },
     ],
@@ -28,7 +28,7 @@ export const readingPassages13: ReadingPassage[] = [
     koreanSummary: "Olivia은 열 살 때 Ethan에게 goldfish를 선물받아 Bella이라 이름 짓고 마당에 집을 만들어줬다. 방과 후 the bookstore에서 놀아주며 늘 따라다녔는데, 작년 겨울 아프다 죽어지금도 사진을 간직하며 보고 싶어한다.",
     questions: [
       { id: 'r183-q1', question: "What did Olivia receive as a birthday gift?", options: ["A goldfish", "A bicycle", "A book", "A game"], answerIndex: 0, explanation: "goldfish를 선물받았다고 했습니다." },
-      { id: 'r183-q2', question: "What was the pet's name?", options: ["Bella", "Coco", "Bella", "Max"], answerIndex: 0, explanation: "이름은 Bella였습니다." },
+      { id: 'r183-q2', question: "What was the pet's name?", options: ["Bella", "Coco", "Luna", "Max"], answerIndex: 0, explanation: "이름은 Bella였습니다." },
       { id: 'r183-q3', question: "Why does Olivia keep the photos?", options: ["Because Olivia still misses the pet", "Because the photos are beautiful", "Because friends asked", "Because of homework"], answerIndex: 0, explanation: "아직도 보고 싶어서 사진을 간직한다고 했습니다." },
     ],
   },
@@ -178,7 +178,7 @@ export const readingPassages13: ReadingPassage[] = [
     koreanSummary: "Noah은 열 살 때 Olivia에게 parrot를 선물받아 Max이라 이름 짓고 마당에 집을 만들어줬다. 방과 후 the library에서 놀아주며 늘 따라다녔는데, 작년 겨울 아프다 죽어지금도 사진을 간직하며 보고 싶어한다.",
     questions: [
       { id: 'r198-q1', question: "What did Noah receive as a birthday gift?", options: ["A parrot", "A bicycle", "A book", "A game"], answerIndex: 0, explanation: "parrot를 선물받았다고 했습니다." },
-      { id: 'r198-q2', question: "What was the pet's name?", options: ["Max", "Coco", "Bella", "Max"], answerIndex: 0, explanation: "이름은 Max였습니다." },
+      { id: 'r198-q2', question: "What was the pet's name?", options: ["Max", "Coco", "Bella", "Luna"], answerIndex: 0, explanation: "이름은 Max였습니다." },
       { id: 'r198-q3', question: "Why does Noah keep the photos?", options: ["Because Noah still misses the pet", "Because the photos are beautiful", "Because friends asked", "Because of homework"], answerIndex: 0, explanation: "아직도 보고 싶어서 사진을 간직한다고 했습니다." },
     ],
   },

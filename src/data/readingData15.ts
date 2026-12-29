@@ -7,7 +7,7 @@ export const readingPassages15: ReadingPassage[] = [
     passage: `Daniel visited Paris last summer with Sophia's family. They stayed in a small hotel near the city center. Every morning, they walked around and took photos of old buildings. On the last day, they ate kimchi stew at a famous local restaurant. Daniel said Paris was the most beautiful city Daniel had ever seen.`,
     koreanSummary: "Daniel은 작년 summer에 가족과 Paris를 여행했고, 매일 오래된 건물을 보며 사진을 찍었으며 마지막 날 유명한 식당에서 kimchi stew를 먹었다. Paris가 가장 아름다운 도시였다고 했다.",
     questions: [
-      { id: 'r241-q1', question: "Where did Daniel go last summer?", options: ["Paris", "Busan", "Paris", "Tokyo"], answerIndex: 0, explanation: "Paris에 갔다고 했습니다." },
+      { id: 'r241-q1', question: "Where did Daniel go last summer?", options: ["Paris", "Busan", "Seoul", "Tokyo"], answerIndex: 0, explanation: "Paris에 갔다고 했습니다." },
       { id: 'r241-q2', question: "What did they do every morning?", options: ["Walked around and took photos", "Slept late", "Went shopping", "Played games"], answerIndex: 0, explanation: "매일 아침 산책하며 사진을 찍었다고 했습니다." },
       { id: 'r241-q3', question: "What did they eat on the last day?", options: ["kimchi stew", "Pizza", "Salad", "Soup"], answerIndex: 0, explanation: "마지막 날 kimchi stew를 먹었다고 했습니다." },
     ],
@@ -147,7 +147,7 @@ export const readingPassages15: ReadingPassage[] = [
     passage: `Last spring, Ryan decided to try a new hobby: cooking. At first, Ryan was not very good at it, but Ryan practiced every weekend. Soon, Ryan became much better and started to enjoy it a lot. Now Ryan spends every Saturday at the park doing cooking. Ryan says the hobby helped Ryan meet many new friends.`,
     koreanSummary: "Ryan은 작년 spring에 cooking를 시작해 처음엔 서툴렀지만 꾸준히 연습해 능숙해졌고, 지금은 토요일마다 the park에서 즐기며 새 친구들도 사귀었다.",
     questions: [
-      { id: 'r255-q1', question: "What new hobby did Ryan start?", options: ["cooking", "cooking", "swimming", "gaming"], answerIndex: 0, explanation: "지문에서 Ryan이 cooking를 시작했다고 했습니다." },
+      { id: 'r255-q1', question: "What new hobby did Ryan start?", options: ["cooking", "reading", "swimming", "gaming"], answerIndex: 0, explanation: "지문에서 Ryan이 cooking를 시작했다고 했습니다." },
       { id: 'r255-q2', question: "When does Ryan practice the hobby now?", options: ["Every weekday", "Every Saturday", "Every Sunday", "Every month"], answerIndex: 1, explanation: "토요일마다 연습한다고 했습니다." },
       { id: 'r255-q3', question: "What did the hobby help Ryan do?", options: ["Meet new friends", "Earn money", "Travel abroad", "Cook dinner"], answerIndex: 0, explanation: "새 친구를 사귀는 데 도움이 됐다고 했습니다." },
     ],
@@ -157,7 +157,7 @@ export const readingPassages15: ReadingPassage[] = [
     passage: `Liam visited Paris last autumn with Minjun's family. They stayed in a small hotel near the city center. Every morning, they walked around and took photos of old buildings. On the last day, they ate dumplings at a famous local restaurant. Liam said Paris was the most beautiful city Liam had ever seen.`,
     koreanSummary: "Liam은 작년 autumn에 가족과 Paris를 여행했고, 매일 오래된 건물을 보며 사진을 찍었으며 마지막 날 유명한 식당에서 dumplings를 먹었다. Paris가 가장 아름다운 도시였다고 했다.",
     questions: [
-      { id: 'r256-q1', question: "Where did Liam go last autumn?", options: ["Paris", "Busan", "Paris", "Tokyo"], answerIndex: 0, explanation: "Paris에 갔다고 했습니다." },
+      { id: 'r256-q1', question: "Where did Liam go last autumn?", options: ["Paris", "Busan", "Seoul", "Tokyo"], answerIndex: 0, explanation: "Paris에 갔다고 했습니다." },
       { id: 'r256-q2', question: "What did they do every morning?", options: ["Walked around and took photos", "Slept late", "Went shopping", "Played games"], answerIndex: 0, explanation: "매일 아침 산책하며 사진을 찍었다고 했습니다." },
       { id: 'r256-q3', question: "What did they eat on the last day?", options: ["dumplings", "Pizza", "Salad", "Soup"], answerIndex: 0, explanation: "마지막 날 dumplings를 먹었다고 했습니다." },
     ],

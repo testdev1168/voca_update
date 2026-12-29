@@ -41,14 +41,27 @@ export const OpicView: React.FC<OpicViewProps> = ({ onSpeak, isPlaying, playingT
 
   const { isRecording, elapsedSec, recordings, startRecording, stopRecording, deleteRecording } = useRecorder();
 
-  const memorizedIds = useMemo(() => {
+  const [memorizedIds, setMemorizedIds] = useState<Set<string>>(() => {
     try {
       const saved = localStorage.getItem(MEMORIZED_KEY);
       return new Set<string>(saved ? JSON.parse(saved) : []);
     } catch {
       return new Set<string>();
     }
-  }, [expandedId]); // expanded 토글 시재계산되도록
+  });
+
+  useEffect(() => {
+    try { localStorage.setItem(MEMORIZED_KEY, JSON.stringify([...memorizedIds])); } catch {}
+  }, [memorizedIds]);
+
+  const toggleMemorized = (id: string) => {
+    setMemorizedIds((previous) => {
+      const next = new Set(previous);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
 
   const filtered = useMemo(() => {
     return opicQuestions.filter((q) => {
@@ -216,13 +229,15 @@ export const OpicView: React.FC<OpicViewProps> = ({ onSpeak, isPlaying, playingT
             question={q}
             isExpanded={expandedId === q.id}
             onToggleExpand={() => setExpandedId(expandedId === q.id ? null : q.id)}
+            isMemorized={memorizedIds.has(q.id)}
+            onToggleMemorized={() => toggleMemorized(q.id)}
             onSpeak={onSpeak}
             isPlaying={isPlaying}
             playingText={playingText}
             isRecording={isRecording}
             elapsedSec={elapsedSec}
             recordings={recordings}
-            onStartRecording={() => startRecording()}
+            onStartRecording={() => startRecording(q.id)}
             onStopRecording={stopRecording}
             onDeleteRecording={deleteRecording}
           />

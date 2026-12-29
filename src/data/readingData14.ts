@@ -157,7 +157,7 @@ export const readingPassages14: ReadingPassage[] = [
     passage: `Olivia visited Paris last spring with Ava's family. They stayed in a small hotel near the city center. Every morning, they walked around and took photos of old buildings. On the last day, they ate dumplings at a famous local restaurant. Olivia said Paris was the most beautiful city Olivia had ever seen.`,
     koreanSummary: "Olivia은 작년 spring에 가족과 Paris를 여행했고, 매일 오래된 건물을 보며 사진을 찍었으며 마지막 날 유명한 식당에서 dumplings를 먹었다. Paris가 가장 아름다운 도시였다고 했다.",
     questions: [
-      { id: 'r226-q1', question: "Where did Olivia go last spring?", options: ["Paris", "Busan", "Paris", "Tokyo"], answerIndex: 0, explanation: "Paris에 갔다고 했습니다." },
+      { id: 'r226-q1', question: "Where did Olivia go last spring?", options: ["Paris", "Busan", "Seoul", "Tokyo"], answerIndex: 0, explanation: "Paris에 갔다고 했습니다." },
       { id: 'r226-q2', question: "What did they do every morning?", options: ["Walked around and took photos", "Slept late", "Went shopping", "Played games"], answerIndex: 0, explanation: "매일 아침 산책하며 사진을 찍었다고 했습니다." },
       { id: 'r226-q3', question: "What did they eat on the last day?", options: ["dumplings", "Pizza", "Salad", "Soup"], answerIndex: 0, explanation: "마지막 날 dumplings를 먹었다고 했습니다." },
     ],
@@ -167,7 +167,7 @@ export const readingPassages14: ReadingPassage[] = [
     passage: `Isabella still remembers Ethan, a English teacher from middle school. The teacher was strict but always kind and patient with every student. She explained difficult topics in simple ways and never gave up on anyone. Thanks to her, Isabella developed a love for English. Last year, Isabella visited the school and thanked the teacher in person. Isabella hopes to become a teacher like her someday.`,
     koreanSummary: "Isabella은 중학교 English 선생님 Ethan를 기억한다. 엄격했지만 친절하고 인내심이 있었고, 어려운 내용을 쉽게 설명해 Isabella가 과목을 좋아하게 됐으며, 작년 직접 찾아가 감사 인사를 드렸고 언젠가그런 선생님이 되고 싶다고 한다.",
     questions: [
-      { id: 'r227-q1', question: "What subject did the teacher teach?", options: ["English", "Math", "English", "Music"], answerIndex: 0, explanation: "English 선생님이었다고 했습니다." },
+      { id: 'r227-q1', question: "What subject did the teacher teach?", options: ["English", "Math", "Science", "Music"], answerIndex: 0, explanation: "English 선생님이었다고 했습니다." },
       { id: 'r227-q2', question: "Why does Isabella remember the teacher?", options: ["She was kind, patient, and explained things simply", "She was very strict", "She gave a lot of homework", "She was famous"], answerIndex: 0, explanation: "친절하고 인내심 있으며 쉽게 설명해줬기 때문입니다." },
       { id: 'r227-q3', question: "What does Isabella hope to become?", options: ["A teacher like her", "A doctor", "A singer", "A pilot"], answerIndex: 0, explanation: "그런 선생님이 되고 싶다고 했습니다." },
     ],
@@ -178,7 +178,7 @@ export const readingPassages14: ReadingPassage[] = [
     koreanSummary: "Minjun은 열 살 때 Ethan에게 goldfish를 선물받아 Max이라 이름 짓고 마당에 집을 만들어줬다. 방과 후 the market에서 놀아주며 늘 따라다녔는데, 작년 겨울 아프다 죽어지금도 사진을 간직하며 보고 싶어한다.",
     questions: [
       { id: 'r228-q1', question: "What did Minjun receive as a birthday gift?", options: ["A goldfish", "A bicycle", "A book", "A game"], answerIndex: 0, explanation: "goldfish를 선물받았다고 했습니다." },
-      { id: 'r228-q2', question: "What was the pet's name?", options: ["Max", "Coco", "Bella", "Max"], answerIndex: 0, explanation: "이름은 Max였습니다." },
+      { id: 'r228-q2', question: "What was the pet's name?", options: ["Max", "Coco", "Bella", "Luna"], answerIndex: 0, explanation: "이름은 Max였습니다." },
       { id: 'r228-q3', question: "Why does Minjun keep the photos?", options: ["Because Minjun still misses the pet", "Because the photos are beautiful", "Because friends asked", "Because of homework"], answerIndex: 0, explanation: "아직도 보고 싶어서 사진을 간직한다고 했습니다." },
     ],
   },

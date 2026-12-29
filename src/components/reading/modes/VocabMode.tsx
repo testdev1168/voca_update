@@ -2,7 +2,7 @@
 import React, { useState, useMemo } from 'react';
 import { ModeProps } from './types';
 import { BookMarked, Plus, Check, Volume2 } from 'lucide-react';
-import { vocabData } from '../../../data/vocabData';
+import { vocabData } from '../../../data/vocabCanonicalData';
 
 const SAVED_KEY = 'kang_reading_vocab';
 

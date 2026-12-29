@@ -1,5 +1,5 @@
 // 오픽 질문 카드:질문 + 모범답안(기본/심화) + 핵심표현 + 녹음 + 외운 체크
-import React, { useState } from 'react';
+import React from 'react';
 import { OpicQuestion } from '../../types';
 import { Recording } from '../../hooks/useRecorder';
 import { Mic, Square, Trash2, Volume2, CheckCircle2, Lightbulb, BadgeCheck } from 'lucide-react';
@@ -8,6 +8,8 @@ interface OpicQuestionCardProps {
   question: OpicQuestion;
   isExpanded: boolean;
   onToggleExpand: () => void;
+  isMemorized: boolean;
+  onToggleMemorized: () => void;
   onSpeak: (text: string) => void;
   isPlaying: boolean;
   playingText?: string | null;
@@ -19,8 +21,6 @@ interface OpicQuestionCardProps {
   onDeleteRecording: (id: string) => void;
 }
 
-const MEMORIZED_KEY = 'kang_opic_memorized';
-
 function formatTime(sec: number): string {
   const m = Math.floor(sec / 60);
   const s = sec % 60;
@@ -31,6 +31,8 @@ export const OpicQuestionCard: React.FC<OpicQuestionCardProps> = ({
   question,
   isExpanded,
   onToggleExpand,
+  isMemorized,
+  onToggleMemorized,
   onSpeak,
   isPlaying,
   playingText = null,
@@ -41,28 +43,7 @@ export const OpicQuestionCard: React.FC<OpicQuestionCardProps> = ({
   onStopRecording,
   onDeleteRecording,
 }) => {
-  const [memorized, setMemorized] = useState<boolean>(() => {
-    try {
-      const saved = localStorage.getItem(MEMORIZED_KEY);
-      const arr: string[] = saved ? JSON.parse(saved) : [];
-      return arr.includes(question.id);
-    } catch {
-      return false;
-    }
-  });
-
-  const toggleMemorized = () => {
-    setMemorized((prev) => {
-      const next = !prev;
-      try {
-        const saved = localStorage.getItem(MEMORIZED_KEY);
-        const arr: string[] = saved ? JSON.parse(saved) : [];
-        const updated = next ? [...arr, question.id] : arr.filter((id) => id !== question.id);
-        localStorage.setItem(MEMORIZED_KEY, JSON.stringify(updated));
-      } catch { /* ignore */ }
-      return next;
-    });
-  };
+  const questionRecordings = recordings.filter((recording) => recording.questionId === question.id);
 
   return (
     <div className={`rounded-3xl border bg-surface shadow-2xs overflow-hidden transition-colors ${isExpanded ? 'border-brand-line' : 'border-line'}`}>
@@ -78,7 +59,7 @@ export const OpicQuestionCard: React.FC<OpicQuestionCardProps> = ({
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
             <span className="text-[10px] font-bold text-faint bg-subtle px-2 py-0.5 rounded-full">{question.category}</span>
-            {memorized && <CheckCircle2 className="w-4 h-4 text-success" />}
+            {isMemorized && <CheckCircle2 className="w-4 h-4 text-success" />}
           </div>
         </div>
       </button>
@@ -151,9 +132,9 @@ export const OpicQuestionCard: React.FC<OpicQuestionCardProps> = ({
                 {isRecording ? `녹음 중지 (${formatTime(elapsedSec)})` : '녹음 시작'}
               </button>
             </div>
-            {recordings.length > 0 && (
+            {questionRecordings.length > 0 && (
               <div className="mt-3 space-y-1.5">
-                {recordings.slice(0, 5).map((rec) => (
+                {questionRecordings.slice(0, 5).map((rec) => (
                   <div key={rec.id} className="flex items-center gap-2 bg-surface border border-line rounded-xl px-3 py-2">
                     <audio src={rec.blobUrl} controls className="flex-1 h-8" />
                     <span className="text-[10px] font-bold text-faint whitespace-nowrap">{formatTime(rec.durationSec)}</span>
@@ -172,15 +153,15 @@ export const OpicQuestionCard: React.FC<OpicQuestionCardProps> = ({
 
           {/* 외운 체크 */}
           <button
-            onClick={toggleMemorized}
+            onClick={onToggleMemorized}
             className={`w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
-              memorized
+              isMemorized
                 ? 'bg-success-soft text-success border border-success-line'
                 : 'bg-surface border border-line text-muted hover:border-success-line hover:text-success'
             }`}
           >
-            {memorized ? <CheckCircle2 className="w-4 h-4" /> : <BadgeCheck className="w-4 h-4" />}
-            {memorized ? '외운 질문으로 표시됨 (클릭 시 해제)' : '이 질문 답변 외웠음 표시'}
+            {isMemorized ? <CheckCircle2 className="w-4 h-4" /> : <BadgeCheck className="w-4 h-4" />}
+            {isMemorized ? '외운 질문으로 표시됨 (클릭 시 해제)' : '이 질문 답변 외웠음 표시'}
           </button>
         </div>
       )}

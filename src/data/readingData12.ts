@@ -7,7 +7,7 @@ export const readingPassages12: ReadingPassage[] = [
     passage: `Isabella visited Busan last autumn with Logan's family. They stayed in a small hotel near the city center. Every morning, they walked around and took photos of old buildings. On the last day, they ate fried chicken at a famous local restaurant. Isabella said Busan was the most beautiful city Isabella had ever seen.`,
     koreanSummary: "Isabella은 작년 autumn에 가족과 Busan를 여행했고, 매일 오래된 건물을 보며 사진을 찍었으며 마지막 날 유명한 식당에서 fried chicken를 먹었다. Busan가 가장 아름다운 도시였다고 했다.",
     questions: [
-      { id: 'r151-q1', question: "Where did Isabella go last autumn?", options: ["Busan", "Busan", "Paris", "Tokyo"], answerIndex: 0, explanation: "Busan에 갔다고 했습니다." },
+      { id: 'r151-q1', question: "Where did Isabella go last autumn?", options: ["Busan", "Seoul", "Paris", "Tokyo"], answerIndex: 0, explanation: "Busan에 갔다고 했습니다." },
       { id: 'r151-q2', question: "What did they do every morning?", options: ["Walked around and took photos", "Slept late", "Went shopping", "Played games"], answerIndex: 0, explanation: "매일 아침 산책하며 사진을 찍었다고 했습니다." },
       { id: 'r151-q3', question: "What did they eat on the last day?", options: ["fried chicken", "Pizza", "Salad", "Soup"], answerIndex: 0, explanation: "마지막 날 fried chicken를 먹었다고 했습니다." },
     ],
@@ -17,7 +17,7 @@ export const readingPassages12: ReadingPassage[] = [
     passage: `Yuna still remembers Isabella, a English teacher from middle school. The teacher was strict but always kind and patient with every student. She explained difficult topics in simple ways and never gave up on anyone. Thanks to her, Yuna developed a love for English. Last year, Yuna visited the school and thanked the teacher in person. Yuna hopes to become a teacher like her someday.`,
     koreanSummary: "Yuna은 중학교 English 선생님 Isabella를 기억한다. 엄격했지만 친절하고 인내심이 있었고, 어려운 내용을 쉽게 설명해 Yuna가 과목을 좋아하게 됐으며, 작년 직접 찾아가 감사 인사를 드렸고 언젠가그런 선생님이 되고 싶다고 한다.",
     questions: [
-      { id: 'r152-q1', question: "What subject did the teacher teach?", options: ["English", "Math", "English", "Music"], answerIndex: 0, explanation: "English 선생님이었다고 했습니다." },
+      { id: 'r152-q1', question: "What subject did the teacher teach?", options: ["English", "Math", "Science", "Music"], answerIndex: 0, explanation: "English 선생님이었다고 했습니다." },
       { id: 'r152-q2', question: "Why does Yuna remember the teacher?", options: ["She was kind, patient, and explained things simply", "She was very strict", "She gave a lot of homework", "She was famous"], answerIndex: 0, explanation: "친절하고 인내심 있으며 쉽게 설명해줬기 때문입니다." },
       { id: 'r152-q3', question: "What does Yuna hope to become?", options: ["A teacher like her", "A doctor", "A singer", "A pilot"], answerIndex: 0, explanation: "그런 선생님이 되고 싶다고 했습니다." },
     ],
@@ -28,7 +28,7 @@ export const readingPassages12: ReadingPassage[] = [
     koreanSummary: "Lucas은 열 살 때 Sora에게 hamster를 선물받아 Bella이라 이름 짓고 마당에 집을 만들어줬다. 방과 후 the mountain에서 놀아주며 늘 따라다녔는데, 작년 겨울 아프다 죽어지금도 사진을 간직하며 보고 싶어한다.",
     questions: [
       { id: 'r153-q1', question: "What did Lucas receive as a birthday gift?", options: ["A hamster", "A bicycle", "A book", "A game"], answerIndex: 0, explanation: "hamster를 선물받았다고 했습니다." },
-      { id: 'r153-q2', question: "What was the pet's name?", options: ["Bella", "Coco", "Bella", "Max"], answerIndex: 0, explanation: "이름은 Bella였습니다." },
+      { id: 'r153-q2', question: "What was the pet's name?", options: ["Bella", "Coco", "Luna", "Max"], answerIndex: 0, explanation: "이름은 Bella였습니다." },
       { id: 'r153-q3', question: "Why does Lucas keep the photos?", options: ["Because Lucas still misses the pet", "Because the photos are beautiful", "Because friends asked", "Because of homework"], answerIndex: 0, explanation: "아직도 보고 싶어서 사진을 간직한다고 했습니다." },
     ],
   },
@@ -147,7 +147,7 @@ export const readingPassages12: ReadingPassage[] = [
     passage: `Last summer, Minjun decided to try a new hobby: swimming. At first, Minjun was not very good at it, but Minjun practiced every weekend. Soon, Minjun became much better and started to enjoy it a lot. Now Minjun spends every Saturday at the park doing swimming. Minjun says the hobby helped Minjun meet many new friends.`,
     koreanSummary: "Minjun은 작년 summer에 swimming를 시작해 처음엔 서툴렀지만 꾸준히 연습해 능숙해졌고, 지금은 토요일마다 the park에서 즐기며 새 친구들도 사귀었다.",
     questions: [
-      { id: 'r165-q1', question: "What new hobby did Minjun start?", options: ["swimming", "cooking", "swimming", "gaming"], answerIndex: 0, explanation: "지문에서 Minjun이 swimming를 시작했다고 했습니다." },
+      { id: 'r165-q1', question: "What new hobby did Minjun start?", options: ["swimming", "cooking", "reading", "gaming"], answerIndex: 0, explanation: "지문에서 Minjun이 swimming를 시작했다고 했습니다." },
       { id: 'r165-q2', question: "When does Minjun practice the hobby now?", options: ["Every weekday", "Every Saturday", "Every Sunday", "Every month"], answerIndex: 1, explanation: "토요일마다 연습한다고 했습니다." },
       { id: 'r165-q3', question: "What did the hobby help Minjun do?", options: ["Meet new friends", "Earn money", "Travel abroad", "Cook dinner"], answerIndex: 0, explanation: "새 친구를 사귀는 데 도움이 됐다고 했습니다." },
     ],
@@ -178,7 +178,7 @@ export const readingPassages12: ReadingPassage[] = [
     koreanSummary: "Ryan은 열 살 때 Emma에게 turtle를 선물받아 Coco이라 이름 짓고 마당에 집을 만들어줬다. 방과 후 the bookstore에서 놀아주며 늘 따라다녔는데, 작년 겨울 아프다 죽어지금도 사진을 간직하며 보고 싶어한다.",
     questions: [
       { id: 'r168-q1', question: "What did Ryan receive as a birthday gift?", options: ["A turtle", "A bicycle", "A book", "A game"], answerIndex: 0, explanation: "turtle를 선물받았다고 했습니다." },
-      { id: 'r168-q2', question: "What was the pet's name?", options: ["Coco", "Coco", "Bella", "Max"], answerIndex: 0, explanation: "이름은 Coco였습니다." },
+      { id: 'r168-q2', question: "What was the pet's name?", options: ["Coco", "Luna", "Bella", "Max"], answerIndex: 0, explanation: "이름은 Coco였습니다." },
       { id: 'r168-q3', question: "Why does Ryan keep the photos?", options: ["Because Ryan still misses the pet", "Because the photos are beautiful", "Because friends asked", "Because of homework"], answerIndex: 0, explanation: "아직도 보고 싶어서 사진을 간직한다고 했습니다." },
     ],
   },

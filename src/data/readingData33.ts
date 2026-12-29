@@ -118,7 +118,7 @@ export const readingPassages33: ReadingPassage[] = [
         "Teacher",
         "Chef",
         "Doctor",
-        "Chef"
+        "Engineer"
       ],
       "answerIndex": 1,
       "explanation": "\"works as a chef\"이라고 나옵니다."

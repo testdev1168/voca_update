@@ -87,7 +87,7 @@ export const readingPassages22: ReadingPassage[] = [
     passage: `Sophia's birthday was last Friday, and Mia planned a surprise. Mia invited all of Sophia's friends to the beach secretly. When Sophia arrived, everyone shouted "Happy Birthday!" There was a big cake with 100 candles. Sophia was so surprised that Sophia could not speak for a minute. Later, Sophia said it was the happiest birthday ever. Everyone in the neighborhood knows about this story now. Even now, Mia smiles whenever Mia remembers that winter. Mia likes to tell this story to friends who visit the beach. Sophia often says it changed Sophia's life in a small but important way.`,
     koreanSummary: "지난 금요일 Sophia의 생일에 Mia이 깜짝 파티를 계획해 the beach에 친구들을 비밀리에 초대했다. 도착하자 모두 \"생일 축하해!\"라고 외쳤고 100개의 양초가 꽂힌 큰 케이크가 있었다. 너무 놀라 한동안 말이 없었고, 가장한 생일이었다고 했다.",
     questions: [
-      { id: 'r429-q1', question: "Where did the surprise party take place?", options: ["At the beach", "At school", "At the beach", "Online"], answerIndex: 0, explanation: "the beach에서 열렸다고 했습니다." },
+      { id: 'r429-q1', question: "Where did the surprise party take place?", options: ["At the beach", "At school", "At the park", "Online"], answerIndex: 0, explanation: "the beach에서 열렸다고 했습니다." },
       { id: 'r429-q2', question: "How many candles were on the cake?", options: ["100", "Ten", "Five", "One"], answerIndex: 0, explanation: "양초는 100개였습니다." },
       { id: 'r429-q3', question: "How did Sophia feel?", options: ["Very surprised and happy", "Angry", "Sleepy", "Bored"], answerIndex: 0, explanation: "너무 놀라 말이 없었고했다고 했습니다." },
     ],
@@ -147,7 +147,7 @@ export const readingPassages22: ReadingPassage[] = [
     passage: `Last spring, Sophia decided to try a new hobby: swimming. At first, Sophia was not very good at it, but Sophia practiced every weekend. Soon, Sophia became much better and started to enjoy it a lot. Now Sophia spends every Saturday at the cafe doing swimming. Sophia says the hobby helped Sophia meet many new friends. Everyone in the neighborhood knows about this story now. Experts say stories like this one help people understand each other better. Even now, Sophia smiles whenever Sophia remembers that spring. Sophia likes to tell this story to friends who visit the cafe.`,
     koreanSummary: "Sophia은 작년 spring에 swimming를 시작해 처음엔 서툴렀지만 꾸준히 연습해 능숙해졌고, 지금은 토요일마다 the cafe에서 즐기며 새 친구들도 사귀었다.",
     questions: [
-      { id: 'r435-q1', question: "What new hobby did Sophia start?", options: ["swimming", "cooking", "swimming", "gaming"], answerIndex: 0, explanation: "지문에서 Sophia이 swimming를 시작했다고 했습니다." },
+      { id: 'r435-q1', question: "What new hobby did Sophia start?", options: ["swimming", "cooking", "reading", "gaming"], answerIndex: 0, explanation: "지문에서 Sophia이 swimming를 시작했다고 했습니다." },
       { id: 'r435-q2', question: "When does Sophia practice the hobby now?", options: ["Every weekday", "Every Saturday", "Every Sunday", "Every month"], answerIndex: 1, explanation: "토요일마다 연습한다고 했습니다." },
       { id: 'r435-q3', question: "What did the hobby help Sophia do?", options: ["Meet new friends", "Earn money", "Travel abroad", "Cook dinner"], answerIndex: 0, explanation: "새 친구를 사귀는 데 도움이 됐다고 했습니다." },
     ],
@@ -178,7 +178,7 @@ export const readingPassages22: ReadingPassage[] = [
     koreanSummary: "Logan은 열 살 때 Minjun에게 horse를 선물받아 Max이라 이름 짓고 마당에 집을 만들어줬다. 방과 후 the beach에서 놀아주며 늘 따라다녔는데, 작년 겨울 아프다 죽어지금도 사진을 간직하며 보고 싶어한다.",
     questions: [
       { id: 'r438-q1', question: "What did Logan receive as a birthday gift?", options: ["A horse", "A bicycle", "A book", "A game"], answerIndex: 0, explanation: "horse를 선물받았다고 했습니다." },
-      { id: 'r438-q2', question: "What was the pet's name?", options: ["Max", "Coco", "Bella", "Max"], answerIndex: 0, explanation: "이름은 Max였습니다." },
+      { id: 'r438-q2', question: "What was the pet's name?", options: ["Max", "Coco", "Bella", "Luna"], answerIndex: 0, explanation: "이름은 Max였습니다." },
       { id: 'r438-q3', question: "Why does Logan keep the photos?", options: ["Because Logan still misses the pet", "Because the photos are beautiful", "Because friends asked", "Because of homework"], answerIndex: 0, explanation: "아직도 보고 싶어서 사진을 간직한다고 했습니다." },
     ],
   },
@@ -237,7 +237,7 @@ export const readingPassages22: ReadingPassage[] = [
     passage: `Ethan's birthday was last Friday, and Chloe planned a surprise. Chloe invited all of Ethan's friends to the beach secretly. When Ethan arrived, everyone shouted "Happy Birthday!" There was a big cake with 10 candles. Ethan was so surprised that Ethan could not speak for a minute. Later, Ethan said it was the happiest birthday ever. Visitors to Berlin can still see the place where it happened. If you ever visit Berlin, Chloe recommends going there first. The lesson Chloe learned that day is still important to Chloe today. Chloe likes to tell this story to friends who visit the beach.`,
     koreanSummary: "지난 금요일 Ethan의 생일에 Chloe이 깜짝 파티를 계획해 the beach에 친구들을 비밀리에 초대했다. 도착하자 모두 \"생일 축하해!\"라고 외쳤고 10개의 양초가 꽂힌 큰 케이크가 있었다. 너무 놀라 한동안 말이 없었고, 가장한 생일이었다고 했다.",
     questions: [
-      { id: 'r444-q1', question: "Where did the surprise party take place?", options: ["At the beach", "At school", "At the beach", "Online"], answerIndex: 0, explanation: "the beach에서 열렸다고 했습니다." },
+      { id: 'r444-q1', question: "Where did the surprise party take place?", options: ["At the beach", "At school", "At the park", "Online"], answerIndex: 0, explanation: "the beach에서 열렸다고 했습니다." },
       { id: 'r444-q2', question: "How many candles were on the cake?", options: ["10", "Ten", "Five", "One"], answerIndex: 0, explanation: "양초는 10개였습니다." },
       { id: 'r444-q3', question: "How did Ethan feel?", options: ["Very surprised and happy", "Angry", "Sleepy", "Bored"], answerIndex: 0, explanation: "너무 놀라 말이 없었고했다고 했습니다." },
     ],

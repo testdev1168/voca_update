@@ -7,7 +7,7 @@ export const readingPassages19: ReadingPassage[] = [
     passage: `Emma visited Paris last spring with Mason's family. They stayed in a small hotel near the city center. Every morning, they walked around and took photos of old buildings. On the last day, they ate kimchi stew at a famous local restaurant. Emma said Paris was the most beautiful city Emma had ever seen. Everyone in the neighborhood knows about this story now. The lesson Emma learned that day is still important to Emma today. Experts say stories like this one help people understand each other better. Emma likes to tell this story to friends who visit the park.`,
     koreanSummary: "Emma은 작년 spring에 가족과 Paris를 여행했고, 매일 오래된 건물을 보며 사진을 찍었으며 마지막 날 유명한 식당에서 kimchi stew를 먹었다. Paris가 가장 아름다운 도시였다고 했다.",
     questions: [
-      { id: 'r331-q1', question: "Where did Emma go last spring?", options: ["Paris", "Busan", "Paris", "Tokyo"], answerIndex: 0, explanation: "Paris에 갔다고 했습니다." },
+      { id: 'r331-q1', question: "Where did Emma go last spring?", options: ["Paris", "Busan", "Seoul", "Tokyo"], answerIndex: 0, explanation: "Paris에 갔다고 했습니다." },
       { id: 'r331-q2', question: "What did they do every morning?", options: ["Walked around and took photos", "Slept late", "Went shopping", "Played games"], answerIndex: 0, explanation: "매일 아침 산책하며 사진을 찍었다고 했습니다." },
       { id: 'r331-q3', question: "What did they eat on the last day?", options: ["kimchi stew", "Pizza", "Salad", "Soup"], answerIndex: 0, explanation: "마지막 날 kimchi stew를 먹었다고 했습니다." },
     ],
@@ -28,7 +28,7 @@ export const readingPassages19: ReadingPassage[] = [
     koreanSummary: "Liam은 열 살 때 Ryan에게 dog를 선물받아 Coco이라 이름 짓고 마당에 집을 만들어줬다. 방과 후 the mountain에서 놀아주며 늘 따라다녔는데, 작년 겨울 아프다 죽어지금도 사진을 간직하며 보고 싶어한다.",
     questions: [
       { id: 'r333-q1', question: "What did Liam receive as a birthday gift?", options: ["A dog", "A bicycle", "A book", "A game"], answerIndex: 0, explanation: "dog를 선물받았다고 했습니다." },
-      { id: 'r333-q2', question: "What was the pet's name?", options: ["Coco", "Coco", "Bella", "Max"], answerIndex: 0, explanation: "이름은 Coco였습니다." },
+      { id: 'r333-q2', question: "What was the pet's name?", options: ["Coco", "Luna", "Bella", "Max"], answerIndex: 0, explanation: "이름은 Coco였습니다." },
       { id: 'r333-q3', question: "Why does Liam keep the photos?", options: ["Because Liam still misses the pet", "Because the photos are beautiful", "Because friends asked", "Because of homework"], answerIndex: 0, explanation: "아직도 보고 싶어서 사진을 간직한다고 했습니다." },
     ],
   },
@@ -157,7 +157,7 @@ export const readingPassages19: ReadingPassage[] = [
     passage: `Mason visited Paris last autumn with Mia's family. They stayed in a small hotel near the city center. Every morning, they walked around and took photos of old buildings. On the last day, they ate sandwiches at a famous local restaurant. Mason said Paris was the most beautiful city Mason had ever seen. Mia often says it changed Mia's life in a small but important way. Mason likes to tell this story to friends who visit the bookstore. Even now, Mason smiles whenever Mason remembers that autumn. The lesson Mason learned that day is still important to Mason today.`,
     koreanSummary: "Mason은 작년 autumn에 가족과 Paris를 여행했고, 매일 오래된 건물을 보며 사진을 찍었으며 마지막 날 유명한 식당에서 sandwiches를 먹었다. Paris가 가장 아름다운 도시였다고 했다.",
     questions: [
-      { id: 'r346-q1', question: "Where did Mason go last autumn?", options: ["Paris", "Busan", "Paris", "Tokyo"], answerIndex: 0, explanation: "Paris에 갔다고 했습니다." },
+      { id: 'r346-q1', question: "Where did Mason go last autumn?", options: ["Paris", "Busan", "Seoul", "Tokyo"], answerIndex: 0, explanation: "Paris에 갔다고 했습니다." },
       { id: 'r346-q2', question: "What did they do every morning?", options: ["Walked around and took photos", "Slept late", "Went shopping", "Played games"], answerIndex: 0, explanation: "매일 아침 산책하며 사진을 찍었다고 했습니다." },
       { id: 'r346-q3', question: "What did they eat on the last day?", options: ["sandwiches", "Pizza", "Salad", "Soup"], answerIndex: 0, explanation: "마지막 날 sandwiches를 먹었다고 했습니다." },
     ],
@@ -178,7 +178,7 @@ export const readingPassages19: ReadingPassage[] = [
     koreanSummary: "Daniel은 열 살 때 Mason에게 goldfish를 선물받아 Coco이라 이름 짓고 마당에 집을 만들어줬다. 방과 후 the library에서 놀아주며 늘 따라다녔는데, 작년 겨울 아프다 죽어지금도 사진을 간직하며 보고 싶어한다.",
     questions: [
       { id: 'r348-q1', question: "What did Daniel receive as a birthday gift?", options: ["A goldfish", "A bicycle", "A book", "A game"], answerIndex: 0, explanation: "goldfish를 선물받았다고 했습니다." },
-      { id: 'r348-q2', question: "What was the pet's name?", options: ["Coco", "Coco", "Bella", "Max"], answerIndex: 0, explanation: "이름은 Coco였습니다." },
+      { id: 'r348-q2', question: "What was the pet's name?", options: ["Coco", "Luna", "Bella", "Max"], answerIndex: 0, explanation: "이름은 Coco였습니다." },
       { id: 'r348-q3', question: "Why does Daniel keep the photos?", options: ["Because Daniel still misses the pet", "Because the photos are beautiful", "Because friends asked", "Because of homework"], answerIndex: 0, explanation: "아직도 보고 싶어서 사진을 간직한다고 했습니다." },
     ],
   },

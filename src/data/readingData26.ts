@@ -17,7 +17,7 @@ export const readingPassages26: ReadingPassage[] = [
     passage: `Logan still remembers Ava, a English teacher from middle school. The teacher was strict but always kind and patient with every student. She explained difficult topics in simple ways and never gave up on anyone. Thanks to her, Logan developed a love for English. Last year, Logan visited the school and thanked the teacher in person. Logan hopes to become a teacher like her someday. Ava often says it changed Ava's life in a small but important way. If you ever visit Toronto, Logan recommends going there first. Everyone in the neighborhood knows about this story now. Experts say stories like this one help people understand each other better.`,
     koreanSummary: "Logan은 중학교 English 선생님 Ava를 기억한다. 엄격했지만 친절하고 인내심이 있었고, 어려운 내용을 쉽게 설명해 Logan가 과목을 좋아하게 됐으며, 작년 직접 찾아가 감사 인사를 드렸고 언젠가그런 선생님이 되고 싶다고 한다.",
     questions: [
-      { id: 'r542-q1', question: "What subject did the teacher teach?", options: ["English", "Math", "English", "Music"], answerIndex: 0, explanation: "English 선생님이었다고 했습니다." },
+      { id: 'r542-q1', question: "What subject did the teacher teach?", options: ["English", "Math", "Science", "Music"], answerIndex: 0, explanation: "English 선생님이었다고 했습니다." },
       { id: 'r542-q2', question: "Why does Logan remember the teacher?", options: ["She was kind, patient, and explained things simply", "She was very strict", "She gave a lot of homework", "She was famous"], answerIndex: 0, explanation: "친절하고 인내심 있으며 쉽게 설명해줬기 때문입니다." },
       { id: 'r542-q3', question: "What does Logan hope to become?", options: ["A teacher like her", "A doctor", "A singer", "A pilot"], answerIndex: 0, explanation: "그런 선생님이 되고 싶다고 했습니다." },
     ],
@@ -28,7 +28,7 @@ export const readingPassages26: ReadingPassage[] = [
     koreanSummary: "Chloe은 열 살 때 Mia에게 turtle를 선물받아 Coco이라 이름 짓고 마당에 집을 만들어줬다. 방과 후 the market에서 놀아주며 늘 따라다녔는데, 작년 겨울 아프다 죽어지금도 사진을 간직하며 보고 싶어한다.",
     questions: [
       { id: 'r543-q1', question: "What did Chloe receive as a birthday gift?", options: ["A turtle", "A bicycle", "A book", "A game"], answerIndex: 0, explanation: "turtle를 선물받았다고 했습니다." },
-      { id: 'r543-q2', question: "What was the pet's name?", options: ["Coco", "Coco", "Bella", "Max"], answerIndex: 0, explanation: "이름은 Coco였습니다." },
+      { id: 'r543-q2', question: "What was the pet's name?", options: ["Coco", "Luna", "Bella", "Max"], answerIndex: 0, explanation: "이름은 Coco였습니다." },
       { id: 'r543-q3', question: "Why does Chloe keep the photos?", options: ["Because Chloe still misses the pet", "Because the photos are beautiful", "Because friends asked", "Because of homework"], answerIndex: 0, explanation: "아직도 보고 싶어서 사진을 간직한다고 했습니다." },
     ],
   },
@@ -147,7 +147,7 @@ export const readingPassages26: ReadingPassage[] = [
     passage: `Last summer, Jihun decided to try a new hobby: swimming. At first, Jihun was not very good at it, but Jihun practiced every weekend. Soon, Jihun became much better and started to enjoy it a lot. Now Jihun spends every Saturday at the museum doing swimming. Jihun says the hobby helped Jihun meet many new friends. If you ever visit Osaka, Jihun recommends going there first. The lesson Jihun learned that day is still important to Jihun today. Experts say stories like this one help people understand each other better. Jihun likes to tell this story to friends who visit the museum.`,
     koreanSummary: "Jihun은 작년 summer에 swimming를 시작해 처음엔 서툴렀지만 꾸준히 연습해 능숙해졌고, 지금은 토요일마다 the museum에서 즐기며 새 친구들도 사귀었다.",
     questions: [
-      { id: 'r555-q1', question: "What new hobby did Jihun start?", options: ["swimming", "cooking", "swimming", "gaming"], answerIndex: 0, explanation: "지문에서 Jihun이 swimming를 시작했다고 했습니다." },
+      { id: 'r555-q1', question: "What new hobby did Jihun start?", options: ["swimming", "cooking", "reading", "gaming"], answerIndex: 0, explanation: "지문에서 Jihun이 swimming를 시작했다고 했습니다." },
       { id: 'r555-q2', question: "When does Jihun practice the hobby now?", options: ["Every weekday", "Every Saturday", "Every Sunday", "Every month"], answerIndex: 1, explanation: "토요일마다 연습한다고 했습니다." },
       { id: 'r555-q3', question: "What did the hobby help Jihun do?", options: ["Meet new friends", "Earn money", "Travel abroad", "Cook dinner"], answerIndex: 0, explanation: "새 친구를 사귀는 데 도움이 됐다고 했습니다." },
     ],
@@ -178,7 +178,7 @@ export const readingPassages26: ReadingPassage[] = [
     koreanSummary: "Sophia은 열 살 때 Ava에게 rabbit를 선물받아 Coco이라 이름 짓고 마당에 집을 만들어줬다. 방과 후 the museum에서 놀아주며 늘 따라다녔는데, 작년 겨울 아프다 죽어지금도 사진을 간직하며 보고 싶어한다.",
     questions: [
       { id: 'r558-q1', question: "What did Sophia receive as a birthday gift?", options: ["A rabbit", "A bicycle", "A book", "A game"], answerIndex: 0, explanation: "rabbit를 선물받았다고 했습니다." },
-      { id: 'r558-q2', question: "What was the pet's name?", options: ["Coco", "Coco", "Bella", "Max"], answerIndex: 0, explanation: "이름은 Coco였습니다." },
+      { id: 'r558-q2', question: "What was the pet's name?", options: ["Coco", "Luna", "Bella", "Max"], answerIndex: 0, explanation: "이름은 Coco였습니다." },
       { id: 'r558-q3', question: "Why does Sophia keep the photos?", options: ["Because Sophia still misses the pet", "Because the photos are beautiful", "Because friends asked", "Because of homework"], answerIndex: 0, explanation: "아직도 보고 싶어서 사진을 간직한다고 했습니다." },
     ],
   },

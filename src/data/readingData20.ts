@@ -28,7 +28,7 @@ export const readingPassages20: ReadingPassage[] = [
     koreanSummary: "Liam은 열 살 때 Lucas에게 goldfish를 선물받아 Coco이라 이름 짓고 마당에 집을 만들어줬다. 방과 후 the market에서 놀아주며 늘 따라다녔는데, 작년 겨울 아프다 죽어지금도 사진을 간직하며 보고 싶어한다.",
     questions: [
       { id: 'r363-q1', question: "What did Liam receive as a birthday gift?", options: ["A goldfish", "A bicycle", "A book", "A game"], answerIndex: 0, explanation: "goldfish를 선물받았다고 했습니다." },
-      { id: 'r363-q2', question: "What was the pet's name?", options: ["Coco", "Coco", "Bella", "Max"], answerIndex: 0, explanation: "이름은 Coco였습니다." },
+      { id: 'r363-q2', question: "What was the pet's name?", options: ["Coco", "Luna", "Bella", "Max"], answerIndex: 0, explanation: "이름은 Coco였습니다." },
       { id: 'r363-q3', question: "Why does Liam keep the photos?", options: ["Because Liam still misses the pet", "Because the photos are beautiful", "Because friends asked", "Because of homework"], answerIndex: 0, explanation: "아직도 보고 싶어서 사진을 간직한다고 했습니다." },
     ],
   },
@@ -178,7 +178,7 @@ export const readingPassages20: ReadingPassage[] = [
     koreanSummary: "Noah은 열 살 때 Hana에게 dog를 선물받아 Bella이라 이름 짓고 마당에 집을 만들어줬다. 방과 후 the market에서 놀아주며 늘 따라다녔는데, 작년 겨울 아프다 죽어지금도 사진을 간직하며 보고 싶어한다.",
     questions: [
       { id: 'r378-q1', question: "What did Noah receive as a birthday gift?", options: ["A dog", "A bicycle", "A book", "A game"], answerIndex: 0, explanation: "dog를 선물받았다고 했습니다." },
-      { id: 'r378-q2', question: "What was the pet's name?", options: ["Bella", "Coco", "Bella", "Max"], answerIndex: 0, explanation: "이름은 Bella였습니다." },
+      { id: 'r378-q2', question: "What was the pet's name?", options: ["Bella", "Coco", "Luna", "Max"], answerIndex: 0, explanation: "이름은 Bella였습니다." },
       { id: 'r378-q3', question: "Why does Noah keep the photos?", options: ["Because Noah still misses the pet", "Because the photos are beautiful", "Because friends asked", "Because of homework"], answerIndex: 0, explanation: "아직도 보고 싶어서 사진을 간직한다고 했습니다." },
     ],
   },
@@ -297,7 +297,7 @@ export const readingPassages20: ReadingPassage[] = [
     passage: `Last autumn, Sophia decided to try a new hobby: swimming. At first, Sophia was not very good at it, but Sophia practiced every weekend. Soon, Sophia became much better and started to enjoy it a lot. Now Sophia spends every Saturday at the museum doing swimming. Sophia says the hobby helped Sophia meet many new friends. If you ever visit Daegu, Sophia recommends going there first. Even now, Sophia smiles whenever Sophia remembers that autumn. Chloe often says it changed Chloe's life in a small but important way. The lesson Sophia learned that day is still important to Sophia today.`,
     koreanSummary: "Sophia은 작년 autumn에 swimming를 시작해 처음엔 서툴렀지만 꾸준히 연습해 능숙해졌고, 지금은 토요일마다 the museum에서 즐기며 새 친구들도 사귀었다.",
     questions: [
-      { id: 'r390-q1', question: "What new hobby did Sophia start?", options: ["swimming", "cooking", "swimming", "gaming"], answerIndex: 0, explanation: "지문에서 Sophia이 swimming를 시작했다고 했습니다." },
+      { id: 'r390-q1', question: "What new hobby did Sophia start?", options: ["swimming", "cooking", "reading", "gaming"], answerIndex: 0, explanation: "지문에서 Sophia이 swimming를 시작했다고 했습니다." },
       { id: 'r390-q2', question: "When does Sophia practice the hobby now?", options: ["Every weekday", "Every Saturday", "Every Sunday", "Every month"], answerIndex: 1, explanation: "토요일마다 연습한다고 했습니다." },
       { id: 'r390-q3', question: "What did the hobby help Sophia do?", options: ["Meet new friends", "Earn money", "Travel abroad", "Cook dinner"], answerIndex: 0, explanation: "새 친구를 사귀는 데 도움이 됐다고 했습니다." },
     ],

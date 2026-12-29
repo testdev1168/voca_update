@@ -1,7 +1,7 @@
 // 단어 클릭 시 툴팁(팝오버)으로 뜻을 보여주고 [+ SRS 복습에 추가] 버튼 제공
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { Plus, Check, X } from 'lucide-react';
-import { vocabData } from '../../data/vocabData';
+import { vocabData } from '../../data/vocabCanonicalData';
 
 // 단어장 사전
 const dict = new Map<string, { meaning: string; pos: string }>();
@@ -10,10 +10,10 @@ for (const w of vocabData) {
 }
 
 export function lookupWord(raw: string): { word: string; meaning: string; pos: string } | null {
-  const w = raw.replace(/[^a-zA-Z']/g, '').toLowerCase();
+  const w = raw.replace(/[^a-zA-Z']/g, '').replace(/^'+|'+$/g, '').toLowerCase();
   if (!w || w.length < 2) return null;
   const found = dict.get(w);
-  return found ? { word: raw, meaning: found.meaning, pos: found.pos } : null;
+  return found ? { word: w, meaning: found.meaning, pos: found.pos } : null;
 }
 
 interface WordTooltipProps {
@@ -23,12 +23,12 @@ interface WordTooltipProps {
   className?: string;
 }
 
-export const WordTooltip: React.FC<WordTooltipProps> = ({ text, onAddToSRS, srsAddedWords, className = '' }) => {
+export const WordTooltip = React.memo<WordTooltipProps>(({ text, onAddToSRS, srsAddedWords, className = '' }) => {
   const [selected, setSelected] = useState<{ word: string; meaning: string; pos: string } | null>(null);
   const [pos, setPos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const containerRef = useRef<HTMLSpanElement>(null);
 
-  const tokens = text.split(/(\s+)/);
+  const tokens = useMemo(() => text.split(/(\s+)/).map((token) => ({ token, found: lookupWord(token) })), [text]);
 
   const handleClick = (e: React.MouseEvent, raw: string) => {
     const found = lookupWord(raw);
@@ -57,16 +57,16 @@ export const WordTooltip: React.FC<WordTooltipProps> = ({ text, onAddToSRS, srsA
 
   return (
     <span ref={containerRef} className={`relative ${className}`}>
-      {tokens.map((t, i) => {
-        const found = lookupWord(t);
-        if (!found || /^\s+$/.test(t)) return <span key={i}>{t}</span>;
+      {tokens.map(({ token, found }, index) => {
+        if (!found || /^\s+$/.test(token)) return <span key={index}>{token}</span>;
         return (
           <button
-            key={i}
-            onClick={(e) => { e.stopPropagation(); handleClick(e, t); }}
+            type="button"
+            key={index}
+            onClick={(event) => { event.stopPropagation(); handleClick(event, token); }}
             className={`hover:bg-indigo-100 hover:text-indigo-800 rounded px-0.5 cursor-pointer transition-colors ${selected?.word === found.word ? 'bg-indigo-200 text-indigo-900 font-bold' : ''}`}
           >
-            {t}
+            {token}
           </button>
         );
       })}
@@ -80,6 +80,7 @@ export const WordTooltip: React.FC<WordTooltipProps> = ({ text, onAddToSRS, srsA
           <span className="block text-[11px] text-slate-300">{selected.meaning} ({selected.pos})</span>
           {onAddToSRS && (
             <button
+              type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 const ok = onAddToSRS(selected.word.toLowerCase(), selected.meaning);
@@ -94,6 +95,7 @@ export const WordTooltip: React.FC<WordTooltipProps> = ({ text, onAddToSRS, srsA
             </button>
           )}
           <button
+            type="button"
             onClick={(e) => { e.stopPropagation(); setSelected(null); }}
             className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-slate-600 hover:bg-slate-500 rounded-full flex items-center justify-center"
           >
@@ -103,4 +105,4 @@ export const WordTooltip: React.FC<WordTooltipProps> = ({ text, onAddToSRS, srsA
       )}
     </span>
   );
-};
+});

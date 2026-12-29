@@ -7,7 +7,7 @@ export const readingPassages10: ReadingPassage[] = [
     passage: `Sophia visited Tokyo last autumn with Chloe's family. They stayed in a small hotel near the city center. Every morning, they walked around and took photos of old buildings. On the last day, they ate salad at a famous local restaurant. Sophia said Tokyo was the most beautiful city Sophia had ever seen.`,
     koreanSummary: "Sophia은 작년 autumn에 가족과 Tokyo를 여행했고, 매일 오래된 건물을 보며 사진을 찍었으며 마지막 날 유명한 식당에서 salad를 먹었다. Tokyo가 가장 아름다운 도시였다고 했다.",
     questions: [
-      { id: 'r91-q1', question: "Where did Sophia go last autumn?", options: ["Tokyo", "Busan", "Paris", "Tokyo"], answerIndex: 0, explanation: "Tokyo에 갔다고 했습니다." },
+      { id: 'r91-q1', question: "Where did Sophia go last autumn?", options: ["Tokyo", "Busan", "Paris", "Seoul"], answerIndex: 0, explanation: "Tokyo에 갔다고 했습니다." },
       { id: 'r91-q2', question: "What did they do every morning?", options: ["Walked around and took photos", "Slept late", "Went shopping", "Played games"], answerIndex: 0, explanation: "매일 아침 산책하며 사진을 찍었다고 했습니다." },
       { id: 'r91-q3', question: "What did they eat on the last day?", options: ["salad", "Pizza", "Salad", "Soup"], answerIndex: 0, explanation: "마지막 날 salad를 먹었다고 했습니다." },
     ],

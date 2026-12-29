@@ -28,7 +28,7 @@ export const readingPassages21: ReadingPassage[] = [
     koreanSummary: "Sophia은 열 살 때 Noah에게 turtle를 선물받아 Bella이라 이름 짓고 마당에 집을 만들어줬다. 방과 후 the cafe에서 놀아주며 늘 따라다녔는데, 작년 겨울 아프다 죽어지금도 사진을 간직하며 보고 싶어한다.",
     questions: [
       { id: 'r393-q1', question: "What did Sophia receive as a birthday gift?", options: ["A turtle", "A bicycle", "A book", "A game"], answerIndex: 0, explanation: "turtle를 선물받았다고 했습니다." },
-      { id: 'r393-q2', question: "What was the pet's name?", options: ["Bella", "Coco", "Bella", "Max"], answerIndex: 0, explanation: "이름은 Bella였습니다." },
+      { id: 'r393-q2', question: "What was the pet's name?", options: ["Bella", "Coco", "Luna", "Max"], answerIndex: 0, explanation: "이름은 Bella였습니다." },
       { id: 'r393-q3', question: "Why does Sophia keep the photos?", options: ["Because Sophia still misses the pet", "Because the photos are beautiful", "Because friends asked", "Because of homework"], answerIndex: 0, explanation: "아직도 보고 싶어서 사진을 간직한다고 했습니다." },
     ],
   },
@@ -178,7 +178,7 @@ export const readingPassages21: ReadingPassage[] = [
     koreanSummary: "Olivia은 열 살 때 Ava에게 dog를 선물받아 Coco이라 이름 짓고 마당에 집을 만들어줬다. 방과 후 the library에서 놀아주며 늘 따라다녔는데, 작년 겨울 아프다 죽어지금도 사진을 간직하며 보고 싶어한다.",
     questions: [
       { id: 'r408-q1', question: "What did Olivia receive as a birthday gift?", options: ["A dog", "A bicycle", "A book", "A game"], answerIndex: 0, explanation: "dog를 선물받았다고 했습니다." },
-      { id: 'r408-q2', question: "What was the pet's name?", options: ["Coco", "Coco", "Bella", "Max"], answerIndex: 0, explanation: "이름은 Coco였습니다." },
+      { id: 'r408-q2', question: "What was the pet's name?", options: ["Coco", "Luna", "Bella", "Max"], answerIndex: 0, explanation: "이름은 Coco였습니다." },
       { id: 'r408-q3', question: "Why does Olivia keep the photos?", options: ["Because Olivia still misses the pet", "Because the photos are beautiful", "Because friends asked", "Because of homework"], answerIndex: 0, explanation: "아직도 보고 싶어서 사진을 간직한다고 했습니다." },
     ],
   },

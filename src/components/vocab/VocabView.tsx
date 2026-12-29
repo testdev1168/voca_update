@@ -1,6 +1,8 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
-import { vocabData } from '../../data/vocabData';
+import { vocabData } from '../../data/vocabCanonicalData';
 import { VocabLevel } from '../../types';
+import { migrateVocabIds, migrateVocabStatus, VocabStatus } from '../../utils/vocabMigration';
+import { migrateVocabDay, VOCAB_DAY_MIGRATION_VERSION } from '../../utils/vocabDayMigration';
 import { StepProgressBar, StepInfo } from '../common/StepProgressBar';
 import {
   Volume2,
@@ -69,7 +71,8 @@ export const VocabView: React.FC<VocabViewProps> = ({
   const [selectedDay, setSelectedDay] = useState<number>(() => {
     try {
       const saved = localStorage.getItem('vocab_day');
-      return saved ? Number(JSON.parse(saved)) : 1;
+      const alreadyMigrated = localStorage.getItem('vocab_day_migration_version') === VOCAB_DAY_MIGRATION_VERSION;
+      return saved ? migrateVocabDay(Number(JSON.parse(saved)), selectedLevel, alreadyMigrated) : 1;
     } catch {
       return 1;
     }
@@ -84,6 +87,12 @@ export const VocabView: React.FC<VocabViewProps> = ({
   useEffect(() => { try { localStorage.setItem('vocab_view_mode', JSON.stringify(viewMode)); } catch {} }, [viewMode]);
   useEffect(() => { try { localStorage.setItem('vocab_filter_status', JSON.stringify(filterStatus)); } catch {} }, [filterStatus]);
   useEffect(() => { try { localStorage.setItem('vocab_hide_mode', JSON.stringify(hideMode)); } catch {} }, [hideMode]);
+  useEffect(() => {
+    try {
+      localStorage.setItem('vocab_day', JSON.stringify(selectedDay));
+      localStorage.setItem('vocab_day_migration_version', VOCAB_DAY_MIGRATION_VERSION);
+    } catch {}
+  }, [selectedDay]);
   const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
 
   // 예문 펼침 상태 (ID별)
@@ -99,17 +108,13 @@ export const VocabView: React.FC<VocabViewProps> = ({
   const pageSize = 30;
 
   // 3단계 암기 상태: 'unknown'(모름) | 'vague'(애매함) | 'known'(외움) — SRS 연동
-  const [vocabStatus, setVocabStatus] = useState<Record<string, 'unknown' | 'vague' | 'known'>>(() => {
+  const [vocabStatus, setVocabStatus] = useState<Record<string, VocabStatus>>(() => {
     try {
       const saved = localStorage.getItem('vocab_status_v2');
-      if (saved) return JSON.parse(saved);
-      // 구버전 memorized_words 마이그레이션
+      if (saved) return migrateVocabStatus(JSON.parse(saved));
       const old = localStorage.getItem('memorized_words');
       if (old) {
-        const ids: string[] = JSON.parse(old);
-        const migrated: Record<string, 'known'> = {};
-        ids.forEach((id) => { migrated[id] = 'known'; });
-        return migrated;
+        return Object.fromEntries(migrateVocabIds(JSON.parse(old)).map((id) => [id, 'known' as const]));
       }
       return {};
     } catch { return {}; }
@@ -119,7 +124,7 @@ export const VocabView: React.FC<VocabViewProps> = ({
   }, [vocabStatus]);
 
   // 하위호환: memorizedIds (외움=known)
-  const memorizedIds = useMemo(() => Object.keys(vocabStatus).filter((id) => vocabStatus[id] === 'known'), [vocabStatus]);
+  const memorizedIds = useMemo(() => new Set(Object.keys(vocabStatus).filter((id) => vocabStatus[id] === 'known')), [vocabStatus]);
 
   const setStatus = useCallback((id: string, status: 'unknown' | 'vague' | 'known') => {
     setVocabStatus((prev) => ({ ...prev, [id]: status }));
@@ -161,6 +166,10 @@ export const VocabView: React.FC<VocabViewProps> = ({
     return Math.ceil(levelFilteredWords.length / dayPageSize) || 1;
   }, [levelFilteredWords.length]);
 
+  useEffect(() => {
+    setSelectedDay((currentDay) => currentDay === 0 ? 0 : Math.min(Math.max(1, currentDay), totalDays));
+  }, [totalDays]);
+
   // Day 범위 또는 전체 범위 필터링
   const dayFilteredWords = useMemo(() => {
     if (selectedDay === 0) return levelFilteredWords; // 0은 전체 보기
@@ -175,7 +184,7 @@ export const VocabView: React.FC<VocabViewProps> = ({
     const baseWords = q ? vocabData : dayFilteredWords;
     return baseWords.filter((w) => {
       const matchQuery = !q || w.word.toLowerCase().includes(q) || w.meaning.includes(q);
-      const isMem = memorizedIds.includes(w.id);
+      const isMem = memorizedIds.has(w.id);
       if (!matchQuery) return false;
       if (filterStatus === 'memorized') return isMem;
       return !isMem;
@@ -214,7 +223,8 @@ export const VocabView: React.FC<VocabViewProps> = ({
   // 키보드 단축키: Space(뜻/예문 토글), 1(모름)·2(애매함)·3(외움), R(발음), ←/→(이전/다음)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      const target = e.target;
+      if (target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'A'].includes(target.tagName))) return;
       const cur = viewMode === 'list' ? finalFilteredWords[0] : currentCardWord;
       if (!cur) return;
       switch (e.key) {
@@ -245,11 +255,11 @@ export const VocabView: React.FC<VocabViewProps> = ({
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [viewMode, currentCardWord, finalFilteredWords, toggleReveal, setStatus, onSpeak]);
-  const levelMemorizedCount = levelFilteredWords.filter((w) => memorizedIds.includes(w.id)).length;
+  const levelMemorizedCount = useMemo(() => levelFilteredWords.filter((w) => memorizedIds.has(w.id)).length, [levelFilteredWords, memorizedIds]);
   const progressPercent = levelFilteredWords.length > 0 ? Math.round((levelMemorizedCount / levelFilteredWords.length) * 100) : 0;
 
   // 현재 Day의 외운 개수
-  const dayMemorizedCount = dayFilteredWords.filter((w) => memorizedIds.includes(w.id)).length;
+  const dayMemorizedCount = useMemo(() => dayFilteredWords.filter((w) => memorizedIds.has(w.id)).length, [dayFilteredWords, memorizedIds]);
   const dayProgressPercent = dayFilteredWords.length > 0 ? Math.round((dayMemorizedCount / dayFilteredWords.length) * 100) : 0;
 
   const elemCount = useMemo(() => vocabData.filter((w) => w.level === 'elementary').length, []);
@@ -279,17 +289,17 @@ export const VocabView: React.FC<VocabViewProps> = ({
   };
 
   // 스텝업: 레벨별 3단계 (초등→중등→고등), 외운 단어 기준 진행률
-  const levelSteps: Array<{ id: VocabLevel; label: string; title: string }> = [
+  const levelSteps = useMemo<Array<{ id: VocabLevel; label: string; title: string }>>(() => [
     { id: 'elementary', label: 'Step 1', title: '초등 필수' },
     { id: 'middle', label: 'Step 2', title: '중등 핵심' },
     { id: 'high', label: 'Step 3', title: '고등 심화' },
-  ];
-  const stepInfos: StepInfo[] = levelSteps.map((ls, idx) => {
+  ], []);
+  const stepInfos = useMemo<StepInfo[]>(() => levelSteps.map((ls, idx) => {
     const items = vocabData.filter((w) => w.level === ls.id);
-    const done = items.filter((w) => memorizedIds.includes(w.id)).length;
+    const done = items.filter((w) => memorizedIds.has(w.id)).length;
     const prevStep = idx > 0 ? levelSteps[idx - 1] : null;
     const prevItems = prevStep ? vocabData.filter((w) => w.level === prevStep.id) : [];
-    const prevDone = prevStep ? prevItems.filter((w) => memorizedIds.includes(w.id)).length : 0;
+    const prevDone = prevStep ? prevItems.filter((w) => memorizedIds.has(w.id)).length : 0;
     const prevPercent = prevItems.length > 0 ? prevDone / prevItems.length : 1;
     const unlocked = idx === 0 || prevPercent >= 0.8;
     return {
@@ -301,7 +311,7 @@ export const VocabView: React.FC<VocabViewProps> = ({
       unlocked,
       isCurrent: selectedLevel === ls.id,
     };
-  });
+  }), [levelSteps, memorizedIds, selectedLevel]);
   const handleSelectStep = (stepId: string) => {
     setSelectedLevel(stepId as VocabLevel);
     setSelectedDay(1);
@@ -318,7 +328,8 @@ export const VocabView: React.FC<VocabViewProps> = ({
     if (viewMode !== 'card' || !currentCardWord) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      const target = e.target;
+      if (target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'A'].includes(target.tagName))) return;
 
       if (e.code === 'Space') {
         e.preventDefault();
@@ -344,7 +355,7 @@ export const VocabView: React.FC<VocabViewProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [viewMode, currentCardWord, finalFilteredWords.length, toggleMemorized, onSpeak]);
 
-  const currentCardIsMemorized = currentCardWord ? memorizedIds.includes(currentCardWord.id) : false;
+  const currentCardIsMemorized = currentCardWord ? memorizedIds.has(currentCardWord.id) : false;
   const currentCardIsSaved = currentCardWord ? isSrsSaved(currentCardWord.word) : false;
   const currentCardIsRevealed = currentCardWord ? Boolean(revealedIds[currentCardWord.id]) : false;
   const currentCardShouldBlurMeaning = Boolean(currentCardWord && hideMode === 'meaning' && !currentCardIsRevealed);
@@ -629,7 +640,7 @@ export const VocabView: React.FC<VocabViewProps> = ({
           ) : (
             <>
               {pagedWords.map((item) => {
-                const isMem = memorizedIds.includes(item.id);
+                const isMem = memorizedIds.has(item.id);
                 const isRevealed = revealedIds[item.id];
                 const isSentenceOpen = expandAllSentences || expandedSentenceIds[item.id];
                 const shouldBlurMeaning = hideMode === 'meaning' && !isRevealed;
@@ -652,15 +663,20 @@ export const VocabView: React.FC<VocabViewProps> = ({
                     <div className="flex items-center gap-3">
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
-                          <div
-                            onClick={() => hideMode === 'word' && toggleReveal(item.id)}
-                            className={`min-w-0 truncate text-xl font-extrabold tracking-[-0.03em] ${
-                              isMem ? 'text-muted' : 'text-ink'
-                            } ${shouldBlurWord ? 'cursor-pointer blur-sm select-none' : ''}`}
-                            title={shouldBlurWord ? '클릭하여 영단어 확인' : item.word}
-                          >
-                            {item.word}
-                          </div>
+                          {shouldBlurWord ? (
+                            <button
+                              type="button"
+                              onClick={() => toggleReveal(item.id)}
+                              className="min-w-0 truncate cursor-pointer text-left text-xl font-extrabold tracking-[-0.03em] text-ink blur-sm select-none"
+                              title="클릭하여 영단어 확인"
+                            >
+                              {item.word}
+                            </button>
+                          ) : (
+                            <div className={`min-w-0 truncate text-xl font-extrabold tracking-[-0.03em] ${isMem ? 'text-muted' : 'text-ink'}`}>
+                              {item.word}
+                            </div>
+                          )}
                           <span className="shrink-0 rounded-full bg-subtle px-2 py-0.5 text-[10px] font-bold text-muted">
                             {item.partOfSpeech}
                           </span>
@@ -674,15 +690,20 @@ export const VocabView: React.FC<VocabViewProps> = ({
                             {isSentenceOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                           </button>
                         </div>
-                        <div
-                          onClick={() => hideMode === 'meaning' && toggleReveal(item.id)}
-                          className={`mt-1 text-sm font-semibold leading-relaxed ${
-                            isMem ? 'text-success' : 'text-muted'
-                          } ${shouldBlurMeaning ? 'cursor-pointer blur-sm select-none' : ''}`}
-                          title={shouldBlurMeaning ? '클릭하여 뜻 확인' : item.meaning}
-                        >
-                          {item.meaning}
-                        </div>
+                        {shouldBlurMeaning ? (
+                          <button
+                            type="button"
+                            onClick={() => toggleReveal(item.id)}
+                            className="mt-1 cursor-pointer text-left text-sm font-semibold leading-relaxed text-ink blur-sm select-none"
+                            title="클릭하여 뜻 확인"
+                          >
+                            {item.meaning}
+                          </button>
+                        ) : (
+                          <div className={`mt-1 text-sm font-semibold leading-relaxed ${isMem ? 'text-success' : 'text-muted'}`}>
+                            {item.meaning}
+                          </div>
+                        )}
                       </div>
 
                       <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
@@ -781,15 +802,20 @@ export const VocabView: React.FC<VocabViewProps> = ({
               </div>
 
               <div className="py-7 text-center sm:py-9">
-                <div
-                  onClick={() => hideMode === 'word' && toggleReveal(currentCardWord.id)}
-                  className={`break-words text-4xl font-black tracking-[-0.04em] text-ink sm:text-5xl ${
-                    currentCardShouldBlurWord ? 'cursor-pointer blur-sm select-none' : ''
-                  }`}
-                  title={currentCardShouldBlurWord ? '클릭하여 영단어 확인' : currentCardWord.word}
-                >
-                  {currentCardWord.word}
-                </div>
+                {currentCardShouldBlurWord ? (
+                  <button
+                    type="button"
+                    onClick={() => toggleReveal(currentCardWord.id)}
+                    className="break-words cursor-pointer text-4xl font-black tracking-[-0.04em] text-ink blur-sm select-none sm:text-5xl"
+                    title="클릭하여 영단어 확인"
+                  >
+                    {currentCardWord.word}
+                  </button>
+                ) : (
+                  <div className="break-words text-4xl font-black tracking-[-0.04em] text-ink sm:text-5xl">
+                    {currentCardWord.word}
+                  </div>
+                )}
                 <p className="mt-2 font-mono text-sm font-medium text-faint">
                   {currentCardWord.pronunciation || '발음기호 미제공'}
                 </p>
@@ -809,15 +835,20 @@ export const VocabView: React.FC<VocabViewProps> = ({
               </div>
 
               <div className="border-t border-line pt-5 text-center">
-                <div
-                  onClick={() => hideMode === 'meaning' && toggleReveal(currentCardWord.id)}
-                  className={`text-xl font-extrabold tracking-[-0.02em] text-ink ${
-                    currentCardShouldBlurMeaning ? 'cursor-pointer blur-sm select-none' : ''
-                  }`}
-                  title={currentCardShouldBlurMeaning ? '클릭하여 뜻 확인' : currentCardWord.meaning}
-                >
-                  {currentCardWord.meaning}
-                </div>
+                {currentCardShouldBlurMeaning ? (
+                  <button
+                    type="button"
+                    onClick={() => toggleReveal(currentCardWord.id)}
+                    className="cursor-pointer text-xl font-extrabold tracking-[-0.02em] text-ink blur-sm select-none"
+                    title="클릭하여 뜻 확인"
+                  >
+                    {currentCardWord.meaning}
+                  </button>
+                ) : (
+                  <div className="text-xl font-extrabold tracking-[-0.02em] text-ink">
+                    {currentCardWord.meaning}
+                  </div>
+                )}
                 <div className="mt-4 rounded-2xl bg-subtle p-4 text-left">
                   <p className="text-sm font-bold leading-relaxed text-ink">{currentCardWord.exampleSentence}</p>
                   <p className={`mt-1 text-xs leading-relaxed text-muted ${currentCardShouldBlurMeaning ? 'blur-sm select-none' : ''}`}>
@@ -870,8 +901,7 @@ export const VocabView: React.FC<VocabViewProps> = ({
         currentCardWord ? (
           <div className="mx-auto max-w-xl space-y-4">
             <div
-              onClick={() => setIsCardFlipped((value) => !value)}
-              className={`flex min-h-[320px] cursor-pointer flex-col rounded-[1.75rem] border p-5 text-center transition-all sm:p-7 ${
+              className={`flex min-h-[320px] flex-col rounded-[1.75rem] border p-5 text-center transition-all sm:p-7 ${
                 currentCardIsMemorized
                   ? 'border-success-line bg-success-soft'
                   : 'border-line bg-surface shadow-soft hover:border-brand-line'
@@ -919,7 +949,7 @@ export const VocabView: React.FC<VocabViewProps> = ({
                     </div>
                   </div>
                 ) : (
-                  <p className="mt-5 text-xs font-semibold text-faint">카드를 누르거나 Space로 뜻 확인</p>
+                  <p className="mt-5 text-xs font-semibold text-faint">뜻 보기 버튼이나 Space로 확인</p>
                 )}
               </div>
 

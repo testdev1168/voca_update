@@ -65,7 +65,7 @@ const getWordMap = () => {
   if (wordMap) return Promise.resolve(wordMap);
   if (!wordMapPromise) {
     wordMapPromise = (async () => {
-      const { vocabData } = await import('../../data/vocabData');
+      const { vocabData } = await import('../../data/vocabCanonicalData');
       const map = new Map<string, WordItem>();
       vocabData.forEach((word) => map.set(word.word.toLowerCase(), word));
       wordMap = map;

@@ -25,6 +25,7 @@ const APP_STORAGE_KEYS = new Set([
   'vocab_view_mode',
   'vocab_filter_status',
   'vocab_day',
+  'vocab_day_migration_version',
   'vocab_hide_mode',
   'vocab_status_v2',
   'vocab_free_mode',

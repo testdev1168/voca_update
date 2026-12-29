@@ -1,7 +1,7 @@
 // 전역 검색 뷰: 모든 문법 예문/퀴즈/단어를 한 번에 검색하는 컴포넌트
 import React, { useState, useMemo } from 'react';
 import { ExampleSentence, QuizQuestion } from '../../types';
-import { vocabData } from '../../data/vocabData';
+import { vocabData } from '../../data/vocabCanonicalData';
 import { Search, BookOpen, HelpCircle, GraduationCap, ArrowRight, X } from 'lucide-react';
 
 interface FlatQuiz {

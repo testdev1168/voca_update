@@ -115,7 +115,7 @@ export const readingPassages29: ReadingPassage[] = [
       "id": "r623-q2",
       "question": "What is Liam's job?",
       "options": [
-        "Teacher",
+        "Engineer",
         "Teacher",
         "Doctor",
         "Chef"

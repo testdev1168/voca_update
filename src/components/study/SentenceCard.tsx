@@ -1,4 +1,5 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { ExampleSentence, WordItem } from '../../types';
 import {
   Volume2,
@@ -12,6 +13,9 @@ import {
   Split,
   BookOpen,
   X,
+  Loader2,
+  AlertCircle,
+  RotateCcw,
 } from 'lucide-react';
 
 interface SentenceCardProps {
@@ -27,15 +31,72 @@ interface SentenceCardProps {
   isCurrentPlaying?: boolean;
 }
 
-let wordMap: Map<string, WordItem> | null = null;
+interface WordPopupState {
+  status: 'loading' | 'success' | 'error';
+  word: string;
+  meaning?: string;
+  pos?: string;
+  example?: string;
+  exampleKorean?: string;
+}
 
-const getWordMap = async () => {
-  if (wordMap) return wordMap;
-  const { vocabData } = await import('../../data/vocabData');
-  const map = new Map<string, WordItem>();
-  vocabData.forEach((word) => map.set(word.word.toLowerCase(), word));
-  wordMap = map;
-  return map;
+let wordMap: Map<string, WordItem> | null = null;
+let wordMapPromise: Promise<Map<string, WordItem>> | null = null;
+
+const getWordMap = () => {
+  if (wordMap) return Promise.resolve(wordMap);
+  if (!wordMapPromise) {
+    wordMapPromise = (async () => {
+      const { vocabData } = await import('../../data/vocabData');
+      const map = new Map<string, WordItem>();
+      vocabData.forEach((word) => map.set(word.word.toLowerCase(), word));
+      wordMap = map;
+      return map;
+    })().catch((error: unknown) => {
+      wordMapPromise = null;
+      throw error;
+    });
+  }
+  return wordMapPromise;
+};
+
+const normalizeRawWord = (rawWord: string) => {
+  const normalized = rawWord.toLowerCase().replace(/[’‘]/g, "'").trim();
+  return normalized.replace(/^[^a-z0-9']+|[^a-z0-9']+$/g, '').replace(/-+/g, '-');
+};
+
+const getLookupCandidates = (word: string) => {
+  const candidates = [word, word.replace(/['-]/g, '')].filter(Boolean);
+  const add = (candidate: string) => {
+    if (candidate.length > 1 && !candidates.includes(candidate)) candidates.push(candidate);
+  };
+
+  if (word.endsWith('ies') || word.endsWith('ied')) add(word.slice(0, -3) + 'y');
+  if (/([b-df-hj-np-tv-z])\1ed$/.test(word)) add(word.slice(0, -3));
+  if (/([b-df-hj-np-tv-z])\1ing$/.test(word)) add(word.slice(0, -4));
+  if (word.endsWith('ing')) {
+    add(word.slice(0, -3));
+    add(word.slice(0, -3) + 'e');
+  }
+  if (word.endsWith('ed')) {
+    add(word.slice(0, -2));
+    add(word.slice(0, -1));
+  }
+  if (word.endsWith('es')) {
+    add(word.slice(0, -2));
+    add(word.slice(0, -1));
+  }
+  if (word.endsWith('s') && !word.endsWith('ss')) add(word.slice(0, -1));
+
+  return candidates;
+};
+
+const findWordMatch = (map: Map<string, WordItem>, word: string) => {
+  for (const candidate of getLookupCandidates(word)) {
+    const match = map.get(candidate);
+    if (match) return match;
+  }
+  return null;
 };
 
 export const SentenceCard: React.FC<SentenceCardProps> = ({
@@ -55,22 +116,28 @@ export const SentenceCard: React.FC<SentenceCardProps> = ({
   const [showStructureHighlight, setShowStructureHighlight] = useState(false);
   const [repeatCount, setRepeatCount] = useState(0);
   const [repeatTimes, setRepeatTimes] = useState(1);
-  const [activeWordPopup, setActiveWordPopup] = useState<{
-    word: string;
-    meaning?: string;
-    pos?: string;
-    example?: string;
-    exampleKorean?: string;
-  } | null>(null);
+  const [activeWordPopup, setActiveWordPopup] = useState<WordPopupState | null>(null);
+  const wordRequestRef = useRef(0);
+  const wordTriggerRef = useRef<HTMLButtonElement | null>(null);
+
+  const closeWordPopup = useCallback(() => {
+    wordRequestRef.current += 1;
+    setActiveWordPopup(null);
+    requestAnimationFrame(() => wordTriggerRef.current?.focus({ preventScroll: true }));
+  }, []);
+
+  useEffect(() => () => {
+    wordRequestRef.current += 1;
+  }, []);
 
   useEffect(() => {
     if (!activeWordPopup) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setActiveWordPopup(null);
+      if (event.key === 'Escape') closeWordPopup();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeWordPopup]);
+  }, [activeWordPopup, closeWordPopup]);
 
   const isSpeakingThis = isPlaying && playingText === sentence.sentence;
 
@@ -83,41 +150,36 @@ export const SentenceCard: React.FC<SentenceCardProps> = ({
   };
 
   const handleWordClick = async (rawWord: string) => {
-    const clean = rawWord.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const clean = normalizeRawWord(rawWord);
     if (!clean) return;
 
-    if (!wordMap) {
-      setActiveWordPopup({ word: clean, meaning: '사전을 불러오는 중...', pos: '단어' });
-    }
+    const requestId = ++wordRequestRef.current;
+    setActiveWordPopup({ status: 'loading', word: clean });
 
-    let map: Map<string, WordItem>;
     try {
-      map = await getWordMap();
+      const map = await getWordMap();
+      if (requestId !== wordRequestRef.current) return;
+      const match = findWordMatch(map, clean);
+      if (match) {
+        setActiveWordPopup({
+          status: 'success',
+          word: match.word,
+          meaning: match.meaning,
+          pos: match.partOfSpeech,
+          example: match.exampleSentence,
+          exampleKorean: match.exampleKorean,
+        });
+      } else {
+        setActiveWordPopup({
+          status: 'success',
+          word: clean,
+          meaning: '기본 어휘 사전에 등록되지 않은 단어입니다.',
+          pos: '단어',
+        });
+      }
     } catch {
-      setActiveWordPopup({ word: clean, meaning: '사전을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.', pos: '단어' });
-      return;
-    }
-
-    let match = map.get(clean);
-    if (!match && clean.endsWith('s')) match = map.get(clean.slice(0, -1));
-    if (!match && clean.endsWith('es')) match = map.get(clean.slice(0, -2));
-    if (!match && clean.endsWith('ed')) match = map.get(clean.slice(0, -2));
-    if (!match && clean.endsWith('ing')) match = map.get(clean.slice(0, -3));
-
-    if (match) {
-      setActiveWordPopup({
-        word: match.word,
-        meaning: match.meaning,
-        pos: match.partOfSpeech,
-        example: match.exampleSentence,
-        exampleKorean: match.exampleKorean,
-      });
-    } else {
-      setActiveWordPopup({
-        word: clean,
-        meaning: '기본 어휘 사전에 등록되지 않은 단어입니다.',
-        pos: '단어',
-      });
+      if (requestId !== wordRequestRef.current) return;
+      setActiveWordPopup({ status: 'error', word: clean });
     }
   };
 
@@ -129,7 +191,10 @@ export const SentenceCard: React.FC<SentenceCardProps> = ({
             <button
               type="button"
               key={idx}
-              onClick={() => handleWordClick(word)}
+              onClick={(event) => {
+                wordTriggerRef.current = event.currentTarget;
+                handleWordClick(word);
+              }}
               className="rounded px-0.5 text-left transition-colors hover:bg-brand-soft hover:text-brand"
               title="단어 뜻과 품사 확인"
             >
@@ -175,7 +240,7 @@ export const SentenceCard: React.FC<SentenceCardProps> = ({
           </span>
           <button
             onClick={() => onToggleComplete(sentence.id)}
-            className={`flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-bold transition-colors ${isCompleted ? 'bg-emerald-600 text-white' : 'bg-subtle text-muted hover:text-ink'}`}
+            className={`flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-bold transition-colors ${isCompleted ? 'bg-emerald-700 text-white hover:bg-emerald-800' : 'bg-subtle text-muted hover:text-ink'}`}
             aria-pressed={isCompleted}
           >
             <CheckCircle2 className="h-4 w-4" />
@@ -278,38 +343,58 @@ export const SentenceCard: React.FC<SentenceCardProps> = ({
         <div className="mt-3 rounded-2xl bg-subtle p-4 text-sm leading-6 text-muted animate-fadeIn">{sentence.explanation}</div>
       )}
 
-      {activeWordPopup && (
-        <div className="fixed inset-0 z-[70] bg-[#0b1020]/30 backdrop-blur-[2px]" onClick={() => setActiveWordPopup(null)} aria-hidden="true" />
-      )}
-      {activeWordPopup && (
-        <div className="fixed inset-x-3 bottom-24 z-[71] rounded-3xl border border-line bg-surface p-5 text-ink shadow-2xl animate-fadeIn sm:inset-x-auto sm:bottom-auto sm:right-6 sm:top-24 sm:w-full sm:max-w-sm" role="dialog" aria-label="단어 사전">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
+      {activeWordPopup && createPortal(
+        <>
+          <div className="fixed inset-0 z-[70] bg-[#0b1020]/30 backdrop-blur-[2px]" onClick={closeWordPopup} aria-hidden="true" />
+          <div className="fixed inset-x-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-[71] rounded-3xl border border-line bg-surface p-5 text-ink shadow-2xl animate-fadeIn sm:inset-x-auto sm:bottom-auto sm:right-6 sm:top-24 sm:w-full sm:max-w-sm" role="dialog" aria-modal="true" aria-label="단어 사전">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <span className="text-xl font-extrabold tracking-[-0.02em] text-ink">{activeWordPopup.word}</span>
                 {activeWordPopup.pos && <span className="rounded-lg bg-subtle px-2 py-1 text-[10px] font-bold text-muted">{activeWordPopup.pos}</span>}
                 <button
                   onClick={() => onSpeak(activeWordPopup.word)}
+                  disabled={activeWordPopup.status !== 'success'}
                   aria-label="단어 발음 듣기"
-                  className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-soft text-brand hover:bg-brand hover:text-white"
+                  className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-soft text-brand hover:bg-brand hover:text-white disabled:cursor-not-allowed disabled:opacity-50 dark:hover:text-[#0b1020]"
                 >
                   <Volume2 className="h-4 w-4" />
                 </button>
               </div>
-              <p className="mt-2 text-sm font-bold leading-6 text-ink">{activeWordPopup.meaning}</p>
-              {activeWordPopup.example && (
-                <div className="mt-3 border-t border-line pt-3">
-                  <p className="text-xs italic leading-5 text-muted">“{activeWordPopup.example}”</p>
-                  {activeWordPopup.exampleKorean && <p className="mt-1 text-xs leading-5 text-faint">{activeWordPopup.exampleKorean}</p>}
-                </div>
-              )}
+              <button onClick={closeWordPopup} aria-label="단어 뜻 창 닫기" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-faint hover:bg-subtle hover:text-ink" autoFocus>
+                <X className="h-4 w-4" />
+              </button>
             </div>
-            <button onClick={() => setActiveWordPopup(null)} aria-label="단어 뜻 창 닫기" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-faint hover:bg-subtle hover:text-ink">
-              <X className="h-4 w-4" />
-            </button>
+
+            {activeWordPopup.status === 'loading' && (
+              <div className="mt-4 flex items-center gap-2 rounded-2xl bg-subtle px-4 py-3 text-sm font-semibold text-muted" role="status">
+                <Loader2 className="h-4 w-4 animate-spin text-brand" />사전을 불러오는 중...
+              </div>
+            )}
+
+            {activeWordPopup.status === 'error' && (
+              <div className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-rose-800 dark:border-rose-800 dark:bg-rose-950 dark:text-rose-200" role="alert">
+                <p className="flex items-center gap-2 text-sm font-bold"><AlertCircle className="h-4 w-4 shrink-0" />사전을 불러오지 못했습니다.</p>
+                <button onClick={() => handleWordClick(activeWordPopup.word)} className="secondary-button mt-3 !py-2 text-xs">
+                  <RotateCcw className="h-3.5 w-3.5" />다시 시도
+                </button>
+              </div>
+            )}
+
+            {activeWordPopup.status === 'success' && (
+              <div className="mt-2">
+                <p className="text-sm font-bold leading-6 text-ink">{activeWordPopup.meaning}</p>
+                {activeWordPopup.example && (
+                  <div className="mt-3 border-t border-line pt-3">
+                    <p className="text-xs italic leading-5 text-muted">“{activeWordPopup.example}”</p>
+                    {activeWordPopup.exampleKorean && <p className="mt-1 text-xs leading-5 text-faint">{activeWordPopup.exampleKorean}</p>}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
-        </div>
+        </>,
+        document.body,
       )}
     </article>
   );
-}
+};

@@ -36,16 +36,16 @@ export default {
       keyframes: {
         fadeIn: {
           '0%': { opacity: '0', transform: 'translateY(6px)' },
-          '100%': { opacity: '1', transform: 'translateY(0)' },
+          '100%': { opacity: '1', transform: 'none' },
         },
         pageIn: {
           '0%': { opacity: '0', transform: 'translateY(10px)' },
-          '100%': { opacity: '1', transform: 'translateY(0)' },
+          '100%': { opacity: '1', transform: 'none' },
         },
       },
       animation: {
-        fadeIn: 'fadeIn 240ms ease-out both',
-        'page-in': 'pageIn 360ms cubic-bezier(0.22, 1, 0.36, 1) both',
+        fadeIn: 'fadeIn 240ms ease-out backwards',
+        'page-in': 'pageIn 360ms cubic-bezier(0.22, 1, 0.36, 1) backwards',
       },
     },
   },

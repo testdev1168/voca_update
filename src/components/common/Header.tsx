@@ -64,7 +64,7 @@ export const Header: React.FC<HeaderProps> = ({
           className="flex shrink-0 items-center gap-2.5 rounded-xl text-left"
           aria-label="보카그래머 홈으로 이동"
         >
-          <span className="flex h-10 w-10 items-center justify-center rounded-[14px] bg-[#172033] text-white shadow-soft">
+          <span className="flex h-10 w-10 items-center justify-center rounded-[14px] bg-[#172033] text-white shadow-soft dark:border dark:border-white/10">
             <BookOpen className="h-5 w-5" />
           </span>
           <span className="hidden sm:block">
@@ -83,7 +83,7 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 key={tab.id}
                 onClick={() => onViewChange(tab.id)}
-                className={`flex h-9 items-center gap-1.5 rounded-xl px-3 text-[13px] transition-colors ${active ? 'bg-surface font-extrabold text-brand shadow-sm' : 'font-semibold text-muted hover:bg-surface hover:text-ink'}`}
+                className={`flex h-9 items-center whitespace-nowrap gap-1.5 rounded-xl px-3 text-[13px] transition-colors ${active ? 'bg-surface font-extrabold text-brand shadow-sm' : 'font-semibold text-muted hover:bg-surface hover:text-ink'}`}
                 aria-current={active ? 'page' : undefined}
               >
                 <Icon className="h-4 w-4" />
@@ -97,7 +97,7 @@ export const Header: React.FC<HeaderProps> = ({
           {onResumeStudy && resumeLabel && currentView !== 'study' && (
             <button
               onClick={onResumeStudy}
-              className="primary-button mr-1 hidden !px-4 !py-2.5 text-xs xl:inline-flex"
+              className="primary-button whitespace-nowrap mr-1 hidden !px-4 !py-2.5 text-xs xl:inline-flex"
               title={`${resumeLabel} 이어서 학습하기`}
             >
               <Play className="h-3.5 w-3.5 fill-current" />
@@ -107,7 +107,7 @@ export const Header: React.FC<HeaderProps> = ({
 
           <button
             onClick={() => onViewChange('search')}
-            className="secondary-button !h-10 !w-10 !p-0"
+            className="secondary-button whitespace-nowrap !h-10 !w-10 !p-0"
             title="전체 검색"
             aria-label="전체 검색"
           >
@@ -116,7 +116,7 @@ export const Header: React.FC<HeaderProps> = ({
 
           <button
             onClick={() => onViewChange('review')}
-            className={`secondary-button relative !h-10 !w-10 !p-0 xl:!w-auto ${currentView === 'review' ? '!border-brand !bg-brand-soft !text-brand' : ''}`}
+            className={`secondary-button whitespace-nowrap relative !h-10 !w-10 !p-0 xl:!w-auto ${(currentView === 'review' || currentView === 'bookmarks') ? '!border-brand !bg-brand-soft !text-brand' : ''}`}
             title="오늘의 복습"
             aria-label={`오늘의 복습${dueReviewCount > 0 ? `, ${dueReviewCount}개 대기` : ''}`}
           >
@@ -131,17 +131,17 @@ export const Header: React.FC<HeaderProps> = ({
 
           <button
             onClick={cycleRate}
-            className="secondary-button !h-10 !px-2.5"
+            className="secondary-button whitespace-nowrap !h-10 !px-2 sm:!px-2.5"
             title={`재생 속도 변경, 현재 ${rate.toFixed(1)}x`}
             aria-label={`재생 속도 ${rate.toFixed(1)}x, 클릭 시 변경`}
           >
             <Volume2 className="h-4 w-4 text-brand" />
-            <span className="hidden text-[11px] font-extrabold tabular-nums sm:inline">{rate.toFixed(1)}x</span>
+            <span className="inline whitespace-nowrap text-[10px] font-extrabold tabular-nums sm:text-[11px]">{rate.toFixed(1)}x</span>
           </button>
 
           <button
             onClick={onToggleDark}
-            className="secondary-button !h-10 !w-10 !p-0"
+            className="secondary-button whitespace-nowrap !h-10 !w-10 !p-0"
             title={isDark ? '라이트 모드로 전환' : '다크 모드로 전환'}
             aria-label={isDark ? '라이트 모드로 전환' : '다크 모드로 전환'}
           >

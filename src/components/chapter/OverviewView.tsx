@@ -30,48 +30,45 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ onSelectUnit }) => {
               className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden"
             >
               {/* Chapter Header */}
-              <button
-                onClick={() => setOpenChapterId(isOpen ? '' : chapter.id)}
-                className={`w-full flex items-center justify-between gap-3 p-5 sm:p-6 text-left transition-colors ${
-                  isOpen ? 'bg-indigo-50/60' : 'hover:bg-slate-50'
-                }`}
-              >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="px-2.5 py-0.5 rounded-lg bg-indigo-100/80 text-indigo-700 font-extrabold text-[11px]">
-                      CHAPTER {String(chapter.chapterNumber).padStart(2, '0')}
-                    </span>
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                      {chapter.part}
-                    </span>
+              <div className={`flex items-center gap-3 p-5 sm:p-6 transition-colors ${isOpen ? 'bg-indigo-50/60' : 'hover:bg-slate-50'}`}>
+                <button
+                  onClick={() => setOpenChapterId(isOpen ? '' : chapter.id)}
+                  className="flex min-w-0 flex-1 items-center justify-between gap-3 text-left"
+                  aria-expanded={isOpen}
+                  aria-controls={`chapter-detail-${chapter.id}`}
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="px-2.5 py-0.5 rounded-lg bg-indigo-100/80 text-indigo-700 font-extrabold text-[11px]">
+                        CHAPTER {String(chapter.chapterNumber).padStart(2, '0')}
+                      </span>
+                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                        {chapter.part}
+                      </span>
+                    </div>
+                    <h3 className="text-base sm:text-lg font-black text-slate-900 mt-1.5 truncate">
+                      {chapter.title}
+                    </h3>
+                    <p className="text-xs text-slate-500 mt-0.5 line-clamp-2">{chapter.description}</p>
                   </div>
-                  <h3 className="text-base sm:text-lg font-black text-slate-900 mt-1.5 truncate">
-                    {chapter.title}
-                  </h3>
-                  <p className="text-xs text-slate-500 mt-0.5 line-clamp-2">{chapter.description}</p>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <span
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onSelectUnit(chapter.id, chapter.units[0].id);
-                    }}
-                    className="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition-colors"
-                  >
-                    <span>학습 시작</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </span>
                   {isOpen ? (
-                    <ChevronUp className="w-5 h-5 text-indigo-600" />
+                    <ChevronUp className="w-5 h-5 shrink-0 text-indigo-600" />
                   ) : (
-                    <ChevronDown className="w-5 h-5 text-slate-400" />
+                    <ChevronDown className="w-5 h-5 shrink-0 text-slate-400" />
                   )}
-                </div>
-              </button>
+                </button>
+                <button
+                  onClick={() => onSelectUnit(chapter.id, chapter.units[0].id)}
+                  className="hidden sm:inline-flex shrink-0 items-center gap-1 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition-colors"
+                >
+                  <span>학습 시작</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
 
               {/* Chapter Detail */}
               {isOpen && (
-                <div className="px-5 sm:px-6 pb-6 border-t border-slate-100 animate-fadeIn">
+                <div id={`chapter-detail-${chapter.id}`} className="px-5 sm:px-6 pb-6 border-t border-slate-100 animate-fadeIn">
                   {chapter.quote && (
                     <div className="mt-4 p-3.5 rounded-xl bg-amber-50/80 border border-amber-100 text-xs sm:text-sm italic text-amber-900 flex items-start gap-2">
                       <Sparkles className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />

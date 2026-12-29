@@ -42,8 +42,7 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
     }
   }, [activePlanId]);
 
-  const toggleDayComplete = (dayNum: number, e: React.MouseEvent) => {
-    e.stopPropagation();
+  const toggleDayComplete = (dayNum: number) => {
     setCompletedDays((prev) => {
       const updated = prev.includes(dayNum) ? prev.filter((d) => d !== dayNum) : [...prev, dayNum];
       localStorage.setItem(`curriculum_${activePlanId}_completed`, JSON.stringify(updated));
@@ -142,10 +141,9 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
           const isDone = completedDays.includes(day.dayNumber);
 
           return (
-            <div
+            <article
               key={day.dayNumber}
-              onClick={() => onSelectUnit(day.chapterId, day.unitId)}
-              className={`p-4 rounded-2xl border transition-all duration-200 cursor-pointer flex flex-col justify-between ${
+              className={`p-4 rounded-2xl border transition-all duration-200 flex flex-col justify-between ${
                 isDone
                   ? 'bg-emerald-50/30 border-emerald-200 hover:border-emerald-300'
                   : 'bg-white border-slate-200/90 hover:border-indigo-400 hover:shadow-md'
@@ -154,23 +152,29 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
               <div>
                 {/* Header Row: Day Chip & Completion Check */}
                 <div className="flex items-center justify-between gap-2 mb-2">
-                  <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => onSelectUnit(day.chapterId, day.unitId)}
+                    className="flex min-w-0 items-center gap-2 rounded-lg text-left"
+                    aria-label={`DAY ${day.dayNumber} ${day.title} 학습 시작`}
+                  >
                     <span
-                      className={`text-xs font-black px-2.5 py-1 rounded-lg ${
-                        isDone ? 'bg-emerald-600 text-white' : 'bg-slate-900 text-white'
+                      className={`shrink-0 text-xs font-black px-2.5 py-1 rounded-lg ${
+                        isDone ? 'bg-emerald-700 text-white' : 'bg-slate-900 text-white dark:border dark:border-white/15 dark:bg-white/10 dark:text-slate-100'
                       }`}
                     >
                       DAY {day.dayNumber < 10 ? `0${day.dayNumber}` : day.dayNumber}
                     </span>
                     <span className="text-xs font-bold text-slate-700">{day.title}</span>
-                  </div>
+                  </button>
 
                   <button
-                    onClick={(e) => toggleDayComplete(day.dayNumber, e)}
-                    className={`p-1.5 rounded-lg transition-colors ${
+                    onClick={() => toggleDayComplete(day.dayNumber)}
+                    className={`shrink-0 p-1.5 rounded-lg transition-colors ${
                       isDone ? 'text-emerald-600 hover:text-emerald-700' : 'text-slate-300 hover:text-slate-500'
                     }`}
                     title={isDone ? '완료 취소' : '오늘 학습 완료 체크'}
+                    aria-label={isDone ? `DAY ${day.dayNumber} 완료 취소` : `DAY ${day.dayNumber} 학습 완료 체크`}
+                    aria-pressed={isDone}
                   >
                     <CheckCircle2 className={`w-5 h-5 ${isDone ? 'fill-emerald-100' : ''}`} />
                   </button>
@@ -190,21 +194,21 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
 
                 <div className="flex items-center justify-between sm:justify-end gap-2">
                   <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onOpenVocabDay(day.vocabDay);
-                    }}
+                    onClick={() => onOpenVocabDay(day.vocabDay)}
                     className="text-[11px] font-bold text-slate-500 hover:text-indigo-600 hover:underline flex items-center gap-1"
                   >
                     <span>단어 Day {day.vocabDay}</span>
                   </button>
-                  <span className="text-indigo-600 font-bold flex items-center gap-0.5 whitespace-nowrap">
+                  <button
+                    onClick={() => onSelectUnit(day.chapterId, day.unitId)}
+                    className="text-indigo-600 font-bold flex items-center gap-0.5 whitespace-nowrap"
+                  >
                     <span>학습 시작</span>
                     <ArrowRight className="w-3.5 h-3.5" />
-                  </span>
+                  </button>
                 </div>
               </div>
-            </div>
+            </article>
           );
         })}
       </div>

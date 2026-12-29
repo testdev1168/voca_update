@@ -56,14 +56,14 @@ export const BookmarksView: React.FC<BookmarksViewProps> = ({
             className={`flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2.5 transition-all sm:flex-initial ${tab === 'bookmarks' ? 'bg-white text-[#172033] shadow-sm' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}
           >
             <Star className="h-3.5 w-3.5" />북마크 문장
-            <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${tab === 'bookmarks' ? 'bg-slate-200 text-slate-700' : 'bg-white/10 text-slate-300'}`}>{bookmarkedSentences.length}</span>
+            <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${tab === 'bookmarks' ? 'bg-brand-soft text-brand' : 'bg-white/10 text-slate-300'}`}>{bookmarkedSentences.length}</span>
           </button>
           <button
             onClick={() => setTab('wrongs')}
             className={`flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2.5 transition-all sm:flex-initial ${tab === 'wrongs' ? 'bg-white text-[#172033] shadow-sm' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}
           >
             <XCircle className="h-3.5 w-3.5" />오답 노트
-            <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${tab === 'wrongs' ? 'bg-slate-200 text-slate-700' : 'bg-white/10 text-slate-300'}`}>{wrongQuizItems.length}</span>
+            <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${tab === 'wrongs' ? 'bg-brand-soft text-brand' : 'bg-white/10 text-slate-300'}`}>{wrongQuizItems.length}</span>
           </button>
         </div>
 

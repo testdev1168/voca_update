@@ -179,9 +179,9 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ onSpeak, isPlaying, pl
             {quizMode ? '퀴즈 모드' : '목록 보기'}
           </button>
           <span className="text-[11px] font-bold text-indigo-200">Day</span>
-          <select value={selectedDay} onChange={(e) => setSelectedDay(Number(e.target.value))} className="rounded-xl border border-white/15 bg-white/[0.07] px-3 py-2.5 text-xs font-bold text-white">
-            <option value={0}>전체 ({passages.length}편)</option>
-            {Array.from({ length: totalDays }, (_, i) => i + 1).map((d) => <option key={d} value={d}>Day {d} ({Math.min(DAY_SIZE, passages.length - (d - 1) * DAY_SIZE)}편)</option>)}
+          <select value={selectedDay} onChange={(e) => setSelectedDay(Number(e.target.value))} className="rounded-xl border border-white/15 bg-[#172033] px-3 py-2.5 text-xs font-bold text-white">
+            <option value={0} className="bg-[#172033] text-white">전체 ({passages.length}편)</option>
+            {Array.from({ length: totalDays }, (_, i) => i + 1).map((d) => <option key={d} value={d} className="bg-[#172033] text-white">Day {d} ({Math.min(DAY_SIZE, passages.length - (d - 1) * DAY_SIZE)}편)</option>)}
           </select>
           <span className="text-[11px] font-bold text-slate-300">현재 Day {selectedDay === 0 ? '전체' : selectedDay} · {currentDayIndex + 1}/{dayFiltered.length}</span>
         </div>

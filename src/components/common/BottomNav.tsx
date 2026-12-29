@@ -40,6 +40,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = item.view === currentView || (
+            item.view === 'review' && currentView === 'bookmarks'
+          ) || (
             item.view === 'curriculum' && (currentView === 'study' || currentView === 'overview')
           );
 
@@ -47,7 +49,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             <button
               key={item.id}
               onClick={() => onNavigate(item.view)}
-              className="relative flex min-h-[60px] flex-1 flex-col items-center justify-center gap-1 rounded-2xl px-1 py-1.5"
+              className="relative flex min-h-[60px] whitespace-nowrap flex-1 flex-col items-center justify-center gap-1 rounded-2xl px-1 py-1.5"
               aria-current={isActive ? 'page' : undefined}
             >
               <span className={`relative flex h-8 w-12 items-center justify-center rounded-full transition-colors ${isActive ? 'bg-brand-soft text-brand' : 'text-faint'}`}>

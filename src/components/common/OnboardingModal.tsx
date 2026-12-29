@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Compass,
   BookOpen,
@@ -39,27 +39,72 @@ const slides = [
 
 export const OnboardingModal: React.FC<OnboardingModalProps> = ({ onClose }) => {
   const [step, setStep] = useState(0);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
   const slide = slides[step];
   const Icon = slide.icon;
   const isLast = step === slides.length - 1;
 
   useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
     const previousOverflow = document.body.style.overflow;
+    const previousFocus = document.activeElement;
     document.body.style.overflow = 'hidden';
+
+    const getFocusableElements = () => Array.from(
+      dialog.querySelectorAll<HTMLElement>('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'),
+    ).filter((element) => element.getClientRects().length > 0);
+
+    const focusableElements = getFocusableElements();
+    (focusableElements[0] ?? dialog).focus();
+
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onCloseRef.current();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+
+      const elements = getFocusableElements();
+      if (elements.length === 0) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+
+      const first = elements[0];
+      const last = elements[elements.length - 1];
+      const activeElement = document.activeElement;
+      if (!dialog.contains(activeElement)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      } else if (event.shiftKey && activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
-    window.addEventListener('keydown', handleKeyDown);
+
+    document.addEventListener('keydown', handleKeyDown);
     return () => {
       document.body.style.overflow = previousOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('keydown', handleKeyDown);
+      if (previousFocus instanceof HTMLElement) previousFocus.focus({ preventScroll: true });
     };
-  }, [onClose]);
+  }, []);
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 sm:p-6">
       <div className="absolute inset-0 bg-[#0b1020]/70 backdrop-blur-md" onClick={onClose} />
-      <div className="relative max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-[28px] border border-line bg-surface text-ink shadow-2xl animate-fadeIn" role="dialog" aria-modal="true" aria-labelledby="onboarding-title">
+      <div ref={dialogRef} tabIndex={-1} className="relative max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-[28px] border border-line bg-surface text-ink shadow-2xl animate-fadeIn" role="dialog" aria-modal="true" aria-labelledby="onboarding-title">
         <div className="relative overflow-hidden bg-[#172033] px-6 py-6 text-white sm:px-8">
           <div className="absolute -right-10 -top-16 h-40 w-40 rounded-full border border-white/10" />
           <div className="relative flex items-center justify-between">
@@ -70,7 +115,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({ onClose }) => 
                 <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Welcome to your English studio</p>
               </div>
             </div>
-            <button onClick={onClose} className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 hover:bg-white/10 hover:text-white" aria-label="온보딩 닫기" autoFocus>
+            <button onClick={onClose} className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 hover:bg-white/10 hover:text-white" aria-label="온보딩 닫기">
               <X className="h-4 w-4" />
             </button>
           </div>

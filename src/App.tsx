@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, Suspense, lazy } from 'react';
+import React, { useState, useMemo, useEffect, useCallback, useRef, Suspense, lazy } from 'react';
 import { allChapters } from './data/allChapters';
 import { QuizQuestion } from './types';
 import { Header } from './components/common/Header';
@@ -11,6 +11,7 @@ import { CurriculumView } from './components/chapter/CurriculumView';
 import { SidebarTree } from './components/navigation/SidebarTree';
 import { BottomNav } from './components/common/BottomNav';
 import { ToastProvider } from './components/common/Toast';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { OnboardingModal } from './components/common/OnboardingModal';
 import { InstallBanner, BeforeInstallPromptEvent } from './components/common/InstallBanner';
 import { ReviewView } from './components/review/ReviewView';
@@ -51,6 +52,8 @@ export const App: React.FC = () => {
 
   // 커리큘럼에서 '단어 Day N' 클릭 시 단어장 해당 Day로 바로 진입하기 위한 상태
   const [vocabDay, setVocabDay] = useState<number | null>(null);
+  const mainRef = useRef<HTMLElement>(null);
+  const shouldFocusMainRef = useRef(false);
 
   const { speak, stop, isPlaying, currentText, rate, setRate, isAutoPlaying, autoPlayIndex, startAutoPlay } = useSpeech();
   const {
@@ -104,6 +107,12 @@ export const App: React.FC = () => {
       return lastStudy?.unitId ?? 'unit-01';
     }
   });
+
+  useEffect(() => {
+    if (!shouldFocusMainRef.current) return;
+    shouldFocusMainRef.current = false;
+    mainRef.current?.focus({ preventScroll: true });
+  }, [currentView, selectedChapterId, selectedUnitId, vocabDay]);
 
   useEffect(() => {
     try { localStorage.setItem('kang_chapter', selectedChapterId); } catch { /* ignore */ }
@@ -180,14 +189,14 @@ export const App: React.FC = () => {
       return false;
     }
   });
-  const closeOnboarding = () => {
+  const closeOnboarding = useCallback(() => {
     try {
       localStorage.setItem('kang_onboarded', '1');
     } catch {
       /* ignore */
     }
     setShowOnboarding(false);
-  };
+  }, []);
 
   // PWA 설치 유도 배너
   const isIOS = /iP(hone|ad|od)/.test(window.navigator.userAgent);
@@ -237,9 +246,19 @@ export const App: React.FC = () => {
     return allChapters.find((c) => c.id === selectedChapterId) || allChapters[0];
   }, [selectedChapterId]);
 
+  const changeView = (view: View, day: number | null = null) => {
+    stop();
+    shouldFocusMainRef.current = true;
+    setVocabDay(day);
+    setCurrentView(view);
+    window.scrollTo(0, 0);
+  };
+
   // 다른 유닛/챕터로 이동할 때 화면을 맨 위로 올리는 공통 핸들러
   const goToUnit = (chapId: string, unitId: string) => {
     stop();
+    shouldFocusMainRef.current = true;
+    setVocabDay(null);
     setSelectedChapterId(chapId);
     setSelectedUnitId(unitId);
     setCurrentView('study');
@@ -379,11 +398,7 @@ export const App: React.FC = () => {
     <div className="flex min-h-screen flex-col bg-canvas pb-24 font-sans text-ink lg:pb-10">
       <Header
         currentView={currentView}
-        onViewChange={(v) => {
-          stop();
-          setCurrentView(v);
-          window.scrollTo(0, 0);
-        }}
+        onViewChange={(v) => changeView(v)}
         dueReviewCount={dueReviewCount}
         rate={rate}
         onRateChange={setRate}
@@ -393,11 +408,13 @@ export const App: React.FC = () => {
         resumeLabel={lastStudyLabel?.label}
       />
 
-      <main key={currentView} className="mx-auto w-full max-w-[1440px] flex-1 animate-page-in px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
+      <main ref={mainRef} tabIndex={-1} className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
+        <ErrorBoundary key={currentView}>
+          <div className="animate-page-in">
         {currentView === 'home' && (
           <div className="space-y-8 sm:space-y-10">
             <HomeView
-              onViewChange={(v) => { stop(); setCurrentView(v); window.scrollTo(0, 0); }}
+              onViewChange={(v) => changeView(v)}
               onResumeStudy={lastStudyLabel ? () => goToUnit(lastStudyLabel.chapterId, lastStudyLabel.unitId) : undefined}
               resumeLabel={lastStudyLabel?.label}
               dueReviewCount={dueReviewCount}
@@ -423,12 +440,7 @@ export const App: React.FC = () => {
             onSelectUnit={goToUnit}
             lastStudy={lastStudyLabel}
             onShowHelp={() => setShowOnboarding(true)}
-            onOpenVocabDay={(dayNumber) => {
-              stop();
-              setVocabDay(dayNumber);
-              setCurrentView('vocab');
-              window.scrollTo(0, 0);
-            }}
+            onOpenVocabDay={(dayNumber) => changeView('vocab', dayNumber)}
           />
         )}
 
@@ -596,11 +608,7 @@ export const App: React.FC = () => {
               sentences={searchableSentences}
               quizzes={searchableQuizzes}
               onSelectUnit={goToUnit}
-              onOpenVocab={() => {
-                stop();
-                setCurrentView('vocab');
-                window.scrollTo(0, 0);
-              }}
+              onOpenVocab={() => changeView('vocab')}
             />
           </Suspense>
         )}
@@ -643,16 +651,14 @@ export const App: React.FC = () => {
             />
           </Suspense>
         )}
+          </div>
+        </ErrorBoundary>
       </main>
 
       {/* 모바일 하단 내비게이션 바: 모든 뷰에서 동일한 메뉴 (탭 전환 시 필터 유지) */}
       <BottomNav
         currentView={currentView}
-        onNavigate={(view) => {
-          stop();
-          setCurrentView(view);
-          window.scrollTo(0, 0);
-        }}
+        onNavigate={(view) => changeView(view)}
         dueReviewCount={dueReviewCount}
       />
 

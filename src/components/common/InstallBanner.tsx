@@ -39,7 +39,7 @@ export const InstallBanner: React.FC<InstallBannerProps> = ({
           {deferredPrompt && (
             <button
               onClick={onInstall}
-              className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-colors"
+              className="px-3.5 py-2 rounded-xl bg-brand hover:bg-brand-strong text-canvas text-xs font-bold transition-colors"
             >
               설치하기
             </button>

@@ -83,7 +83,7 @@ export const UnitDetail: React.FC<UnitDetailProps> = ({ unit }) => {
       <div className="space-y-5 p-5 sm:p-7">
         <section className="rounded-2xl bg-brand-soft p-5">
           <div className="flex items-start gap-3">
-            <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand text-white dark:text-[#0b1020]"><Lightbulb className="h-4 w-4" /></span>
+            <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand text-canvas"><Lightbulb className="h-4 w-4" /></span>
             <div>
               <h3 className="text-sm font-extrabold text-brand">오늘의 핵심 문법</h3>
               <p className="mt-2 text-sm leading-7 text-ink sm:text-[15px]">{unit.coreConcept}</p>
@@ -98,7 +98,7 @@ export const UnitDetail: React.FC<UnitDetailProps> = ({ unit }) => {
             aria-expanded={showMindsetTip}
           >
             <span className="flex items-center gap-2.5 text-sm font-extrabold text-ink">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300"><Sparkles className="h-4 w-4" /></span>
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-warning-soft text-warning"><Sparkles className="h-4 w-4" /></span>
               원어민 어순 인사이트
             </span>
             <span className="flex shrink-0 items-center gap-1 text-xs font-bold text-muted">

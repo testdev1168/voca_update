@@ -208,11 +208,11 @@ export const SentenceCard: React.FC<SentenceCardProps> = ({
     const breakdown = sentence.breakdown;
     const chunks = [
       { label: 'S', text: breakdown.subject, className: 'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950 dark:text-blue-300' },
-      { label: 'V', text: breakdown.verb, className: 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-800 dark:bg-rose-950 dark:text-rose-300' },
+      { label: 'V', text: breakdown.verb, className: 'border-danger-line bg-danger-soft text-danger ' },
       { label: 'I.O', text: breakdown.indirectObject, className: 'border-purple-200 bg-purple-50 text-purple-700 dark:border-purple-800 dark:bg-purple-950 dark:text-purple-300' },
       { label: 'D.O', text: breakdown.directObject, className: 'border-pink-200 bg-pink-50 text-pink-700 dark:border-pink-800 dark:bg-pink-950 dark:text-pink-300' },
-      { label: 'O', text: breakdown.object, className: 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-300' },
-      { label: 'C', text: breakdown.complement, className: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' },
+      { label: 'O', text: breakdown.object, className: 'border-warning-line bg-warning-soft text-warning ' },
+      { label: 'C', text: breakdown.complement, className: 'border-success-line bg-success-soft text-success ' },
       { label: 'M', text: breakdown.modifier, className: 'border-line bg-subtle text-muted' },
     ].filter((chunk) => Boolean(chunk.text));
 
@@ -232,7 +232,7 @@ export const SentenceCard: React.FC<SentenceCardProps> = ({
   }, [sentence.sentence, sentence.breakdown, showStructureHighlight]);
 
   return (
-    <article className={`surface-card relative p-5 transition-all duration-200 sm:p-6 ${isCurrentPlaying ? 'border-brand ring-2 ring-brand' : isCompleted ? 'border-emerald-200 dark:border-emerald-800' : 'hover:border-slate-300 dark:hover:border-slate-600'}`}>
+    <article className={`surface-card relative p-5 transition-all duration-200 sm:p-6 ${isCurrentPlaying ? 'border-brand ring-2 ring-brand' : isCompleted ? 'border-success-line' : 'hover:border-line'}`}>
       <div className="flex items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <span className="flex h-8 min-w-8 items-center justify-center rounded-lg bg-subtle px-2 text-[11px] font-extrabold tabular-nums text-faint">
@@ -240,7 +240,7 @@ export const SentenceCard: React.FC<SentenceCardProps> = ({
           </span>
           <button
             onClick={() => onToggleComplete(sentence.id)}
-            className={`flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-bold transition-colors ${isCompleted ? 'bg-emerald-700 text-white hover:bg-emerald-800' : 'bg-subtle text-muted hover:text-ink'}`}
+            className={`flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-bold transition-colors ${isCompleted ? 'bg-success text-canvas hover:bg-success-strong' : 'bg-subtle text-muted hover:text-ink'}`}
             aria-pressed={isCompleted}
           >
             <CheckCircle2 className="h-4 w-4" />
@@ -261,16 +261,16 @@ export const SentenceCard: React.FC<SentenceCardProps> = ({
             aria-label={showKorean ? '한국어 해석 가리기' : '한국어 해석 보기'}
             aria-pressed={showKorean}
           >
-            {showKorean ? <Eye className="h-[18px] w-[18px]" /> : <EyeOff className="h-[18px] w-[18px] text-amber-500" />}
+            {showKorean ? <Eye className="h-[18px] w-[18px]" /> : <EyeOff className="h-[18px] w-[18px] text-warning" />}
           </button>
           <button
             onClick={() => onToggleBookmark(sentence.id)}
-            className="flex h-9 w-9 items-center justify-center rounded-xl text-faint hover:bg-subtle hover:text-amber-500"
+            className="flex h-9 w-9 items-center justify-center rounded-xl text-faint hover:bg-subtle hover:text-warning"
             title={isBookmarked ? '북마크 해제' : '북마크 추가'}
             aria-label={isBookmarked ? '북마크 해제' : '북마크 추가'}
             aria-pressed={isBookmarked}
           >
-            <Star className={`h-[18px] w-[18px] ${isBookmarked ? 'fill-amber-400 text-amber-400' : ''}`} />
+            <Star className={`h-[18px] w-[18px] ${isBookmarked ? 'fill-amber-400 text-warning' : ''}`} />
           </button>
         </div>
       </div>
@@ -291,7 +291,7 @@ export const SentenceCard: React.FC<SentenceCardProps> = ({
           <button
             onClick={handleSpeakWithCount}
             aria-label="문장 발음 듣기"
-            className={`flex h-12 w-12 items-center justify-center rounded-2xl transition-all ${isCurrentPlaying || isSpeakingThis ? 'animate-pulse bg-brand text-white shadow-lg dark:text-[#0b1020]' : 'bg-brand-soft text-brand hover:bg-brand hover:text-white dark:hover:text-[#0b1020]'}`}
+            className={`flex h-12 w-12 items-center justify-center rounded-2xl transition-all ${isCurrentPlaying || isSpeakingThis ? 'animate-pulse bg-brand text-canvas shadow-lg dark:text-[#0b1020]' : 'bg-brand-soft text-brand hover:bg-brand-strong hover:text-canvas'}`}
             title="문장 발음 듣기"
           >
             <Volume2 className="h-5 w-5" />
@@ -355,7 +355,7 @@ export const SentenceCard: React.FC<SentenceCardProps> = ({
                   onClick={() => onSpeak(activeWordPopup.word)}
                   disabled={activeWordPopup.status !== 'success'}
                   aria-label="단어 발음 듣기"
-                  className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-soft text-brand hover:bg-brand hover:text-white disabled:cursor-not-allowed disabled:opacity-50 dark:hover:text-[#0b1020]"
+                  className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-soft text-brand hover:bg-brand-strong hover:text-canvas disabled:cursor-not-allowed disabled:opacity-50 dark:hover:text-[#0b1020]"
                 >
                   <Volume2 className="h-4 w-4" />
                 </button>
@@ -372,7 +372,7 @@ export const SentenceCard: React.FC<SentenceCardProps> = ({
             )}
 
             {activeWordPopup.status === 'error' && (
-              <div className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-rose-800 dark:border-rose-800 dark:bg-rose-950 dark:text-rose-200" role="alert">
+              <div className="mt-4 rounded-2xl border border-danger-line bg-danger-soft p-4 text-danger " role="alert">
                 <p className="flex items-center gap-2 text-sm font-bold"><AlertCircle className="h-4 w-4 shrink-0" />사전을 불러오지 못했습니다.</p>
                 <button onClick={() => handleWordClick(activeWordPopup.word)} className="secondary-button mt-3 !py-2 text-xs">
                   <RotateCcw className="h-3.5 w-3.5" />다시 시도

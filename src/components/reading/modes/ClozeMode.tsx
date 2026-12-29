@@ -68,23 +68,23 @@ export const ClozeMode: React.FC<ModeProps> = ({ passage }) => {
 
   return (
     <div className="space-y-4">
-      <div className="bg-purple-50 border border-purple-200 rounded-2xl p-4">
+      <div className="bg-brand-soft border border-brand-line rounded-2xl p-4">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-purple-700 text-xs font-black uppercase tracking-wide">
+          <div className="flex items-center gap-2 text-brand text-xs font-black uppercase tracking-wide">
             <Shuffle className="w-4 h-4" />
             빈칸 추론 모드
           </div>
-          <span className="text-xs font-bold text-purple-600">정답 {correctCount}/{totalCount}</span>
+          <span className="text-xs font-bold text-brand">정답 {correctCount}/{totalCount}</span>
         </div>
-        <p className="text-xs text-purple-800/80 mt-1">
+        <p className="text-xs text-brand mt-1">
           문맥을 보고 빈칸에 들어갈 알맞은 단어를 고르세요. 추론력을 키웁니다.
         </p>
       </div>
 
       {item && (
-        <div className="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs">
-          <p className="text-[11px] font-bold text-slate-400 mb-2">문장 {item.sentenceIdx + 1}</p>
-          <p className="text-base sm:text-lg font-medium text-slate-800 leading-relaxed">
+        <div className="bg-surface rounded-3xl border border-line p-5 sm:p-6 shadow-2xs">
+          <p className="text-[11px] font-bold text-faint mb-2">문장 {item.sentenceIdx + 1}</p>
+          <p className="text-base sm:text-lg font-medium text-ink leading-relaxed">
             {item.display.split('_____').map((part, i, arr) => (
               <React.Fragment key={i}>
                 {part}
@@ -92,9 +92,9 @@ export const ClozeMode: React.FC<ModeProps> = ({ passage }) => {
                   <span className={`inline-block min-w-20 text-center font-black border-b-2 mx-1 ${
                     checked
                       ? selected?.toLowerCase().replace(/[^a-z']/g, '') === item.answer
-                        ? 'text-emerald-600 border-emerald-400'
-                        : 'text-rose-600 border-rose-400'
-                      : 'text-purple-600 border-purple-400'
+                        ? 'text-success border-success-line'
+                        : 'text-danger border-danger-line'
+                      : 'text-brand border-brand-line'
                   }`}>
                     {checked ? item.answer : '_____'}
                   </span>
@@ -102,7 +102,7 @@ export const ClozeMode: React.FC<ModeProps> = ({ passage }) => {
               </React.Fragment>
             ))}
           </p>
-          <p className="text-xs text-slate-400 mt-2">힌트: {item.hint}</p>
+          <p className="text-xs text-faint mt-2">힌트: {item.hint}</p>
 
           {/* 선택지 */}
           <div className="grid grid-cols-2 gap-2 mt-4">
@@ -115,15 +115,15 @@ export const ClozeMode: React.FC<ModeProps> = ({ passage }) => {
                   onClick={() => !checked && setSelected(opt)}
                   disabled={checked}
                   className={`px-3.5 py-2.5 rounded-xl border text-sm font-bold transition-all ${
-                    isAnswer ? 'bg-emerald-50 border-emerald-400 text-emerald-700'
-                      : isSelectedWrong ? 'bg-rose-50 border-rose-400 text-rose-700'
-                      : selected === opt ? 'bg-purple-50 border-purple-400 text-purple-700'
-                      : 'bg-white border-slate-200 text-slate-600 hover:border-purple-200'
+                    isAnswer ? 'bg-success-soft border-success-line text-success'
+                      : isSelectedWrong ? 'bg-danger-soft border-danger-line text-danger'
+                      : selected === opt ? 'bg-brand-soft border-brand-line text-brand'
+                      : 'bg-surface border-line text-muted hover:border-brand-line'
                   }`}
                 >
                   {opt}
-                  {isAnswer && <CheckCircle2 className="inline w-4 h-4 ml-1 text-emerald-500" />}
-                  {isSelectedWrong && <XCircle className="inline w-4 h-4 ml-1 text-rose-500" />}
+                  {isAnswer && <CheckCircle2 className="inline w-4 h-4 ml-1 text-success" />}
+                  {isSelectedWrong && <XCircle className="inline w-4 h-4 ml-1 text-danger" />}
                 </button>
               );
             })}
@@ -135,14 +135,14 @@ export const ClozeMode: React.FC<ModeProps> = ({ passage }) => {
               <button
                 onClick={check}
                 disabled={!selected}
-                className="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-40 text-white text-sm font-bold transition-colors"
+                className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-strong disabled:opacity-40 text-canvas text-sm font-bold transition-colors"
               >
                 확인
               </button>
             ) : (
               <button
                 onClick={newItem}
-                className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-sm font-bold transition-colors"
+                className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-strong text-canvas text-sm font-bold transition-colors"
               >
                 <RotateCcw className="w-4 h-4" /> 다음 문제
               </button>

@@ -136,20 +136,20 @@ export const OpicTestPanel: React.FC = () => {
   if (phase === 'setup') {
     return (
       <div className="space-y-4">
-        <div className="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs">
-          <div className="flex items-center gap-2 text-xs font-bold text-slate-500 uppercase tracking-wide">
-            <Trophy className="w-4 h-4 text-amber-500" />
+        <div className="bg-surface rounded-3xl border border-line p-5 sm:p-6 shadow-2xs">
+          <div className="flex items-center gap-2 text-xs font-bold text-muted uppercase tracking-wide">
+            <Trophy className="w-4 h-4 text-warning" />
             실전 모의고사 설정
           </div>
-          <h3 className="text-lg font-black text-slate-900 mt-2">실제 오픽처럼 랜덤 15문항</h3>
-          <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+          <h3 className="text-lg font-black text-ink mt-2">실제 오픽처럼 랜덤 15문항</h3>
+          <p className="text-xs text-muted mt-1 leading-relaxed">
             질문 {pool.length}개 중에서 무작위로 뽑아 제한시간 안에 답합니다. 답변은 자동으로 녹음되고,
             끝나면 문항별로 내 답변과 모범답안을 나란히 비교할 수 있습니다.
           </p>
 
           <div className="grid sm:grid-cols-3 gap-4 mt-5">
             <div>
-              <p className="text-xs font-bold text-slate-500 mb-2">문항 수</p>
+              <p className="text-xs font-bold text-muted mb-2">문항 수</p>
               <div className="flex gap-2">
                 {([10, 15] as CountOption[]).map((c) => (
                   <button
@@ -157,8 +157,8 @@ export const OpicTestPanel: React.FC = () => {
                     onClick={() => setCount(c)}
                     className={`flex-1 px-3 py-2 rounded-xl text-xs font-bold border transition-all ${
                       count === c
-                        ? 'bg-indigo-600 text-white border-indigo-600'
-                        : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300'
+                        ? 'bg-brand text-canvas border-brand'
+                        : 'bg-surface text-muted border-line hover:border-brand-line'
                     }`}
                   >
                     {c}문항
@@ -167,7 +167,7 @@ export const OpicTestPanel: React.FC = () => {
               </div>
             </div>
             <div>
-              <p className="text-xs font-bold text-slate-500 mb-2">문항당 제한시간</p>
+              <p className="text-xs font-bold text-muted mb-2">문항당 제한시간</p>
               <div className="flex gap-2">
                 {([60, 90, 120] as TimeOption[]).map((t) => (
                   <button
@@ -175,8 +175,8 @@ export const OpicTestPanel: React.FC = () => {
                     onClick={() => setTimeLimit(t)}
                     className={`flex-1 px-2 py-2 rounded-xl text-xs font-bold border transition-all ${
                       timeLimit === t
-                        ? 'bg-indigo-600 text-white border-indigo-600'
-                        : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300'
+                        ? 'bg-brand text-canvas border-brand'
+                        : 'bg-surface text-muted border-line hover:border-brand-line'
                     }`}
                   >
                     {t}초
@@ -185,7 +185,7 @@ export const OpicTestPanel: React.FC = () => {
               </div>
             </div>
             <div>
-              <p className="text-xs font-bold text-slate-500 mb-2">레벨</p>
+              <p className="text-xs font-bold text-muted mb-2">레벨</p>
               <div className="flex gap-2">
                 {(['all', 'IM', 'IH'] as const).map((lv) => (
                   <button
@@ -193,8 +193,8 @@ export const OpicTestPanel: React.FC = () => {
                     onClick={() => setLevel(lv)}
                     className={`flex-1 px-2 py-2 rounded-xl text-xs font-bold border transition-all ${
                       level === lv
-                        ? 'bg-indigo-600 text-white border-indigo-600'
-                        : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300'
+                        ? 'bg-brand text-canvas border-brand'
+                        : 'bg-surface text-muted border-line hover:border-brand-line'
                     }`}
                   >
                     {lv === 'all' ? '전체' : lv}
@@ -206,7 +206,7 @@ export const OpicTestPanel: React.FC = () => {
 
           <button
             onClick={startTest}
-            className="mt-5 w-full flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-black transition-colors"
+            className="mt-5 w-full flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-brand hover:bg-brand-strong text-canvas text-sm font-black transition-colors"
           >
             <Mic className="w-4 h-4" />
             모의고사 시작 ({Math.min(count, pool.length)}문항 · {timeLimit}초)
@@ -214,13 +214,13 @@ export const OpicTestPanel: React.FC = () => {
         </div>
 
         {history.length > 0 && (
-          <div className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-2xs">
-            <p className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-2">최근 응시 기록</p>
+          <div className="bg-surface rounded-3xl border border-line p-5 shadow-2xs">
+            <p className="text-xs font-bold text-muted uppercase tracking-wide mb-2">최근 응시 기록</p>
             <ul className="space-y-1.5">
               {history.map((h, i) => (
-                <li key={i} className="flex items-center justify-between text-xs text-slate-600">
+                <li key={i} className="flex items-center justify-between text-xs text-muted">
                   <span className="font-semibold">{h.date}</span>
-                  <span className="text-slate-400">
+                  <span className="text-faint">
                     {h.count}문항 · 녹음 {h.recorded}개
                   </span>
                 </li>
@@ -238,59 +238,59 @@ export const OpicTestPanel: React.FC = () => {
     const urgent = remaining <= 10;
     return (
       <div className="space-y-4">
-        <div className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-2xs">
+        <div className="bg-surface rounded-3xl border border-line p-5 shadow-2xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-indigo-600">
+            <span className="text-xs font-bold text-brand">
               질문 {index + 1} / {questions.length}
             </span>
             <span
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black ${
-                urgent ? 'bg-rose-50 text-rose-600 animate-pulse' : 'bg-slate-100 text-slate-600'
+                urgent ? 'bg-danger-soft text-danger animate-pulse' : 'bg-subtle text-muted'
               }`}
             >
               <Clock className="w-3.5 h-3.5" />
               남은 시간 {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}
             </span>
           </div>
-          <div className="h-1.5 bg-slate-100 rounded-full mt-3 overflow-hidden">
-            <div className="h-full bg-indigo-500 transition-all" style={{ width: `${progress}%` }} />
+          <div className="h-1.5 bg-subtle rounded-full mt-3 overflow-hidden">
+            <div className="h-full bg-brand transition-all" style={{ width: `${progress}%` }} />
           </div>
 
-          <div className="mt-5 p-4 rounded-2xl bg-indigo-50/60 border border-indigo-100">
-            <p className="text-[11px] font-bold text-indigo-500 uppercase tracking-wide">
+          <div className="mt-5 p-4 rounded-2xl bg-brand-soft border border-brand-line">
+            <p className="text-[11px] font-bold text-brand uppercase tracking-wide">
               {current.level} · {current.category}
             </p>
-            <p className="text-base sm:text-lg font-black text-slate-900 mt-1.5 leading-snug">
+            <p className="text-base sm:text-lg font-black text-ink mt-1.5 leading-snug">
               {current.question}
             </p>
-            <p className="text-xs text-slate-500 mt-1">{current.korean}</p>
+            <p className="text-xs text-muted mt-1">{current.korean}</p>
           </div>
 
           <div className="mt-4 flex flex-wrap items-center gap-2">
             {!isRecording ? (
               <button
                 onClick={() => startRecording()}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors"
+                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-danger hover:bg-danger-strong text-canvas text-xs font-bold transition-colors"
               >
                 <Mic className="w-4 h-4" />
                 녹음 시작
               </button>
             ) : (
-              <span className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-black border border-rose-200">
-                <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
+              <span className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-danger-soft text-danger text-xs font-black border border-danger-line">
+                <span className="w-2 h-2 rounded-full bg-danger animate-pulse" />
                 녹음 중 {elapsedSec}초
               </span>
             )}
             <button
               onClick={finishQuestion}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors"
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-ink hover:bg-brand-strong text-canvas text-xs font-bold transition-colors"
             >
               <Square className="w-3.5 h-3.5" />
               답변 완료 · 다음 질문
             </button>
             <button
               onClick={() => setOpenAnswer((v) => !v)}
-              className="ml-auto flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-800"
+              className="ml-auto flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold text-muted hover:text-ink"
             >
               {openAnswer ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
               모범답안 미리보기
@@ -298,11 +298,11 @@ export const OpicTestPanel: React.FC = () => {
           </div>
 
           {openAnswer && (
-            <div className="mt-3 p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+            <div className="mt-3 p-4 rounded-2xl bg-subtle border border-line space-y-2">
               {current.keyPhrases.length > 0 && (
                 <div className="flex flex-wrap gap-1.5">
                   {current.keyPhrases.map((k) => (
-                    <span key={k} className="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-600">
+                    <span key={k} className="px-2 py-0.5 rounded-full bg-surface border border-line text-[10px] font-bold text-muted">
                       {k}
                     </span>
                   ))}
@@ -310,9 +310,9 @@ export const OpicTestPanel: React.FC = () => {
               )}
               {current.sampleAnswers.map((s) => (
                 <div key={s.level}>
-                  <p className="text-[10px] font-black text-indigo-500 uppercase">{s.level}</p>
-                  <p className="text-xs text-slate-700 leading-relaxed">{s.text}</p>
-                  <p className="text-[11px] text-slate-400">{s.korean}</p>
+                  <p className="text-[10px] font-black text-brand uppercase">{s.level}</p>
+                  <p className="text-xs text-muted leading-relaxed">{s.text}</p>
+                  <p className="text-[11px] text-faint">{s.korean}</p>
                 </div>
               ))}
             </div>
@@ -330,20 +330,20 @@ export const OpicTestPanel: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <div className="bg-emerald-500/10 border border-emerald-200/80 rounded-3xl p-5 sm:p-6 text-emerald-900">
-        <div className="flex items-center gap-2 text-emerald-600 font-bold text-xs uppercase tracking-wide">
+      <div className="bg-success-soft border border-success-line rounded-3xl p-5 sm:p-6 text-success">
+        <div className="flex items-center gap-2 text-success font-bold text-xs uppercase tracking-wide">
           <Trophy className="w-4 h-4" />
           응시 완료
         </div>
         <h3 className="text-lg font-black mt-2">
           {questions.length}문항 완료 · 녹음 {recordedCount}개 · 평균 {avgSec}초
         </h3>
-        <p className="text-xs text-emerald-800/80 mt-1">
+        <p className="text-xs text-success mt-1">
           아래에서 문항별 내 녹음과 모범답안을 비교하며 복기해 보세요.
         </p>
         <button
           onClick={restart}
-          className="mt-4 flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors"
+          className="mt-4 flex items-center gap-2 px-4 py-2.5 rounded-xl bg-success hover:bg-success-strong text-canvas text-xs font-bold transition-colors"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           다시 도전하기
@@ -351,7 +351,7 @@ export const OpicTestPanel: React.FC = () => {
       </div>
 
       {recordedCount < answers.length && (
-        <p className="flex items-start gap-1.5 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+        <p className="flex items-start gap-1.5 text-xs text-warning bg-warning-soft border border-warning-line rounded-xl px-3 py-2">
           <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
           녹음하지 않고 넘긴 문항이 {answers.length - recordedCount}개 있습니다. 마이크 권한을 허용하면 모든 답변이 저장됩니다.
         </p>
@@ -363,13 +363,13 @@ export const OpicTestPanel: React.FC = () => {
           const rec = recordings[answers.length - 1 - i];
           if (!q) return null;
           return (
-            <div key={log.qid} className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs">
+            <div key={log.qid} className="bg-surface rounded-2xl border border-line p-4 shadow-2xs">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <p className="text-[10px] font-black text-indigo-500">
+                  <p className="text-[10px] font-black text-brand">
                     Q{i + 1} · {q.level} · {log.usedSec}초 답변
                   </p>
-                  <p className="text-sm font-bold text-slate-900 mt-0.5">{q.question}</p>
+                  <p className="text-sm font-bold text-ink mt-0.5">{q.question}</p>
                 </div>
                 {rec && (
                   <audio controls src={rec.blobUrl} className="h-8 max-w-[170px]" preload="none">
@@ -379,13 +379,13 @@ export const OpicTestPanel: React.FC = () => {
               </div>
               <div className="mt-2.5 space-y-1.5">
                 {q.sampleAnswers.map((s) => (
-                  <div key={s.level} className="rounded-xl bg-slate-50 px-3 py-2">
-                    <p className="text-[10px] font-black text-slate-400 uppercase">{s.level} 모범답안</p>
-                    <p className="text-xs text-slate-700 leading-relaxed">{s.text}</p>
+                  <div key={s.level} className="rounded-xl bg-subtle px-3 py-2">
+                    <p className="text-[10px] font-black text-faint uppercase">{s.level} 모범답안</p>
+                    <p className="text-xs text-muted leading-relaxed">{s.text}</p>
                   </div>
                 ))}
-                <p className="text-[11px] text-slate-500">
-                  <span className="font-bold text-slate-600">팁:</span> {q.tip}
+                <p className="text-[11px] text-muted">
+                  <span className="font-bold text-muted">팁:</span> {q.tip}
                 </p>
               </div>
             </div>
@@ -395,7 +395,7 @@ export const OpicTestPanel: React.FC = () => {
 
       <button
         onClick={restart}
-        className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-black transition-colors"
+        className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-ink hover:bg-brand-strong text-canvas text-sm font-black transition-colors"
       >
         <Play className="w-4 h-4" />
         새 모의고사 시작

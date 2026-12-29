@@ -76,9 +76,9 @@ export const DictationSection: React.FC<DictationSectionProps> = ({
 
       {isOpen && sentence && (
         <div className="p-5 space-y-4">
-          <div className="flex items-center justify-between text-xs font-bold text-slate-500">
+          <div className="flex items-center justify-between text-xs font-bold text-muted">
             <span>문장 {currentIndex + 1} / {sentences.length}</span>
-            <span className="text-indigo-600">채점 {checkedCount}회</span>
+            <span className="text-brand">채점 {checkedCount}회</span>
           </div>
 
           {/* 듣기 버튼 */}
@@ -87,8 +87,8 @@ export const DictationSection: React.FC<DictationSectionProps> = ({
               onClick={() => onSpeak(sentence.sentence)}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition-all shadow-sm ${
                 isPlaying && playingText === sentence.sentence
-                  ? 'bg-rose-500 text-white animate-pulse'
-                  : 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                  ? 'bg-danger text-canvas animate-pulse'
+                  : 'bg-brand hover:bg-brand-strong text-canvas'
               }`}
             >
               <Volume2 className="w-4 h-4" />
@@ -96,7 +96,7 @@ export const DictationSection: React.FC<DictationSectionProps> = ({
             </button>
             <button
               onClick={() => onSpeak(sentence.sentence)}
-              className="px-3 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition-colors"
+              className="px-3 py-2.5 rounded-2xl bg-subtle hover:bg-line text-muted text-xs font-bold transition-colors"
               title="다시 듣기"
             >
               <RotateCcw className="w-4 h-4" />
@@ -118,31 +118,31 @@ export const DictationSection: React.FC<DictationSectionProps> = ({
             }}
             placeholder="들은 문장을 그대로 입력해보세요 (Enter: 채점)"
             rows={2}
-            className={`w-full p-3.5 rounded-2xl border text-sm font-medium text-slate-800 placeholder:text-slate-300 focus:outline-none focus:ring-2 transition-all resize-none ${
+            className={`w-full p-3.5 rounded-2xl border text-sm font-medium text-ink placeholder:text-faint focus:outline-none focus:ring-2 transition-all resize-none ${
               status === 'correct'
-                ? 'border-emerald-400 bg-emerald-50/50 focus:ring-emerald-300'
+                ? 'border-success-line bg-success-soft focus:ring-emerald-300'
                 : status === 'wrong'
-                  ? 'border-rose-400 bg-rose-50/50 focus:ring-rose-300'
-                  : 'border-slate-200 bg-slate-50 focus:ring-indigo-300 focus:border-indigo-400'
+                  ? 'border-danger-line bg-danger-soft focus:ring-rose-300'
+                  : 'border-line bg-subtle focus:ring-brand focus:border-brand-line'
             }`}
           />
 
           {/* 채점 결과 */}
           {status === 'correct' && (
-            <div className="flex items-center gap-2 text-emerald-600 text-xs font-bold bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">
+            <div className="flex items-center gap-2 text-success text-xs font-bold bg-success-soft border border-success-line rounded-xl px-3 py-2">
               <CheckCircle2 className="w-4 h-4" />
               정답입니다! ({sentence.korean})
             </div>
           )}
           {status === 'wrong' && (
             <div className="space-y-1.5">
-              <div className="flex items-center gap-2 text-rose-600 text-xs font-bold bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
+              <div className="flex items-center gap-2 text-danger text-xs font-bold bg-danger-soft border border-danger-line rounded-xl px-3 py-2">
                 <XCircle className="w-4 h-4" />
                 정답과 다릅니다. 다시 들어보세요.
               </div>
-              <div className="text-xs text-slate-600 bg-slate-50 border border-slate-100 rounded-xl px-3 py-2">
-                정답: <span className="font-bold text-slate-900">{sentence.sentence}</span>
-                <span className="text-slate-400"> · {sentence.korean}</span>
+              <div className="text-xs text-muted bg-subtle border border-line rounded-xl px-3 py-2">
+                정답: <span className="font-bold text-ink">{sentence.sentence}</span>
+                <span className="text-faint"> · {sentence.korean}</span>
               </div>
             </div>
           )}
@@ -151,7 +151,7 @@ export const DictationSection: React.FC<DictationSectionProps> = ({
           <div className="flex items-center justify-between gap-2">
             <button
               onClick={handlePrev}
-              className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-500 hover:bg-slate-50 text-xs font-bold transition-colors"
+              className="px-3 py-2 rounded-xl bg-surface border border-line text-muted hover:bg-subtle text-xs font-bold transition-colors"
             >
               이전 문장
             </button>
@@ -159,13 +159,13 @@ export const DictationSection: React.FC<DictationSectionProps> = ({
               <button
                 onClick={handleCheck}
                 disabled={!input.trim()}
-                className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold transition-colors"
+                className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-strong disabled:opacity-40 disabled:cursor-not-allowed text-canvas text-xs font-bold transition-colors"
               >
                 채점하기
               </button>
               <button
                 onClick={handleNext}
-                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition-colors"
+                className="px-4 py-2 rounded-xl bg-ink hover:bg-brand-strong text-canvas text-xs font-bold transition-colors"
               >
                 다음 문장
               </button>

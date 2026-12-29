@@ -41,23 +41,23 @@ export const VocabMode: React.FC<ModeProps> = ({ passage, onSpeak, isPlaying, pl
 
   return (
     <div className="space-y-4">
-      <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4">
-        <div className="flex items-center gap-2 text-amber-700 text-xs font-black uppercase tracking-wide">
+      <div className="bg-warning-soft border border-warning-line rounded-2xl p-4">
+        <div className="flex items-center gap-2 text-warning text-xs font-black uppercase tracking-wide">
           <BookMarked className="w-4 h-4" />
           핵심 어휘 모드
         </div>
-        <p className="text-xs text-amber-800/80 mt-1">
+        <p className="text-xs text-warning mt-1">
           지문의 <span className="font-bold">단어를 클릭</span>하면 뜻이 나옵니다. 저장한 어휘: <span className="font-black">{savedWords.size}개</span>
         </p>
       </div>
 
       {/* 지문 (단어 클릭 가능) */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs">
+      <div className="bg-surface rounded-3xl border border-line p-5 sm:p-6 shadow-2xs">
         <div className="flex items-center justify-between mb-3">
-          <h3 className="text-base font-black text-slate-900">{passage.title}</h3>
+          <h3 className="text-base font-black text-ink">{passage.title}</h3>
           <button
             onClick={() => onSpeak(passage.passage)}
-            className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold ${isPlaying && playingText === passage.passage ? 'bg-rose-500 text-white' : 'bg-indigo-100 text-indigo-700'}`}
+            className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold ${isPlaying && playingText === passage.passage ? 'bg-danger text-canvas' : 'bg-brand-soft text-brand'}`}
           >
             <Volume2 className="w-3 h-3" /> 전체 듣기
           </button>
@@ -74,7 +74,7 @@ export const VocabMode: React.FC<ModeProps> = ({ passage, onSpeak, isPlaying, pl
                 key={i}
                 onClick={() => setSelectedWord(isSelected ? null : t)}
                 className={`inline rounded px-0.5 transition-colors ${
-                  isSelected ? 'bg-amber-200 text-amber-900 font-bold' : info ? 'hover:bg-amber-100 cursor-pointer' : 'cursor-default'
+                  isSelected ? 'bg-warning-soft text-warning font-bold' : info ? 'hover:bg-warning-soft cursor-pointer' : 'cursor-default'
                 } ${isSaved ? 'underline decoration-emerald-400 decoration-2' : ''}`}
                 title={info ? `${info.meaning} (${info.pos})` : undefined}
               >
@@ -87,21 +87,21 @@ export const VocabMode: React.FC<ModeProps> = ({ passage, onSpeak, isPlaying, pl
 
       {/* 선택된 단어 정보 패널 */}
       {selectedWord && (
-        <div className="bg-white rounded-3xl border border-amber-300 p-4 sm:p-5 shadow-md">
+        <div className="bg-surface rounded-3xl border border-warning-line p-4 sm:p-5 shadow-md">
           <div className="flex items-center justify-between">
             <div>
-              <span className="text-lg font-black text-slate-900">{selectedWord}</span>
+              <span className="text-lg font-black text-ink">{selectedWord}</span>
               {selectedInfo ? (
-                <span className="ml-2 text-sm text-slate-600">— {selectedInfo.meaning} <span className="text-xs text-slate-400">({selectedInfo.pos})</span></span>
+                <span className="ml-2 text-sm text-muted">— {selectedInfo.meaning} <span className="text-xs text-faint">({selectedInfo.pos})</span></span>
               ) : (
-                <span className="ml-2 text-sm text-slate-400">— 단어장에 없는 단어 (고유명사/파생어일 수 있음)</span>
+                <span className="ml-2 text-sm text-faint">— 단어장에 없는 단어 (고유명사/파생어일 수 있음)</span>
               )}
             </div>
             {selectedInfo && (
               <button
                 onClick={() => toggleSave(cleanWord(selectedWord))}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                  savedWords.has(cleanWord(selectedWord)) ? 'bg-emerald-500 text-white' : 'bg-amber-500 hover:bg-amber-600 text-white'
+                  savedWords.has(cleanWord(selectedWord)) ? 'bg-success text-canvas' : 'bg-warning hover:bg-warning-strong text-canvas'
                 }`}
               >
                 {savedWords.has(cleanWord(selectedWord)) ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
@@ -114,11 +114,11 @@ export const VocabMode: React.FC<ModeProps> = ({ passage, onSpeak, isPlaying, pl
 
       {/* 저장된 어휘 목록 */}
       {savedWords.size > 0 && (
-        <div className="bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs">
-          <h4 className="text-xs font-black text-slate-500 uppercase tracking-wide mb-2">저장한 어휘 ({savedWords.size}개)</h4>
+        <div className="bg-surface rounded-3xl border border-line p-4 sm:p-5 shadow-2xs">
+          <h4 className="text-xs font-black text-muted uppercase tracking-wide mb-2">저장한 어휘 ({savedWords.size}개)</h4>
           <div className="flex flex-wrap gap-1.5">
             {[...savedWords].map((w) => (
-              <span key={w} className="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold">
+              <span key={w} className="px-2.5 py-1 rounded-lg bg-success-soft border border-success-line text-success text-xs font-bold">
                 {w} {dict.get(w) ? `· ${dict.get(w)!.meaning}` : ''}
               </span>
             ))}

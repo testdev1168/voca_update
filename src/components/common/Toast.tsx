@@ -41,7 +41,7 @@ export const ToastProvider: React.FC<{ children: ReactNode }> = ({ children }) =
             key={t.id}
             className={`animate-toast-in pointer-events-auto flex items-center gap-2 px-4 py-2.5 rounded-2xl shadow-xl border text-sm font-bold ${
               t.type === 'success'
-                ? 'bg-emerald-600 text-white border-emerald-500'
+                ? 'bg-success text-canvas border-success'
                 : 'bg-slate-800 text-white border-slate-700'
             }`}
           >

@@ -103,33 +103,33 @@ export const ReviewView: React.FC<ReviewViewProps> = ({
 
       {dueWords.length > 0 && (
         <div className="space-y-3">
-          <h3 className="text-sm font-bold text-slate-700 px-1 flex items-center gap-1.5">
+          <h3 className="text-sm font-bold text-muted px-1 flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-indigo-400" />
             단어 복습 ({dueWords.length})
           </h3>
           {dueWords.map((item) => {
             const id = getSrsWordId(item.word);
             return (
-              <div key={id} className="p-4 rounded-2xl bg-white border border-indigo-200/70 shadow-2xs">
+              <div key={id} className="p-4 rounded-2xl bg-surface border border-brand-line shadow-2xs">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="text-base font-black text-slate-900 break-words">{item.word}</div>
-                    <div className="text-xs text-slate-500 mt-1 break-words">{item.meaning}</div>
+                    <div className="text-base font-black text-ink break-words">{item.word}</div>
+                    <div className="text-xs text-muted mt-1 break-words">{item.meaning}</div>
                   </div>
                   <button
                     onClick={() => onSpeak(item.word)}
-                    className="shrink-0 px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-[11px] font-bold hover:bg-indigo-100 transition-colors"
+                    className="shrink-0 px-2.5 py-1.5 rounded-lg bg-brand-soft text-brand text-[11px] font-bold hover:bg-brand-soft transition-colors"
                   >
                     발음
                   </button>
                 </div>
                 <div className="flex items-center justify-end gap-2 mt-3">
-                  <span className="text-[10px] text-slate-400 font-semibold mr-auto">
+                  <span className="text-[10px] text-faint font-semibold mr-auto">
                     {stageLabel(getStage(id))}
                   </span>
                   <button
                     onClick={() => onCompleteReview(id)}
-                    className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 text-[10px] font-bold transition-colors"
+                    className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-success-soft border border-success-line text-success hover:bg-success-soft text-[10px] font-bold transition-colors"
                   >
                     <CheckCircle2 className="w-3 h-3" />
                     복습 완료
@@ -143,7 +143,7 @@ export const ReviewView: React.FC<ReviewViewProps> = ({
 
       {dueSentences.length > 0 && (
         <div className="space-y-3">
-          <h3 className="text-sm font-bold text-slate-700 px-1 flex items-center gap-1.5">
+          <h3 className="text-sm font-bold text-muted px-1 flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-amber-400" />
             북마크 문장 복습 ({dueSentences.length})
           </h3>
@@ -161,12 +161,12 @@ export const ReviewView: React.FC<ReviewViewProps> = ({
                 playingText={playingText}
               />
               <div className="flex items-center justify-end gap-2 px-1 -mt-1">
-                <span className="text-[10px] text-slate-400 font-semibold">
+                <span className="text-[10px] text-faint font-semibold">
                   {stageLabel(getStage(s.id))}
                 </span>
                 <button
                   onClick={() => onCompleteReview(s.id)}
-                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 text-[10px] font-bold transition-colors"
+                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-success-soft border border-success-line text-success hover:bg-success-soft text-[10px] font-bold transition-colors"
                 >
                   <CheckCircle2 className="w-3 h-3" />
                   복습 완료
@@ -179,52 +179,52 @@ export const ReviewView: React.FC<ReviewViewProps> = ({
 
       {dueWrongQuizzes.length > 0 && (
         <div className="space-y-3">
-          <h3 className="text-sm font-bold text-slate-700 px-1 flex items-center gap-1.5">
+          <h3 className="text-sm font-bold text-muted px-1 flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-rose-400" />
             오답 문제 복습 ({dueWrongQuizzes.length})
           </h3>
           {dueWrongQuizzes.map(({ quiz, chapterId }, idx) => (
-            <div key={quiz.id} className="p-4 sm:p-5 rounded-2xl bg-white border border-rose-200/70 shadow-2xs">
+            <div key={quiz.id} className="p-4 sm:p-5 rounded-2xl bg-surface border border-danger-line shadow-2xs">
               <div className="flex items-start gap-3">
-                <span className="flex-shrink-0 w-6 h-6 rounded-full bg-rose-100 text-rose-600 font-bold text-xs flex items-center justify-center mt-0.5">
+                <span className="flex-shrink-0 w-6 h-6 rounded-full bg-danger-soft text-danger font-bold text-xs flex items-center justify-center mt-0.5">
                   {idx + 1}
                 </span>
                 <div className="flex-1 min-w-0">
-                  <div className="text-sm sm:text-base font-bold text-slate-900 leading-snug">
+                  <div className="text-sm sm:text-base font-bold text-ink leading-snug">
                     {quiz.question}
                   </div>
                   {quiz.koreanPrompt && (
-                    <div className="text-xs text-slate-500 mt-1">{quiz.koreanPrompt}</div>
+                    <div className="text-xs text-muted mt-1">{quiz.koreanPrompt}</div>
                   )}
                   <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs">
-                    <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-100 font-bold">
+                    <span className="px-2.5 py-1 rounded-lg bg-success-soft text-success border border-success-line font-bold">
                       정답: {quiz.answer}
                     </span>
                   </div>
-                  <p className="mt-2 text-xs text-slate-600 leading-relaxed bg-slate-50 border border-slate-100 rounded-xl p-3">
+                  <p className="mt-2 text-xs text-muted leading-relaxed bg-subtle border border-line rounded-xl p-3">
                     {quiz.explanation}
                   </p>
                   <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
-                    <span className="text-[10px] text-slate-400 font-semibold mr-auto">
+                    <span className="text-[10px] text-faint font-semibold mr-auto">
                       {stageLabel(getStage(quiz.id))}
                     </span>
                     <button
                       onClick={() => onSelectUnit(chapterId, quiz.unitId)}
-                      className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold transition-colors"
+                      className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-brand hover:bg-brand-strong text-canvas text-[11px] font-bold transition-colors"
                     >
                       <span>유닛으로 이동</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                     <button
                       onClick={() => onCompleteReview(quiz.id)}
-                      className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition-colors"
+                      className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-success hover:bg-success-strong text-canvas text-[11px] font-bold transition-colors"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       복습 완료
                     </button>
                     <button
                       onClick={() => onClearWrong(quiz.id)}
-                      className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-rose-600 hover:border-rose-200 text-[11px] font-bold transition-colors"
+                      className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-surface border border-line text-muted hover:text-danger hover:border-danger-line text-[11px] font-bold transition-colors"
                     >
                       오답 제거
                     </button>
@@ -235,10 +235,10 @@ export const ReviewView: React.FC<ReviewViewProps> = ({
           ))}
         </div>
       )}
-      <section className="surface-card p-5 sm:p-6">
+      <section className="surface-card p-5 sm:p-6" aria-labelledby="review-backup-title">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h3 className="text-base font-extrabold text-ink">학습 데이터 백업</h3>
+            <h3 id="review-backup-title" className="text-base font-extrabold text-ink">학습 데이터 백업</h3>
             <p className="mt-1 max-w-2xl text-sm leading-6 text-muted">북마크, 복습 일정, 학습 기록과 외운 단어를 JSON 파일로 저장하거나 복원할 수 있습니다.</p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
@@ -247,7 +247,7 @@ export const ReviewView: React.FC<ReviewViewProps> = ({
           </div>
         </div>
         {backupMsg && (
-          <div className={`mt-4 flex items-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-bold ${backupMsg.type === 'success' ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' : 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-800 dark:bg-rose-950 dark:text-rose-300'}`}>
+          <div className={`mt-4 flex items-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-bold ${backupMsg.type === 'success' ? 'border-success-line bg-success-soft text-success' : 'border-danger-line bg-danger-soft text-danger'}`}>
             {backupMsg.type === 'error' && <AlertTriangle className="h-3.5 w-3.5 shrink-0" />}{backupMsg.text}
           </div>
         )}

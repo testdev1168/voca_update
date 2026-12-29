@@ -86,7 +86,7 @@ export const WordTooltip: React.FC<WordTooltipProps> = ({ text, onAddToSRS, srsA
                 if (ok) setSelected(null);
               }}
               className={`mt-1.5 flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-black w-full justify-center transition-colors ${
-                isAdded ? 'bg-emerald-500 text-white' : 'bg-indigo-500 hover:bg-indigo-400 text-white'
+                isAdded ? 'bg-success text-canvas' : 'bg-brand hover:bg-brand-strong text-canvas'
               }`}
             >
               {isAdded ? <Check className="w-3 h-3" /> : <Plus className="w-3 h-3" />}

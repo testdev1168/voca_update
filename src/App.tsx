@@ -12,6 +12,7 @@ import { SidebarTree } from './components/navigation/SidebarTree';
 import { BottomNav } from './components/common/BottomNav';
 import { ToastProvider } from './components/common/Toast';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
+import { SkeletonCard } from './components/common/SkeletonCard';
 import { OnboardingModal } from './components/common/OnboardingModal';
 import { InstallBanner, BeforeInstallPromptEvent } from './components/common/InstallBanner';
 import { ReviewView } from './components/review/ReviewView';
@@ -24,6 +25,7 @@ import { useReview } from './hooks/useReview';
 import { useStudyStats } from './hooks/useStudyStats';
 import { useSrsWords } from './hooks/useSrsWords';
 import { getDueSrsWords, getSrsWordId } from './utils/srs';
+import { getStoredModuleCounts, LEARNING_META } from './utils/learningMeta';
 import { BEFORE_INSTALL_PROMPT_EVENT } from './utils/pwa';
 import { Headphones, Pause, Sparkles, ArrowLeft, ArrowRight } from 'lucide-react';
 
@@ -68,13 +70,12 @@ export const App: React.FC = () => {
   const { words: srsWords, addWord: addSrsWord } = useSrsWords();
   const {
     addStudySeconds,
-    todaySeconds,
     todayPercent,
-    goalAchieved,
     dailyGoalMinutes,
     setDailyGoalMinutes,
     streak,
-    last7Days,
+    weekDays,
+    previousWeekSeconds,
     totalSeconds,
   } = useStudyStats();
   const {
@@ -275,6 +276,12 @@ export const App: React.FC = () => {
     return allChapters.flatMap((c) => c.units.flatMap((u) => u.sentences));
   }, [allChapters]);
 
+  const grammarDoneCount = useMemo(
+    () => allSentences.filter((sentence) => completedSentences.includes(sentence.id)).length,
+    [allSentences, completedSentences],
+  );
+  const storedModuleCounts = getStoredModuleCounts();
+
   // 챕터-유닛을 일렬로 펼친 목록 (이전/다음 유닛 이동용)
   const flatUnits = useMemo(() => {
     return allChapters.flatMap((c) =>
@@ -412,24 +419,32 @@ export const App: React.FC = () => {
         <ErrorBoundary key={currentView}>
           <div className="animate-page-in">
         {currentView === 'home' && (
-          <div className="space-y-8 sm:space-y-10">
+          <div className="space-y-6 sm:space-y-8">
             <HomeView
               onViewChange={(v) => changeView(v)}
               onResumeStudy={lastStudyLabel ? () => goToUnit(lastStudyLabel.chapterId, lastStudyLabel.unitId) : undefined}
               resumeLabel={lastStudyLabel?.label}
-              dueReviewCount={dueReviewCount}
-              bookmarkCount={bookmarks.length}
+              resumeProgressText={`예문 ${unitCompletedCount}/${currentUnit.sentences.length} 완료 · 진행률 ${unitProgressPercent}%`}
+              todayPercent={todayPercent}
               streak={streak}
+              moduleProgress={{
+                grammar: { done: grammarDoneCount, total: allSentences.length },
+                vocab: { done: storedModuleCounts.vocab, total: LEARNING_META.vocab.total },
+                opic: { done: storedModuleCounts.opic, total: LEARNING_META.opic.total },
+                listening: { done: storedModuleCounts.listening, total: LEARNING_META.listening.songs },
+                reading: { done: storedModuleCounts.reading, total: LEARNING_META.reading.total },
+              }}
             />
             <StudyStatsWidget
-              todaySeconds={todaySeconds}
-              todayPercent={todayPercent}
-              goalAchieved={goalAchieved}
               dailyGoalMinutes={dailyGoalMinutes}
               onChangeGoal={setDailyGoalMinutes}
-              streak={streak}
-              last7Days={last7Days}
+              weekDays={weekDays}
+              previousWeekSeconds={previousWeekSeconds}
               totalSeconds={totalSeconds}
+              dueReviewCount={dueReviewCount}
+              bookmarkCount={bookmarks.length}
+              onOpenReview={() => changeView('review')}
+              onOpenBookmarks={() => changeView('bookmarks')}
             />
           </div>
         )}
@@ -472,7 +487,7 @@ export const App: React.FC = () => {
 
                   <button
                     onClick={handleToggleAutoPlayUnit}
-                    className={`secondary-button w-full sm:w-auto ${isAutoPlaying ? '!border-rose-200 !bg-rose-50 !text-rose-700' : ''}`}
+                    className={`secondary-button w-full sm:w-auto ${isAutoPlaying ? '!border-danger-line !bg-danger-soft !text-danger' : ''}`}
                     title="유닛 내 모든 예문을 원어민 발음으로 연속 재생하며 따라 읽습니다"
                   >
                     {isAutoPlaying ? <Pause className="h-4 w-4" /> : <Headphones className="h-4 w-4 text-brand" />}
@@ -546,7 +561,7 @@ export const App: React.FC = () => {
 
         {/* VIEW 3: Vocab Flashcard Study */}
         {currentView === 'vocab' && (
-          <Suspense fallback={<div className="flex items-center justify-center py-20 text-sm font-bold text-muted">단어장을 불러오는 중...</div>}>
+          <Suspense fallback={<SkeletonCard />}>
             <VocabView
               onSpeak={speak}
               isPlaying={isPlaying}
@@ -603,7 +618,7 @@ export const App: React.FC = () => {
 
         {/* VIEW 6: 전역 검색 */}
         {currentView === 'search' && (
-          <Suspense fallback={<div className="flex items-center justify-center py-20 text-sm font-bold text-muted">검색을 준비하는 중...</div>}>
+          <Suspense fallback={<SkeletonCard />}>
             <SearchView
               sentences={searchableSentences}
               quizzes={searchableQuizzes}
@@ -615,7 +630,7 @@ export const App: React.FC = () => {
 
         {/* VIEW 7: 오픽 스피킹 (지연 로딩) */}
         {currentView === 'opic' && (
-          <Suspense fallback={<div className="flex items-center justify-center py-20 text-slate-400 text-sm font-bold">오픽 로딩 중...</div>}>
+          <Suspense fallback={<SkeletonCard />}>
             <OpicView
               onSpeak={speak}
               isPlaying={isPlaying}
@@ -626,7 +641,7 @@ export const App: React.FC = () => {
 
         {/* VIEW 8: 리스닝 (지연 로딩) */}
         {currentView === 'listening' && (
-          <Suspense fallback={<div className="flex items-center justify-center py-20 text-slate-400 text-sm font-bold">리스닝 로딩 중...</div>}>
+          <Suspense fallback={<SkeletonCard />}>
             <ListeningView
               onSpeak={speak}
               isPlaying={isPlaying}
@@ -642,7 +657,7 @@ export const App: React.FC = () => {
 
         {/* VIEW 9: 독해 (지연 로딩) */}
         {currentView === 'reading' && (
-          <Suspense fallback={<div className="flex items-center justify-center py-20 text-slate-400 text-sm font-bold">독해 로딩 중...</div>}>
+          <Suspense fallback={<SkeletonCard />}>
             <ReadingView
               onSpeak={speak}
               isPlaying={isPlaying}

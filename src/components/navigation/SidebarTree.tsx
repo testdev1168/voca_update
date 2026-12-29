@@ -94,14 +94,14 @@ export const SidebarTree: React.FC<SidebarTreeProps> = ({
                                   }
                                 }}
                                 disabled={!chapter.isReady}
-                                className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-xs font-semibold transition-colors ${isSelected ? 'bg-brand font-bold text-white dark:text-[#0b1020]' : chapter.isReady ? 'text-muted hover:bg-subtle hover:text-ink' : 'cursor-not-allowed text-faint opacity-60'}`}
+                                className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-xs font-semibold transition-colors ${isSelected ? 'bg-brand font-bold text-canvas' : chapter.isReady ? 'text-muted hover:bg-subtle hover:text-ink' : 'cursor-not-allowed text-faint opacity-60'}`}
                               >
                                 <span className="flex min-w-0 items-center gap-2">
                                   <span className={isSelected ? 'text-white/70 dark:text-[#0b1020]/70' : 'text-faint'}>U{String(unit.unitNumber).padStart(2, '0')}</span>
                                   <span className="truncate">{unit.title}</span>
                                 </span>
                                 {completedCount > 0 && (
-                                  <span className="flex shrink-0 items-center gap-1 text-[10px]"><CheckCircle className={`h-3 w-3 ${isSelected ? '' : 'text-emerald-500'}`} />{completedCount}</span>
+                                  <span className="flex shrink-0 items-center gap-1 text-[10px]"><CheckCircle className={`h-3 w-3 ${isSelected ? '' : 'text-success'}`} />{completedCount}</span>
                                 )}
                               </button>
                             );

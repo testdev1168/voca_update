@@ -274,11 +274,11 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
       />
 
       {/* 자료 종류 탭: 학습 문장 / 시·연설 */}
-      <div className="flex items-center gap-1 bg-slate-100/90 p-1 rounded-2xl text-xs font-bold w-full sm:w-fit">
+      <div className="flex items-center gap-1 bg-subtle p-1 rounded-2xl text-xs font-bold w-full sm:w-fit">
         <button
           onClick={() => switchSource('songs')}
           className={`flex-1 sm:flex-none px-4 py-2 rounded-xl transition-all ${
-            source === 'songs' ? 'bg-white text-sky-700 shadow-xs' : 'text-slate-500 hover:text-slate-800'
+            source === 'songs' ? 'bg-surface text-brand shadow-xs' : 'text-muted hover:text-ink'
           }`}
         >
           학습 문장 {lyricSongs.length}세트
@@ -286,7 +286,7 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
         <button
           onClick={() => switchSource('poems')}
           className={`flex-1 sm:flex-none px-4 py-2 rounded-xl transition-all ${
-            source === 'poems' ? 'bg-white text-sky-700 shadow-xs' : 'text-slate-500 hover:text-slate-800'
+            source === 'poems' ? 'bg-surface text-brand shadow-xs' : 'text-muted hover:text-ink'
           }`}
         >
           시 · 연설 원문 {poemSongs.length}편
@@ -295,8 +295,8 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
 
       {/* 스텝업 진행률 (학습 문장일 때만 표시) */}
       {source === 'songs' && (
-        <div className="bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs">
-          <div className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-3">
+        <div className="bg-surface rounded-3xl border border-line p-4 sm:p-5 shadow-2xs">
+          <div className="text-xs font-bold text-muted uppercase tracking-wide mb-3">
             단계별 진행 (완료 80% 시 다음 단계해금)
           </div>
           <StepProgressBar
@@ -310,19 +310,19 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
       )}
 
       {/* 곡 선택 */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs">
-        <div className="flex items-center gap-2 text-xs font-bold text-slate-500 uppercase tracking-wide mb-3">
-          <ListMusic className="w-4 h-4 text-sky-500" />
+      <div className="bg-surface rounded-3xl border border-line p-4 sm:p-5 shadow-2xs">
+        <div className="flex items-center gap-2 text-xs font-bold text-muted uppercase tracking-wide mb-3">
+          <ListMusic className="w-4 h-4 text-brand" />
           {source === 'songs' ? '학습용 문장 세트 선택' : '시 · 연설 작품 선택'}
         </div>
         <div className="flex flex-wrap items-center gap-2 mb-3">
           {/* 상태 필터 */}
-          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+          <div className="flex items-center gap-1 bg-subtle p-1 rounded-xl text-xs font-bold">
             {(['all', 'undone', 'done'] as const).map((st) => (
               <button
                 key={st}
                 onClick={() => setStatusFilter(st)}
-                className={`px-2.5 py-1.5 rounded-lg transition-all ${statusFilter === st ? 'bg-white text-sky-700 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
+                className={`px-2.5 py-1.5 rounded-lg transition-all ${statusFilter === st ? 'bg-surface text-brand shadow-sm' : 'text-muted hover:text-ink'}`}
               >
                 {st === 'all' ? '전체' : st === 'undone' ? '미완료' : '완료'}
               </button>
@@ -334,13 +334,13 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="제목·문장·뜻 검색..."
-            className="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 border border-transparent focus:border-sky-300 focus:bg-white focus:outline-none w-40 sm:w-52"
+            className="px-3 py-1.5 rounded-xl text-xs font-bold bg-subtle border border-transparent focus:border-brand-line focus:bg-surface focus:outline-none w-40 sm:w-52"
           />
           {(['all', 'easy', 'medium', 'hard'] as const).map((lv) => (
             <button
               key={lv}
               onClick={() => setLevelFilter(lv)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${levelFilter === lv ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${levelFilter === lv ? 'bg-brand text-canvas' : 'bg-subtle text-muted hover:bg-line'}`}
             >
               {lv === 'all' ? '전체' : lv === 'easy' ? '쉬움' : lv === 'medium' ? '보통' : '어려움'}
             </button>
@@ -352,25 +352,25 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
               key={s.id}
               className={`relative text-left p-3 rounded-2xl border transition-all h-20 flex flex-col justify-between ${
                 song.id === s.id
-                  ? 'bg-sky-50 border-sky-300 shadow-sm'
-                  : 'bg-white border-slate-200 hover:border-sky-200 hover:bg-sky-50/40'
+                  ? 'bg-brand-soft border-brand-line shadow-sm'
+                  : 'bg-surface border-line hover:border-brand-line hover:bg-brand-soft'
               }`}
             >
               <button onClick={() => selectSong(s.id)} className="w-full text-left">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-black text-slate-900">{s.title}</span>
-                  <span className={`text-[9px] font-black px-1.5 py-0.5 rounded-full ${s.level === 'easy' ? 'bg-emerald-100 text-emerald-700' : s.level === 'medium' ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700'}`}>
+                  <span className="text-sm font-black text-ink">{s.title}</span>
+                  <span className={`text-[9px] font-black px-1.5 py-0.5 rounded-full ${s.level === 'easy' ? 'bg-success-soft text-success' : s.level === 'medium' ? 'bg-warning-soft text-warning' : 'bg-danger-soft text-danger'}`}>
                     {s.level === 'easy' ? '쉬움' : s.level === 'medium' ? '보통' : '어려움'}
                   </span>
                 </div>
-                <p className="text-[10px] text-slate-400 mt-0.5">{s.lines.length}라인 · {s.artist}</p>
+                <p className="text-[10px] text-faint mt-0.5">{s.lines.length}라인 · {s.artist}</p>
               </button>
               {/* 완료 체크 버튼 (학습 문장일 때만) */}
               {source === 'songs' && (
                 <button
                   onClick={(e) => { e.stopPropagation(); toggleDone(s.id); }}
                   className={`absolute top-2 right-2 w-6 h-6 rounded-full flex items-center justify-center transition-all ${
-                    doneIds.has(s.id) ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-300 hover:bg-emerald-100 hover:text-emerald-500'
+                    doneIds.has(s.id) ? 'bg-success text-canvas' : 'bg-subtle text-faint hover:bg-success-soft hover:text-success'
                   }`}
                   title={doneIds.has(s.id) ? '완료 취소' : '완료 표시'}
                 >
@@ -384,17 +384,17 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
 
       {/* 모드 전환 + 전체 재생 */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 bg-slate-100/90 p-1 rounded-xl text-xs font-bold">
+        <div className="flex items-center gap-1.5 bg-subtle p-1 rounded-xl text-xs font-bold">
           <button
             onClick={() => setMode('lyrics')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all ${mode === 'lyrics' ? 'bg-white text-sky-700 shadow-xs' : 'text-slate-500 hover:text-slate-800'}`}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all ${mode === 'lyrics' ? 'bg-surface text-brand shadow-xs' : 'text-muted hover:text-ink'}`}
           >
             <Eye className="w-3.5 h-3.5" />
             가사 보기
           </button>
           <button
             onClick={() => setMode('cloze')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all ${mode === 'cloze' ? 'bg-white text-sky-700 shadow-xs' : 'text-slate-500 hover:text-slate-800'}`}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all ${mode === 'cloze' ? 'bg-surface text-brand shadow-xs' : 'text-muted hover:text-ink'}`}
           >
             <Shuffle className="w-3.5 h-3.5" />
             빈칸 맞히기
@@ -404,8 +404,8 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
           onClick={handleToggleAll}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-sm ${
             isAutoPlaying
-              ? 'bg-rose-600 text-white animate-pulse'
-              : 'bg-sky-600 hover:bg-sky-700 text-white'
+              ? 'bg-danger text-canvas animate-pulse'
+              : 'bg-brand hover:bg-brand-strong text-canvas'
           }`}
         >
           {isAutoPlaying ? (
@@ -424,7 +424,7 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
         <button
           onClick={() => setLoopLine((v) => !v)}
           className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition-all ${
-            loopLine ? 'bg-amber-500 border-amber-500 text-white' : 'bg-white border-slate-200 text-slate-500 hover:text-slate-800'
+            loopLine ? 'bg-warning border-warning text-canvas' : 'bg-surface border-line text-muted hover:text-ink'
           }`}
           title="현재 문장을 무한 반복 재생"
         >
@@ -434,16 +434,16 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
       </div>
 
       {/* 단축키 가이드 */}
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1 text-[10px] text-slate-400">
-        <span><kbd className="px-1 py-0.5 bg-slate-100 border border-slate-200 rounded font-mono">Space</kbd> 재생/정지</span>
-        <span><kbd className="px-1 py-0.5 bg-slate-100 border border-slate-200 rounded font-mono">R</kbd> 현재 문장 다시</span>
-        <span><kbd className="px-1 py-0.5 bg-slate-100 border border-slate-200 rounded font-mono">←</kbd><kbd className="px-1 py-0.5 bg-slate-100 border border-slate-200 rounded font-mono ml-0.5">→</kbd> 이전/다음 문장</span>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1 text-[10px] text-faint">
+        <span><kbd className="px-1 py-0.5 bg-subtle border border-line rounded font-mono">Space</kbd> 재생/정지</span>
+        <span><kbd className="px-1 py-0.5 bg-subtle border border-line rounded font-mono">R</kbd> 현재 문장 다시</span>
+        <span><kbd className="px-1 py-0.5 bg-subtle border border-line rounded font-mono">←</kbd><kbd className="px-1 py-0.5 bg-subtle border border-line rounded font-mono ml-0.5">→</kbd> 이전/다음 문장</span>
       </div>
 
       {/* 가사 모드 */}
       {mode === 'lyrics' && (
         <div className="space-y-2">
-          <p className="text-xs text-slate-500 px-1">{song.note}</p>
+          <p className="text-xs text-muted px-1">{song.note}</p>
           {song.lines.map((line, idx) => {
             const hidden = !!hiddenLines[idx];
             const isCurrent = isAutoPlaying && autoPlayIndex === idx;
@@ -451,20 +451,20 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
               <div
                 key={idx}
                 className={`flex items-center gap-2 p-3 rounded-2xl border transition-all ${
-                  isCurrent ? 'bg-sky-50 border-sky-300' : 'bg-white border-slate-200/80'
+                  isCurrent ? 'bg-brand-soft border-brand-line' : 'bg-surface border-line'
                 }`}
               >
-                <span className="text-[10px] font-black text-slate-300 w-5 text-right shrink-0">{idx + 1}</span>
+                <span className="text-[10px] font-black text-faint w-5 text-right shrink-0">{idx + 1}</span>
                 <div className="flex-1 min-w-0">
-                  <p className={`text-sm font-bold leading-snug ${hidden ? 'text-transparent bg-slate-200 rounded select-none' : 'text-slate-900'}`}>
+                  <p className={`text-sm font-bold leading-snug ${hidden ? 'text-transparent bg-line rounded select-none' : 'text-ink'}`}>
                     {hidden ? line.text : <WordTooltip text={line.text} onAddToSRS={onAddToSRS} />}
                   </p>
-                  <p className="text-[11px] text-slate-500 mt-0.5">{hidden ? '' : line.korean}</p>
+                  <p className="text-[11px] text-muted mt-0.5">{hidden ? '' : line.korean}</p>
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
                   <button
                     onClick={() => handleRepeatLine(line.text)}
-                    className="p-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-600 hover:bg-amber-100 transition-colors"
+                    className="p-2 rounded-xl bg-warning-soft border border-warning-line text-warning hover:bg-warning-soft transition-colors"
                     title="이 줄 3번 반복 재생"
                   >
                     <Repeat className="w-3.5 h-3.5" />
@@ -473,8 +473,8 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
                     onClick={() => onSpeak(line.text)}
                     className={`p-2 rounded-xl border transition-colors ${
                       isPlaying && playingText === line.text
-                        ? 'bg-rose-500 border-rose-500 text-white'
-                        : 'bg-sky-50 border-sky-200 text-sky-600 hover:bg-sky-100'
+                        ? 'bg-danger border-danger text-canvas'
+                        : 'bg-brand-soft border-brand-line text-brand hover:bg-brand-soft'
                     }`}
                     title="이 줄 듣기"
                   >
@@ -482,7 +482,7 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
                   </button>
                   <button
                     onClick={() => toggleHideLine(idx)}
-                    className="p-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 hover:text-slate-600 transition-colors"
+                    className="p-2 rounded-xl bg-subtle border border-line text-faint hover:text-muted transition-colors"
                     title={hidden ? '뜻/원문 보기' : '원문 가리기 (테스트)'}
                   >
                     {hidden ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
@@ -496,23 +496,23 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
 
       {/* 빈칸 맞히기 모드 */}
       {mode === 'cloze' && cloze && (
-        <div className="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-4">
+        <div className="bg-surface rounded-3xl border border-line p-5 sm:p-6 shadow-2xs space-y-4">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-bold text-slate-500 uppercase tracking-wide">
+            <p className="text-xs font-bold text-muted uppercase tracking-wide">
               빈칸 맞히기 — 가사 {cloze.lineIndex + 1}번째 줄
             </p>
             <button
               onClick={() => onSpeak(song.lines[cloze.lineIndex].text)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand hover:bg-brand-strong text-canvas text-xs font-bold transition-colors"
             >
               <Volume2 className="w-3.5 h-3.5" />
               문장 듣기
             </button>
           </div>
-          <p className="text-base sm:text-lg font-bold text-slate-900 leading-relaxed bg-slate-50 border border-slate-200 rounded-2xl p-4">
+          <p className="text-base sm:text-lg font-bold text-ink leading-relaxed bg-subtle border border-line rounded-2xl p-4">
             {cloze.display}
           </p>
-          <p className="text-xs text-slate-500">힌트: {cloze.hint} · 한글 뜻: {song.lines[cloze.lineIndex].korean}</p>
+          <p className="text-xs text-muted">힌트: {cloze.hint} · 한글 뜻: {song.lines[cloze.lineIndex].korean}</p>
           <div className="flex items-center gap-2">
             <input
               type="text"
@@ -523,30 +523,30 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
               }}
               onKeyDown={(e) => e.key === 'Enter' && checkCloze()}
               placeholder="빈칸에 들어갈 영어 단어 입력"
-              className="flex-1 px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white text-sm font-bold text-slate-800 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-300"
+              className="flex-1 px-3.5 py-2.5 rounded-2xl border border-line bg-surface text-sm font-bold text-ink placeholder:text-faint focus:outline-none focus:ring-2 focus:ring-brand"
               autoFocus
             />
             <button
               onClick={checkCloze}
-              className="px-4 py-2.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition-colors"
+              className="px-4 py-2.5 rounded-2xl bg-brand hover:bg-brand-strong text-canvas text-xs font-bold transition-colors"
             >
               확인
             </button>
             <button
               onClick={newCloze}
-              className="px-4 py-2.5 rounded-2xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-bold transition-colors"
+              className="px-4 py-2.5 rounded-2xl bg-surface border border-line text-muted hover:bg-subtle text-xs font-bold transition-colors"
             >
               다음 문제
             </button>
           </div>
           {clozeResult === 'correct' && (
-            <div className="flex items-center gap-2 text-emerald-600 text-xs font-bold bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">
+            <div className="flex items-center gap-2 text-success text-xs font-bold bg-success-soft border border-success-line rounded-xl px-3 py-2">
               <CheckCircle2 className="w-4 h-4" />
               정답! "{cloze.answer}"
             </div>
           )}
           {clozeResult === 'wrong' && (
-            <div className="flex items-center gap-2 text-rose-600 text-xs font-bold bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
+            <div className="flex items-center gap-2 text-danger text-xs font-bold bg-danger-soft border border-danger-line rounded-xl px-3 py-2">
               <XCircle className="w-4 h-4" />
               아쉽네요. 정답은 "{cloze.answer}" — 원문: {song.lines[cloze.lineIndex].text}
             </div>

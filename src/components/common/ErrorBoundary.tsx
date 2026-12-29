@@ -24,7 +24,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
     if (this.state.error) {
       return (
         <div className="surface-card mx-auto max-w-xl p-6 text-center sm:p-8" role="alert">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-300">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-danger-soft text-danger">
             <AlertCircle className="h-6 w-6" />
           </span>
           <h2 className="mt-4 text-xl font-extrabold tracking-[-0.02em] text-ink">화면을 불러오지 못했습니다</h2>

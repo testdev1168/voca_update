@@ -19,10 +19,29 @@ export default {
           DEFAULT: 'var(--brand)',
           strong: 'var(--brand-strong)',
           soft: 'var(--brand-soft)',
+          line: 'var(--brand-line)',
+        },
+        success: {
+          DEFAULT: 'var(--success-ink)',
+          strong: 'var(--success-strong)',
+          soft: 'var(--success-soft)',
+          line: 'var(--success-line)',
+        },
+        warning: {
+          DEFAULT: 'var(--warning-ink)',
+          strong: 'var(--warning-strong)',
+          soft: 'var(--warning-soft)',
+          line: 'var(--warning-line)',
+        },
+        danger: {
+          DEFAULT: 'var(--danger-ink)',
+          strong: 'var(--danger-strong)',
+          soft: 'var(--danger-soft)',
+          line: 'var(--danger-line)',
         },
       },
       fontFamily: {
-        sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'Apple SD Gothic Neo', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
+        sans: ['Pretendard Variable', 'Pretendard', '-apple-system', 'BlinkMacSystemFont', 'Apple SD Gothic Neo', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
       },
       boxShadow: {
         '2xs': 'var(--shadow-soft)',

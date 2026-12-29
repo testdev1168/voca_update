@@ -123,7 +123,7 @@ export const Header: React.FC<HeaderProps> = ({
             <CalendarClock className="h-[18px] w-[18px]" />
             <span className="hidden pr-3 text-xs xl:inline">복습</span>
             {dueReviewCount > 0 && (
-              <span className="absolute -right-1 -top-1 min-w-[18px] rounded-full bg-rose-500 px-1 py-0.5 text-[9px] font-extrabold leading-none text-white">
+              <span className="absolute -right-1 -top-1 min-w-[18px] rounded-full bg-danger px-1 py-0.5 text-[9px] font-extrabold leading-none text-canvas">
                 {dueReviewCount > 99 ? '99+' : dueReviewCount}
               </span>
             )}

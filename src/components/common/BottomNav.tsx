@@ -55,7 +55,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               <span className={`relative flex h-8 w-12 items-center justify-center rounded-full transition-colors ${isActive ? 'bg-brand-soft text-brand' : 'text-faint'}`}>
                 <Icon className={`h-5 w-5 ${isActive ? 'stroke-[2.4]' : 'stroke-[1.8]'}`} />
                 {item.badge !== undefined && item.badge > 0 && (
-                  <span className="absolute -right-0.5 -top-1 min-w-[18px] rounded-full bg-rose-500 px-1 py-0.5 text-[9px] font-extrabold leading-none text-white shadow-sm">
+                  <span className="absolute -right-0.5 -top-1 min-w-[18px] rounded-full bg-danger px-1 py-0.5 text-[9px] font-extrabold leading-none text-canvas shadow-sm">
                     {item.badge > 99 ? '99+' : item.badge}
                   </span>
                 )}

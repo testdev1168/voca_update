@@ -27,10 +27,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ onSelectUnit }) => {
           return (
             <div
               key={chapter.id}
-              className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden"
+              className="bg-surface rounded-3xl border border-line shadow-sm overflow-hidden"
             >
               {/* Chapter Header */}
-              <div className={`flex items-center gap-3 p-5 sm:p-6 transition-colors ${isOpen ? 'bg-indigo-50/60' : 'hover:bg-slate-50'}`}>
+              <div className={`flex items-center gap-3 p-5 sm:p-6 transition-colors ${isOpen ? 'bg-brand-soft' : 'hover:bg-subtle'}`}>
                 <button
                   onClick={() => setOpenChapterId(isOpen ? '' : chapter.id)}
                   className="flex min-w-0 flex-1 items-center justify-between gap-3 text-left"
@@ -39,27 +39,27 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ onSelectUnit }) => {
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="px-2.5 py-0.5 rounded-lg bg-indigo-100/80 text-indigo-700 font-extrabold text-[11px]">
+                      <span className="px-2.5 py-0.5 rounded-lg bg-brand-soft text-brand font-extrabold text-[11px]">
                         CHAPTER {String(chapter.chapterNumber).padStart(2, '0')}
                       </span>
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                      <span className="text-[10px] font-bold text-faint uppercase tracking-wider">
                         {chapter.part}
                       </span>
                     </div>
-                    <h3 className="text-base sm:text-lg font-black text-slate-900 mt-1.5 truncate">
+                    <h3 className="text-base sm:text-lg font-black text-ink mt-1.5 truncate">
                       {chapter.title}
                     </h3>
-                    <p className="text-xs text-slate-500 mt-0.5 line-clamp-2">{chapter.description}</p>
+                    <p className="text-xs text-muted mt-0.5 line-clamp-2">{chapter.description}</p>
                   </div>
                   {isOpen ? (
-                    <ChevronUp className="w-5 h-5 shrink-0 text-indigo-600" />
+                    <ChevronUp className="w-5 h-5 shrink-0 text-brand" />
                   ) : (
-                    <ChevronDown className="w-5 h-5 shrink-0 text-slate-400" />
+                    <ChevronDown className="w-5 h-5 shrink-0 text-faint" />
                   )}
                 </button>
                 <button
                   onClick={() => onSelectUnit(chapter.id, chapter.units[0].id)}
-                  className="hidden sm:inline-flex shrink-0 items-center gap-1 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition-colors"
+                  className="hidden sm:inline-flex shrink-0 items-center gap-1 px-3 py-1.5 rounded-lg bg-brand hover:bg-brand-strong text-canvas font-bold text-xs transition-colors"
                 >
                   <span>학습 시작</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -68,43 +68,43 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ onSelectUnit }) => {
 
               {/* Chapter Detail */}
               {isOpen && (
-                <div id={`chapter-detail-${chapter.id}`} className="px-5 sm:px-6 pb-6 border-t border-slate-100 animate-fadeIn">
+                <div id={`chapter-detail-${chapter.id}`} className="px-5 sm:px-6 pb-6 border-t border-line animate-fadeIn">
                   {chapter.quote && (
-                    <div className="mt-4 p-3.5 rounded-xl bg-amber-50/80 border border-amber-100 text-xs sm:text-sm italic text-amber-900 flex items-start gap-2">
-                      <Sparkles className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                    <div className="mt-4 p-3.5 rounded-xl bg-warning-soft border border-warning-line text-xs sm:text-sm italic text-warning flex items-start gap-2">
+                      <Sparkles className="w-4 h-4 text-warning shrink-0 mt-0.5" />
                       <span>{chapter.quote}</span>
                     </div>
                   )}
 
                   {chapter.overviewTable && chapter.overviewTable.length > 0 && (
                     <div className="mt-4">
-                      <h4 className="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
-                        <BookOpen className="w-4 h-4 text-indigo-600" />
+                      <h4 className="text-sm font-bold text-ink mb-3 flex items-center gap-2">
+                        <BookOpen className="w-4 h-4 text-brand" />
                         <span>핵심 형식 요약표</span>
                       </h4>
                       <div className="overflow-x-auto">
                         <table className="w-full text-left border-collapse">
                           <thead>
-                            <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-bold text-slate-700">
+                            <tr className="border-b border-line bg-subtle text-xs font-bold text-muted">
                               <th className="py-3 px-4 rounded-l-xl">형식</th>
                               <th className="py-3 px-4">문장 성분 형태</th>
                               <th className="py-3 px-4">핵심 해석 및 전달 의미</th>
                               <th className="py-3 px-4 rounded-r-xl">대표 동사</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
+                          <tbody className="divide-y divide-line text-xs sm:text-sm">
                             {chapter.overviewTable.map((row, idx) => (
-                              <tr key={idx} className="hover:bg-slate-50/50 transition-colors">
-                                <td className="py-3.5 px-4 font-extrabold text-indigo-700">
+                              <tr key={idx} className="hover:bg-subtle transition-colors">
+                                <td className="py-3.5 px-4 font-extrabold text-brand">
                                   {row.form}
                                 </td>
-                                <td className="py-3.5 px-4 font-mono font-semibold text-slate-800">
+                                <td className="py-3.5 px-4 font-mono font-semibold text-ink">
                                   {row.pattern}
                                 </td>
-                                <td className="py-3.5 px-4 text-slate-700 font-medium">
+                                <td className="py-3.5 px-4 text-muted font-medium">
                                   {row.coreMeaning}
                                 </td>
-                                <td className="py-3.5 px-4 text-slate-500 font-normal">
+                                <td className="py-3.5 px-4 text-muted font-normal">
                                   {row.keyVerbs}
                                 </td>
                               </tr>
@@ -121,7 +121,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ onSelectUnit }) => {
                       <button
                         key={u.id}
                         onClick={() => onSelectUnit(chapter.id, u.id)}
-                        className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-600 text-slate-700 hover:text-white font-bold text-xs transition-colors"
+                        className="px-3 py-1.5 rounded-lg bg-subtle hover:bg-brand-strong text-muted hover:text-canvas font-bold text-xs transition-colors"
                       >
                         U{String(u.unitNumber).padStart(2, '0')} {u.title}
                       </button>

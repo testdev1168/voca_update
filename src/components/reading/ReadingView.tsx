@@ -4,6 +4,7 @@ import { readingPassages } from '../../data/readingData';
 import { ReadingPassage } from '../../types';
 import { BookOpenText, Eye, CheckCircle2, XCircle, Languages, ArrowRight, List, LayoutGrid, ChevronLeft, ChevronRight, ScanSearch, BookMarked, Timer, Shuffle, PenLine, FileText } from 'lucide-react';
 import { StepProgressBar, StepInfo, findNextUndone } from '../common/StepProgressBar';
+import { PageHeader } from '../common/PageHeader';
 import { WordTooltip } from '../common/WordTooltip';
 import { countAnsweredQuestions } from '../../utils/reading';
 import { ParseMode } from './modes/ParseMode';
@@ -163,14 +164,13 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ onSpeak, isPlaying, pl
 
   return (
     <div className="space-y-6">
-      {/* 헤더 */}
-      <div className="premium-hero p-5 text-white sm:p-7">
-        <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-indigo-200">
-          <BookOpenText className="h-4 w-4" />Reading comprehension
-        </div>
-        <h2 className="mt-4 text-2xl font-extrabold tracking-[-0.03em] text-white sm:text-3xl">한 지문을 깊이 읽는 독해 훈련</h2>
-        <p className="mt-2 text-sm leading-6 text-slate-300">지문 {readingPassages.length}편 · 하루 {DAY_SIZE}편씩 추천 · 완료 {doneIds.size}편 ({Math.round((doneIds.size / readingPassages.length) * 100)}%)</p>
-        <div className="mt-5 flex flex-wrap items-center gap-2">
+      <PageHeader
+        icon={BookOpenText}
+        eyebrow="Reading comprehension"
+        title="한 지문을 깊이 읽는 독해 훈련"
+        description={`지문 ${readingPassages.length}편 · 하루 ${DAY_SIZE}편씩 추천 · 완료 ${doneIds.size}편 (${Math.round((doneIds.size / readingPassages.length) * 100)}%)`}
+      >
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setQuizMode((v) => !v)}
             className={`flex items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-xs font-bold transition-all ${quizMode ? 'bg-white text-[#172033]' : 'border border-white/15 bg-white/[0.07] text-slate-200 hover:bg-white/15'}`}
@@ -185,18 +185,18 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ onSpeak, isPlaying, pl
           </select>
           <span className="text-[11px] font-bold text-slate-300">현재 Day {selectedDay === 0 ? '전체' : selectedDay} · {currentDayIndex + 1}/{dayFiltered.length}</span>
         </div>
-      </div>
+      </PageHeader>
 
       {/* 스텝업 진행률 */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs">
+      <div className="bg-surface rounded-3xl border border-line p-4 sm:p-5 shadow-2xs">
         <div className="flex items-center justify-between mb-3">
-          <div className="text-xs font-bold text-slate-500 uppercase tracking-wide">
+          <div className="text-xs font-bold text-muted uppercase tracking-wide">
             단계별 진행 (완료 80% 시 다음 단계해금)
           </div>
           {nextUndone && (
             <button
               onClick={() => selectPassage(nextUndone.id)}
-              className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold hover:bg-emerald-700 transition-colors"
+              className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-success text-canvas text-[11px] font-bold hover:bg-success-strong transition-colors"
             >
               다음 미완료 지문 <ArrowRight className="w-3 h-3" />
             </button>
@@ -212,7 +212,7 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ onSpeak, isPlaying, pl
       </div>
 
       {/* 학습 모드 탭 */}
-      <div className="flex items-center gap-1 bg-slate-100/90 p-1 rounded-2xl text-xs font-bold overflow-x-auto">
+      <div className="flex items-center gap-1 bg-subtle p-1 rounded-2xl text-xs font-bold overflow-x-auto">
         {([
           { id: 'read', label: '정독·문제', icon: FileText },
           { id: 'parse', label: '구문분석', icon: ScanSearch },
@@ -227,7 +227,7 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ onSpeak, isPlaying, pl
               key={m.id}
               onClick={() => setStudyMode(m.id)}
               className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl whitespace-nowrap transition-all ${
-                studyMode === m.id ? 'bg-white text-emerald-700 shadow-xs' : 'text-slate-500 hover:text-slate-800'
+                studyMode === m.id ? 'bg-surface text-success shadow-xs' : 'text-muted hover:text-ink'
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
@@ -239,18 +239,18 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ onSpeak, isPlaying, pl
 
       {/* 지문 선택 (목록 보기 모드일 때만 표시) */}
       {!quizMode && (
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs">
+      <div className="bg-surface rounded-3xl border border-line p-4 sm:p-5 shadow-2xs">
         <div className="flex flex-wrap items-center gap-2 mb-3">
           {(['all', 'easy', 'medium', 'hard'] as const).map((lv) => (
             <button
               key={lv}
               onClick={() => setLevelFilter(lv)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${levelFilter === lv ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${levelFilter === lv ? 'bg-success text-canvas' : 'bg-subtle text-muted hover:bg-line'}`}
             >
               {lv === 'all' ? '전체' : lv === 'easy' ? '쉬움' : lv === 'medium' ? '보통' : '어려움'}
             </button>
           ))}
-          <span className="text-[11px] font-bold text-emerald-600 ml-auto">
+          <span className="text-[11px] font-bold text-success ml-auto">
             완료 {doneIds.size}/{readingPassages.length}편
           </span>
         </div>
@@ -261,15 +261,15 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ onSpeak, isPlaying, pl
               onClick={() => selectPassage(p.id)}
               className={`text-left p-3 rounded-2xl border transition-all ${
                 passage.id === p.id
-                  ? 'bg-emerald-50 border-emerald-300 shadow-sm'
-                  : 'bg-white border-slate-200 hover:border-emerald-200 hover:bg-emerald-50/40'
+                  ? 'bg-success-soft border-success-line shadow-sm'
+                  : 'bg-surface border-line hover:border-success-line hover:bg-success-soft'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-black text-slate-900">{p.title}</span>
-                {doneIds.has(p.id) && <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />}
+                <span className="text-sm font-black text-ink">{p.title}</span>
+                {doneIds.has(p.id) && <CheckCircle2 className="w-4 h-4 text-success shrink-0" />}
               </div>
-              <span className={`text-[9px] font-black px-1.5 py-0.5 rounded-full mt-1 inline-block ${p.level === 'easy' ? 'bg-emerald-100 text-emerald-700' : p.level === 'medium' ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700'}`}>
+              <span className={`text-[9px] font-black px-1.5 py-0.5 rounded-full mt-1 inline-block ${p.level === 'easy' ? 'bg-success-soft text-success' : p.level === 'medium' ? 'bg-warning-soft text-warning' : 'bg-danger-soft text-danger'}`}>
                 {p.level}
               </span>
             </button>
@@ -291,16 +291,16 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ onSpeak, isPlaying, pl
       {/* PC 2단 레이아웃 (lg 이상): 좌측 지문 sticky / 우측質問 */}
       <div className="lg:grid lg:grid-cols-2 lg:gap-6 lg:items-start space-y-6 lg:space-y-0">
       {/* 지문 본문 (좌측, PC에서 sticky) */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs lg:sticky lg:top-24">
+      <div className="bg-surface rounded-3xl border border-line p-5 sm:p-6 shadow-2xs lg:sticky lg:top-24">
         <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
-          <h3 className="text-base sm:text-lg font-black text-slate-900">{passage.title}</h3>
+          <h3 className="text-base sm:text-lg font-black text-ink">{passage.title}</h3>
           <div className="flex items-center gap-1.5">
             <button
               onClick={() => onSpeak(passage.passage)}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${
                 isPlaying && playingText === passage.passage
-                  ? 'bg-rose-500 text-white'
-                  : 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                  ? 'bg-danger text-canvas'
+                  : 'bg-brand hover:bg-brand-strong text-canvas'
               }`}
             >
               <Eye className="w-3.5 h-3.5" />
@@ -309,7 +309,7 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ onSpeak, isPlaying, pl
             <button
               onClick={() => setShowKorean((v) => !v)}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors ${
-                showKorean ? 'bg-emerald-50 border-emerald-300 text-emerald-700' : 'bg-white border-slate-200 text-slate-500 hover:text-slate-800'
+                showKorean ? 'bg-success-soft border-success-line text-success' : 'bg-surface border-line text-muted hover:text-ink'
               }`}
             >
               <Languages className="w-3.5 h-3.5" />
@@ -317,11 +317,11 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ onSpeak, isPlaying, pl
             </button>
           </div>
         </div>
-        <p className="text-sm sm:text-[15px] leading-relaxed text-slate-800 whitespace-pre-line font-medium">
+        <p className="text-sm sm:text-[15px] leading-relaxed text-ink whitespace-pre-line font-medium">
           <WordTooltip text={passage.passage} onAddToSRS={onAddToSRS} />
         </p>
         {showKorean && (
-          <p className="mt-3 text-xs text-slate-500 bg-slate-50 border border-slate-100 rounded-2xl p-3 leading-relaxed">
+          <p className="mt-3 text-xs text-muted bg-subtle border border-line rounded-2xl p-3 leading-relaxed">
             {passage.koreanSummary}
           </p>
         )}
@@ -329,15 +329,15 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ onSpeak, isPlaying, pl
 
       {/*질문 (우측) */}
       <div className="space-y-3">
-        <h3 className="text-sm font-bold text-slate-700 px-1">문항 ({passage.questions.length}개)</h3>
+        <h3 className="text-sm font-bold text-muted px-1">문항 ({passage.questions.length}개)</h3>
         {passage.questions.map((q, qi) => {
           const selected = answers[q.id];
           const isCorrect = submitted && selected === q.answerIndex;
           const isWrong = submitted && selected !== undefined && selected !== null && selected !== q.answerIndex;
           return (
-            <div key={q.id} className="bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs">
-              <p className="text-sm font-bold text-slate-900 leading-snug">
-                <span className="text-indigo-500 mr-1.5">Q{qi + 1}.</span>
+            <div key={q.id} className="bg-surface rounded-3xl border border-line p-4 sm:p-5 shadow-2xs">
+              <p className="text-sm font-bold text-ink leading-snug">
+                <span className="text-brand mr-1.5">Q{qi + 1}.</span>
                 {q.question}
               </p>
               <div className="mt-3 grid sm:grid-cols-2 gap-2">
@@ -353,24 +353,24 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ onSpeak, isPlaying, pl
                       }}
                       className={`text-left px-3.5 py-2.5 rounded-xl border text-xs font-bold transition-all ${
                         isAnswer
-                          ? 'bg-emerald-50 border-emerald-400 text-emerald-700'
+                          ? 'bg-success-soft border-success-line text-success'
                           : isSelected && isWrong
-                            ? 'bg-rose-50 border-rose-400 text-rose-700'
+                            ? 'bg-danger-soft border-danger-line text-danger'
                             : isSelected
-                              ? 'bg-indigo-50 border-indigo-400 text-indigo-700'
-                              : 'bg-white border-slate-200 text-slate-600 hover:border-indigo-200 hover:bg-indigo-50/40'
+                              ? 'bg-brand-soft border-brand-line text-brand'
+                              : 'bg-surface border-line text-muted hover:border-brand-line hover:bg-brand-soft'
                       }`}
                     >
-                      <span className="mr-1.5 text-slate-400">{String.fromCharCode(65 + oi)}.</span>
+                      <span className="mr-1.5 text-faint">{String.fromCharCode(65 + oi)}.</span>
                       {opt}
-                      {isAnswer && <CheckCircle2 className="inline w-3.5 h-3.5 ml-1.5 text-emerald-500" />}
-                      {isSelected && isWrong && <XCircle className="inline w-3.5 h-3.5 ml-1.5 text-rose-500" />}
+                      {isAnswer && <CheckCircle2 className="inline w-3.5 h-3.5 ml-1.5 text-success" />}
+                      {isSelected && isWrong && <XCircle className="inline w-3.5 h-3.5 ml-1.5 text-danger" />}
                     </button>
                   );
                 })}
               </div>
               {submitted && (
-                <p className={`mt-3 text-xs leading-relaxed rounded-xl p-3 border ${isCorrect ? 'bg-emerald-50 border-emerald-100 text-emerald-800' : 'bg-slate-50 border-slate-100 text-slate-600'}`}>
+                <p className={`mt-3 text-xs leading-relaxed rounded-xl p-3 border ${isCorrect ? 'bg-success-soft border-success-line text-success' : 'bg-subtle border-line text-muted'}`}>
                   {q.explanation}
                 </p>
               )}
@@ -382,12 +382,12 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ onSpeak, isPlaying, pl
           <button
             onClick={submit}
             disabled={answeredCount < passage.questions.length}
-            className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-bold transition-colors"
+            className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-success hover:bg-success-strong disabled:opacity-40 disabled:cursor-not-allowed text-canvas text-sm font-bold transition-colors"
           >
             채점하기 ({answeredCount}/{passage.questions.length}개 응답)
           </button>
         ) : (
-          <div className={`rounded-2xl p-4 text-sm font-bold border ${allCorrect ? 'bg-emerald-50 border-emerald-300 text-emerald-700' : 'bg-amber-50 border-amber-300 text-amber-700'}`}>
+          <div className={`rounded-2xl p-4 text-sm font-bold border ${allCorrect ? 'bg-success-soft border-success-line text-success' : 'bg-warning-soft border-warning-line text-warning'}`}>
             {allCorrect
               ? '모든 문항 정답! 완료 표시되었습니다.'
               : `${passage.questions.filter((q) => answers[q.id] === q.answerIndex).length}/${passage.questions.length}개 정답 — 해설을확인하고 다시 풀어보세요.`}
@@ -397,7 +397,7 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ onSpeak, isPlaying, pl
                   setAnswers({});
                   setSubmitted(false);
                 }}
-                className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors"
+                className="px-3 py-1.5 rounded-xl bg-surface border border-line text-xs font-bold text-muted hover:bg-subtle transition-colors"
               >
                 다시 풀기
               </button>
@@ -405,8 +405,8 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ onSpeak, isPlaying, pl
                 onClick={goNext}
                 className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black transition-all ${
                   allCorrect
-                    ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-100 animate-pulse'
-                    : 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                    ? 'bg-success hover:bg-success-strong text-canvas shadow-md shadow-emerald-100 animate-pulse'
+                    : 'bg-brand hover:bg-brand-strong text-canvas'
                 }`}
               >
                 {allCorrect ? '다음 문제로 이동' : '다음 지문으로'} <ArrowRight className="w-3.5 h-3.5" />
@@ -423,18 +423,18 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ onSpeak, isPlaying, pl
           {prevPassage ? (
             <button
               onClick={() => selectPassage(prevPassage.id)}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-all"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface border border-line text-xs font-bold text-muted hover:bg-subtle transition-all"
             >
               <ChevronLeft className="w-3.5 h-3.5" /> 이전 지문
             </button>
           ) : <span />}
-          <span className="text-xs font-bold text-slate-400">
+          <span className="text-xs font-bold text-faint">
             {currentDayIndex + 1} / {dayFiltered.length}
           </span>
           {nextPassage ? (
             <button
               onClick={() => selectPassage(nextPassage.id)}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-all"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-success text-canvas text-xs font-bold hover:bg-success-strong transition-all"
             >
               다음 지문 <ChevronRight className="w-3.5 h-3.5" />
             </button>
@@ -447,12 +447,12 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ onSpeak, isPlaying, pl
                 if (first) selectPassage(first.id);
                 window.scrollTo(0, 0);
               }}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-all"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-success text-canvas text-xs font-bold hover:bg-success-strong transition-all"
             >
               Day {selectedDay + 1}로 이동 <ChevronRight className="w-3.5 h-3.5" />
             </button>
           ) : (
-            <span className="text-xs font-bold text-emerald-600 px-2">모든 지문을 다 보셨네요!</span>
+            <span className="text-xs font-bold text-success px-2">모든 지문을 다 보셨네요!</span>
           )}
         </div>
       )}

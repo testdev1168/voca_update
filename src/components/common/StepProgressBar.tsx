@@ -14,7 +14,6 @@ export interface StepInfo {
 interface StepProgressBarProps {
   steps: StepInfo[];
   onSelectStep: (stepId: string) => void;
-  accentColor?: string;
   compact?: boolean;
   freeMode?: boolean;
   onToggleFreeMode?: () => void;
@@ -76,7 +75,7 @@ export const StepProgressBar: React.FC<StepProgressBarProps> = ({
                   {nextLocked && !freeMode && (
                     <span className="block w-full text-[10px] font-bold leading-4 text-muted sm:inline sm:w-auto">이전 단계 80% 완료 시 해금</span>
                   )}
-                  <span className={`ml-auto shrink-0 text-xs font-bold tabular-nums ${step.isCurrent ? 'text-canvas' : 'text-muted'}`}>{step.done}/{step.total} · {percent}%</span>
+                  <span className={`ml-auto shrink-0 text-xs font-bold tabular-nums ${step.isCurrent ? 'text-canvas' : 'text-muted'}`}>{step.done.toLocaleString()}/{step.total.toLocaleString()} · {percent}%</span>
                 </span>
                 <span className={`mt-2 block h-1.5 w-full overflow-hidden rounded-full ${step.isCurrent ? 'bg-white/20 dark:bg-[#0b1020]/10' : 'bg-subtle'}`}>
                   <span className={`block h-full rounded-full transition-all duration-500 ${isComplete ? 'bg-success' : step.isCurrent ? 'bg-canvas' : 'bg-brand'}`} style={{ width: `${percent}%` }} />

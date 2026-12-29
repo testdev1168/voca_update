@@ -16,6 +16,7 @@ interface BookmarksViewProps {
   isBookmarked: (id: string) => boolean;
   isCompleted: (id: string) => boolean;
   onSpeak: (text: string, customRate?: number, onEndCallback?: () => void) => void;
+  onAddToSRS?: (word: string, meaning: string) => boolean;
   isPlaying: boolean;
   playingText?: string | null;
   isAutoPlaying: boolean;
@@ -33,6 +34,7 @@ export const BookmarksView: React.FC<BookmarksViewProps> = ({
   isBookmarked,
   isCompleted,
   onSpeak,
+  onAddToSRS,
   isPlaying,
   playingText = null,
   isAutoPlaying,
@@ -104,6 +106,7 @@ export const BookmarksView: React.FC<BookmarksViewProps> = ({
                 onToggleBookmark={onToggleBookmark}
                 onToggleComplete={onToggleComplete}
                 onSpeak={onSpeak}
+                onAddToSRS={onAddToSRS}
                 isPlaying={isPlaying}
                 playingText={playingText}
                 isCurrentPlaying={isAutoPlaying && autoPlayIndex === idx}

@@ -20,6 +20,8 @@ import {
   Pause
 } from 'lucide-react';
 
+const formatCount = (value: number) => value.toLocaleString();
+
 interface VocabViewProps {
   onSpeak: (text: string) => void;
   isPlaying: boolean;
@@ -312,29 +314,29 @@ export const VocabView: React.FC<VocabViewProps> = ({
     <div className="space-y-6">
       <PageHeader
         icon={GraduationCap}
-        eyebrow={selectedLevel === 'all' ? `전체 어휘 ${vocabData.length.toLocaleString()}` : selectedLevel === 'elementary' ? `초등 필수 ${elemCount}` : selectedLevel === 'middle' ? `중등 핵심 ${midCount}` : `고등 심화 ${highCount}`}
+        eyebrow={selectedLevel === 'all' ? `전체 어휘 ${vocabData.length.toLocaleString()}` : selectedLevel === 'elementary' ? `초등 필수 ${formatCount(elemCount)}` : selectedLevel === 'middle' ? `중등 핵심 ${formatCount(midCount)}` : `고등 심화 ${formatCount(highCount)}`}
         title="레벨별로 외우는 필수 영단어"
         description="하루 30단어 루틴과 플래시카드로 부담은 줄이고 회상 횟수는 늘려보세요."
-        aside={<span className="text-xs font-semibold tabular-nums text-slate-300">암기 {levelMemorizedCount}/{levelFilteredWords.length} · {progressPercent}%</span>}
+        aside={<span className="text-xs font-semibold tabular-nums text-slate-300">암기 {formatCount(levelMemorizedCount)}/{formatCount(levelFilteredWords.length)} · {progressPercent}%</span>}
       >
         <div className="flex flex-wrap items-center gap-2 border-t border-white/10 pt-5">
           <span className="mr-1 flex items-center gap-1.5 text-[11px] font-semibold text-slate-400"><GraduationCap className="h-3.5 w-3.5 text-indigo-300" />과정</span>
           <button
             onClick={() => { setSelectedLevel('elementary'); setSelectedDay(1); setPage(1); setCardIndex(0); }}
             className={`shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition-all ${selectedLevel === 'elementary' ? 'bg-white text-[#172033] shadow-sm' : 'bg-white/[0.07] text-slate-300 hover:bg-white/15 hover:text-white'}`}
-          >초등 필수 ({elemCount})</button>
+          >초등 필수 ({formatCount(elemCount)})</button>
           <button
             onClick={() => { setSelectedLevel('middle'); setSelectedDay(1); setPage(1); setCardIndex(0); }}
             className={`shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition-all ${selectedLevel === 'middle' ? 'bg-white text-[#172033] shadow-sm' : 'bg-white/[0.07] text-slate-300 hover:bg-white/15 hover:text-white'}`}
-          >중등 핵심 ({midCount})</button>
+          >중등 핵심 ({formatCount(midCount)})</button>
           <button
             onClick={() => { setSelectedLevel('high'); setSelectedDay(1); setPage(1); setCardIndex(0); }}
             className={`shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition-all ${selectedLevel === 'high' ? 'bg-white text-[#172033] shadow-sm' : 'bg-white/[0.07] text-slate-300 hover:bg-white/15 hover:text-white'}`}
-          >고등 심화 ({highCount})</button>
+          >고등 심화 ({formatCount(highCount)})</button>
           <button
             onClick={() => { setSelectedLevel('all'); setSelectedDay(1); setPage(1); setCardIndex(0); }}
             className={`shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition-all ${selectedLevel === 'all' ? 'bg-white text-[#172033] shadow-sm' : 'bg-white/[0.07] text-slate-300 hover:bg-white/15 hover:text-white'}`}
-          >전체 통합 ({vocabData.length})</button>
+          >전체 통합 ({formatCount(vocabData.length)})</button>
         </div>
         <div className="mt-5 h-2 w-full overflow-hidden rounded-full border border-white/10 bg-white/10">
           <div className="h-full rounded-full bg-indigo-300 transition-all duration-500" style={{ width: `${progressPercent}%` }} />
@@ -344,12 +346,11 @@ export const VocabView: React.FC<VocabViewProps> = ({
       {/* 스텝업 진행률 (레벨별 3단계) */}
       <div className="bg-surface rounded-3xl border border-line p-4 sm:p-5 shadow-2xs">
         <div className="text-xs font-bold text-muted uppercase tracking-wide mb-3">
-          단계별 진행 (외운 기준 80% 시 다음 단계해금)
+          단계별 진행 (외운 기준 80% 시 다음 단계 해금)
         </div>
         <StepProgressBar
           steps={stepInfos}
           onSelectStep={handleSelectStep}
-          accentColor="amber"
           freeMode={freeMode}
           onToggleFreeMode={() => setFreeMode((v) => !v)}
         />
@@ -358,7 +359,7 @@ export const VocabView: React.FC<VocabViewProps> = ({
       {/* DAY SELECTOR & DAILY GOAL BAR */}
       <div className="bg-surface rounded-2xl p-4 sm:p-5 border border-line shadow-sm space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Calendar className="w-4 h-4 text-brand" />
             <span className="text-xs font-bold text-muted whitespace-nowrap">학습 단위(Day):</span>
             <select
@@ -368,23 +369,23 @@ export const VocabView: React.FC<VocabViewProps> = ({
                 setPage(1);
                 setCardIndex(0);
               }}
-              className="px-3 py-1.5 rounded-xl bg-subtle border border-line text-xs font-bold text-ink focus:outline-none focus:border-brand"
+              className="w-full min-w-0 rounded-xl border border-line bg-subtle px-3 py-1.5 text-xs font-bold text-ink focus:border-brand focus:outline-none min-[420px]:w-auto min-[420px]:flex-1"
             >
               {Array.from({ length: totalDays }, (_, i) => i + 1).map((d) => (
                 <option key={d} value={d}>
-                  Day {d} (단어 {(d - 1) * dayPageSize + 1} ~ {Math.min(d * dayPageSize, levelFilteredWords.length)})
+                  Day {d} (단어 {formatCount((d - 1) * dayPageSize + 1)} ~ {formatCount(Math.min(d * dayPageSize, levelFilteredWords.length))})
                 </option>
               ))}
-              <option value={0}>전체 한꺼번에 보기 ({levelFilteredWords.length}단어)</option>
+              <option value={0}>전체 한꺼번에 보기 ({formatCount(levelFilteredWords.length)}단어)</option>
             </select>
           </div>
 
           {selectedDay !== 0 && (
-            <div className="flex items-center gap-3 text-xs">
+            <div className="flex flex-wrap items-center gap-3 text-xs">
               <span className="text-muted">
-                오늘의 Day {selectedDay} 목표: <strong className="text-success">{dayMemorizedCount}</strong> / {dayFilteredWords.length}개 암기
+                오늘의 Day {selectedDay} 목표: <strong className="text-success">{formatCount(dayMemorizedCount)}</strong> / {formatCount(dayFilteredWords.length)}개 암기
               </span>
-              <div className="w-24 bg-subtle rounded-full h-2 overflow-hidden border border-line">
+              <div className="w-24 shrink-0 bg-subtle rounded-full h-2 overflow-hidden border border-line">
                 <div
                   className="bg-success h-full rounded-full transition-all duration-300"
                   style={{ width: `${dayProgressPercent}%` }}
@@ -448,7 +449,7 @@ export const VocabView: React.FC<VocabViewProps> = ({
         </div>
         {isSearching && (
           <div className="text-[11px] font-bold text-brand px-1">
-            검색 결과: {finalFilteredWords.length}개 / 전체 {vocabData.length}개
+            검색 결과: {formatCount(finalFilteredWords.length)}개 / 전체 {formatCount(vocabData.length)}개
           </div>
         )}
 
@@ -463,7 +464,7 @@ export const VocabView: React.FC<VocabViewProps> = ({
                   filterStatus === 'unmemorized' ? 'bg-surface text-warning shadow-sm' : 'text-muted hover:text-ink'
                 }`}
               >
-                미암기 ({dayFilteredWords.length - dayMemorizedCount})
+                미암기 ({formatCount(dayFilteredWords.length - dayMemorizedCount)})
               </button>
               <button
                 onClick={() => setFilterStatus('memorized')}
@@ -471,7 +472,7 @@ export const VocabView: React.FC<VocabViewProps> = ({
                   filterStatus === 'memorized' ? 'bg-surface text-success shadow-sm' : 'text-muted hover:text-ink'
                 }`}
               >
-                외움 ({dayMemorizedCount})
+                외움 ({formatCount(dayMemorizedCount)})
               </button>
             </div>
 
@@ -560,7 +561,7 @@ export const VocabView: React.FC<VocabViewProps> = ({
               >
                 {isAutoPlaying ? <Pause className="w-3.5 h-3.5" /> : <Headphones className="w-3.5 h-3.5" />}
                 <span>
-                  {isAutoPlaying ? `정지 (${autoPlayIndex + 1}/${finalFilteredWords.length})` : '전체 낭독'}
+                  {isAutoPlaying ? `정지 (${autoPlayIndex + 1}/${formatCount(finalFilteredWords.length)})` : '전체 낭독'}
                 </span>
               </button>
             )}
@@ -630,7 +631,7 @@ export const VocabView: React.FC<VocabViewProps> = ({
                         </button>
 
                         <span className="text-xs font-semibold text-faint w-6 shrink-0 text-right">
-                          {(selectedDay > 0 ? (selectedDay - 1) * dayPageSize : 0) + index + 1}
+                          {formatCount((selectedDay > 0 ? (selectedDay - 1) * dayPageSize : 0) + index + 1)}
                         </span>
 
                         <div className="flex flex-col min-w-0 flex-1">
@@ -857,10 +858,10 @@ export const VocabView: React.FC<VocabViewProps> = ({
         <div className="max-w-xl mx-auto space-y-4">
           <div className="flex items-center justify-between text-xs text-muted px-2 font-medium">
             <span>
-              카드 {cardIndex + 1} / {finalFilteredWords.length}
+              카드 {cardIndex + 1} / {formatCount(finalFilteredWords.length)}
             </span>
             <span className="text-success font-bold">
-              외운 단어: {dayMemorizedCount} / {dayFilteredWords.length}
+              외운 단어: {formatCount(dayMemorizedCount)} / {formatCount(dayFilteredWords.length)}
             </span>
           </div>
 

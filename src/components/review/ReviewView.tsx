@@ -23,6 +23,7 @@ interface ReviewViewProps {
   isBookmarked: (id: string) => boolean;
   isCompleted: (id: string) => boolean;
   onSpeak: (text: string, customRate?: number, onEndCallback?: () => void) => void;
+  onAddToSRS?: (word: string, meaning: string) => boolean;
   isPlaying: boolean;
   playingText?: string | null;
   onClearWrong: (id: string) => void;
@@ -49,6 +50,7 @@ export const ReviewView: React.FC<ReviewViewProps> = ({
   isBookmarked,
   isCompleted,
   onSpeak,
+  onAddToSRS,
   isPlaying,
   playingText = null,
   onClearWrong,
@@ -157,6 +159,7 @@ export const ReviewView: React.FC<ReviewViewProps> = ({
                 onToggleBookmark={onToggleBookmark}
                 onToggleComplete={onToggleComplete}
                 onSpeak={onSpeak}
+                onAddToSRS={onAddToSRS}
                 isPlaying={isPlaying}
                 playingText={playingText}
               />

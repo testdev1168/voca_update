@@ -17,7 +17,7 @@ export function lookupWord(raw: string): { word: string; meaning: string; pos: s
 }
 
 interface WordTooltipProps {
-  text: string;          //英语 문장 (단어 클릭 가능하게 렌더링)
+  text: string;
   onAddToSRS?: (word: string, meaning: string) => boolean; // SRS 추가, 성공 시 true
   srsAddedWords?: Set<string>; // 이미 추가된 단어 표시용
   className?: string;

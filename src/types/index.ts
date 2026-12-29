@@ -158,6 +158,7 @@ export interface WordItem {
   meaning: string;
   level: VocabLevel;
   partOfSpeech: string;
+  pronunciation?: string;
   exampleSentence: string;
   exampleKorean: string;
 }

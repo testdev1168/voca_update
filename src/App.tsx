@@ -13,6 +13,7 @@ import { BottomNav } from './components/common/BottomNav';
 import { ToastProvider } from './components/common/Toast';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { SkeletonCard } from './components/common/SkeletonCard';
+import { StepProgressBar, StepInfo } from './components/common/StepProgressBar';
 import { OnboardingModal } from './components/common/OnboardingModal';
 import { InstallBanner, BeforeInstallPromptEvent } from './components/common/InstallBanner';
 import { ReviewView } from './components/review/ReviewView';
@@ -26,6 +27,7 @@ import { useStudyStats } from './hooks/useStudyStats';
 import { useSrsWords } from './hooks/useSrsWords';
 import { getDueSrsWords, getSrsWordId } from './utils/srs';
 import { getStoredModuleCounts, LEARNING_META } from './utils/learningMeta';
+import { CurriculumPlanId, getCurriculumDayForUnit } from './utils/curriculum';
 import { BEFORE_INSTALL_PROMPT_EVENT } from './utils/pwa';
 import { Headphones, Pause, Sparkles, ArrowLeft, ArrowRight } from 'lucide-react';
 
@@ -54,6 +56,8 @@ export const App: React.FC = () => {
 
   // 커리큘럼에서 '단어 Day N' 클릭 시 단어장 해당 Day로 바로 진입하기 위한 상태
   const [vocabDay, setVocabDay] = useState<number | null>(null);
+  const [curriculumPlanId, setCurriculumPlanId] = useState<CurriculumPlanId>('4weeks');
+  const [activeSentenceId, setActiveSentenceId] = useState<string | null>(null);
   const mainRef = useRef<HTMLElement>(null);
   const shouldFocusMainRef = useRef(false);
 
@@ -309,11 +313,41 @@ export const App: React.FC = () => {
     };
   }, [lastStudy]);
 
+  const resumeStudyLabel = useMemo(() => {
+    if (!lastStudy) return null;
+    const day = getCurriculumDayForUnit(curriculumPlanId, lastStudy.unitId);
+    return day ? `Week ${day.weekNumber} · Day ${day.dayNumber} ${day.title}` : lastStudyLabel?.label ?? null;
+  }, [lastStudy, curriculumPlanId, lastStudyLabel]);
+
   // 현재 유닛의 예문 완료 수/진행률
   const unitCompletedCount = currentUnit.sentences.filter((s) => completedSentences.includes(s.id)).length;
   const unitProgressPercent = currentUnit.sentences.length > 0
     ? Math.round((unitCompletedCount / currentUnit.sentences.length) * 100)
     : 0;
+
+  useEffect(() => {
+    const nextSentence = currentUnit.sentences.find((sentence) => !completedSentences.includes(sentence.id)) ?? currentUnit.sentences[0];
+    setActiveSentenceId(nextSentence?.id ?? null);
+  }, [currentUnit, completedSentences]);
+
+  const sentenceSteps = useMemo<StepInfo[]>(() => currentUnit.sentences.map((sentence, index) => ({
+    id: sentence.id,
+    label: `Step ${index + 1}`,
+    title: `문장 ${index + 1}`,
+    total: 1,
+    done: completedSentences.includes(sentence.id) ? 1 : 0,
+    unlocked: true,
+    isCurrent: sentence.id === activeSentenceId,
+  })), [currentUnit, completedSentences, activeSentenceId]);
+
+  const handleSelectSentenceStep = (sentenceId: string) => {
+    setActiveSentenceId(sentenceId);
+    const card = document.getElementById(`sentence-${sentenceId}`);
+    if (!card) return;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    card.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    card.focus({ preventScroll: true });
+  };
 
   // 북마크 복습 모아듣기 핸들러
   const handleToggleAutoPlayBookmarks = () => {
@@ -412,7 +446,7 @@ export const App: React.FC = () => {
         isDark={isDark}
         onToggleDark={() => setIsDark((v) => !v)}
         onResumeStudy={lastStudyLabel ? () => goToUnit(lastStudyLabel.chapterId, lastStudyLabel.unitId) : undefined}
-        resumeLabel={lastStudyLabel?.label}
+        resumeLabel={resumeStudyLabel}
       />
 
       <main ref={mainRef} tabIndex={-1} className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
@@ -423,7 +457,7 @@ export const App: React.FC = () => {
             <HomeView
               onViewChange={(v) => changeView(v)}
               onResumeStudy={lastStudyLabel ? () => goToUnit(lastStudyLabel.chapterId, lastStudyLabel.unitId) : undefined}
-              resumeLabel={lastStudyLabel?.label}
+              resumeLabel={resumeStudyLabel}
               resumeProgressText={`예문 ${unitCompletedCount}/${currentUnit.sentences.length} 완료 · 진행률 ${unitProgressPercent}%`}
               todayPercent={todayPercent}
               streak={streak}
@@ -456,6 +490,8 @@ export const App: React.FC = () => {
             lastStudy={lastStudyLabel}
             onShowHelp={() => setShowOnboarding(true)}
             onOpenVocabDay={(dayNumber) => changeView('vocab', dayNumber)}
+            activePlanId={curriculumPlanId}
+            onActivePlanChange={setCurriculumPlanId}
           />
         )}
 
@@ -463,10 +499,10 @@ export const App: React.FC = () => {
         {currentView === 'study' && (
           <div className="flex flex-col lg:flex-row items-start gap-6">
             <SidebarTree
-              selectedChapterId={selectedChapterId}
               selectedUnitId={selectedUnitId}
               onSelectUnit={goToUnit}
               completedSentencesCount={completedSentencesCount}
+              planId={curriculumPlanId}
             />
 
             <div className="flex-1 min-w-0 w-full space-y-6">
@@ -499,16 +535,27 @@ export const App: React.FC = () => {
                   <div className="h-full rounded-full bg-brand transition-all duration-500" style={{ width: `${unitProgressPercent}%` }} />
                 </div>
 
+                <div className="surface-card p-3 sm:p-4">
+                  <div className="mb-3 flex items-center justify-between gap-2 px-1">
+                    <span className="text-xs font-extrabold text-ink">문장 단계</span>
+                    <span className="text-[11px] font-bold tabular-nums text-faint">{unitCompletedCount} / {currentUnit.sentences.length} 완료</span>
+                  </div>
+                  <StepProgressBar steps={sentenceSteps} onSelectStep={handleSelectSentenceStep} compact />
+                </div>
+
                 {currentUnit.sentences.map((sentence, idx) => (
                   <SentenceCard
                     key={sentence.id}
+                    id={`sentence-${sentence.id}`}
                     sentence={sentence}
                     index={idx + 1}
                     isBookmarked={isBookmarked(sentence.id)}
                     isCompleted={isCompleted(sentence.id)}
+                    isCurrent={sentence.id === activeSentenceId}
                     onToggleBookmark={handleToggleBookmark}
                     onToggleComplete={toggleSentenceComplete}
                     onSpeak={speak}
+                    onAddToSRS={handleAddToSRS}
                     isPlaying={isPlaying}
                     playingText={currentText}
                     isCurrentPlaying={isAutoPlaying && autoPlayIndex === idx}
@@ -584,6 +631,7 @@ export const App: React.FC = () => {
             isBookmarked={isBookmarked}
             isCompleted={isCompleted}
             onSpeak={speak}
+            onAddToSRS={handleAddToSRS}
             isPlaying={isPlaying}
             playingText={currentText}
             isAutoPlaying={isAutoPlaying}
@@ -608,6 +656,7 @@ export const App: React.FC = () => {
             isBookmarked={isBookmarked}
             isCompleted={isCompleted}
             onSpeak={speak}
+            onAddToSRS={handleAddToSRS}
             isPlaying={isPlaying}
             playingText={currentText}
             onClearWrong={handleClearQuizWrong}

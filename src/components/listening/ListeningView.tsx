@@ -103,7 +103,7 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
   const stepInfos: StepInfo[] = stepLevels.map((sl, idx) => {
     const items = lyricSongs.filter((s) => s.level === sl.id);
     const done = items.filter((s) => doneIds.has(s.id)).length;
-    // 이전 단계가 80% 이상 완료되어야해금
+    // 이전 단계가 80% 이상 완료되어야 해금
     const prevStep = idx > 0 ? stepLevels[idx - 1] : null;
     const prevItems = prevStep ? lyricSongs.filter((s) => s.level === prevStep.id) : [];
     const prevDone = prevStep ? prevItems.filter((s) => doneIds.has(s.id)).length : 0;
@@ -127,7 +127,7 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
     if (next) selectSong(next.id);
   };
 
-  // 자유 학습 모드: ON이면 80% 잠금 없이 모든 단계해금
+  // 자유 학습 모드: ON이면 80% 잠금 없이 모든 단계 해금
   const [freeMode, setFreeMode] = useState<boolean>(() => loadSaved('listening_free_mode', false));
   useEffect(() => { try { localStorage.setItem('listening_free_mode', JSON.stringify(freeMode)); } catch {} }, [freeMode]);
 
@@ -297,12 +297,11 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
       {source === 'songs' && (
         <div className="bg-surface rounded-3xl border border-line p-4 sm:p-5 shadow-2xs">
           <div className="text-xs font-bold text-muted uppercase tracking-wide mb-3">
-            단계별 진행 (완료 80% 시 다음 단계해금)
+            단계별 진행 (완료 80% 시 다음 단계 해금)
           </div>
           <StepProgressBar
             steps={stepInfos}
             onSelectStep={handleSelectStep}
-            accentColor="sky"
             freeMode={freeMode}
             onToggleFreeMode={() => setFreeMode((v) => !v)}
           />

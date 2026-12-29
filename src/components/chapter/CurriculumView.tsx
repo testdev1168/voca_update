@@ -3,6 +3,7 @@ import { curriculumPlans } from '../../data/curriculumData';
 import { downloadBackup } from '../../utils/backup';
 import { getAppStorageKeys } from '../../utils/storage';
 import { PageHeader } from '../common/PageHeader';
+import { CurriculumPlanId } from '../../utils/curriculum';
 import {
   CheckCircle2,
   Clock,
@@ -19,6 +20,8 @@ interface CurriculumViewProps {
   onOpenVocabDay: (dayNumber: number) => void;
   lastStudy?: { chapterId: string; unitId: string; label: string } | null;
   onShowHelp?: () => void;
+  activePlanId: CurriculumPlanId;
+  onActivePlanChange: (planId: CurriculumPlanId) => void;
 }
 
 export const CurriculumView: React.FC<CurriculumViewProps> = ({
@@ -26,9 +29,9 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
   onOpenVocabDay,
   lastStudy = null,
   onShowHelp,
+  activePlanId,
+  onActivePlanChange,
 }) => {
-  const [activePlanId, setActivePlanId] = useState<'2weeks' | '4weeks' | '8weeks'>('4weeks');
-
   const selectedPlan = curriculumPlans.find((p) => p.id === activePlanId) || curriculumPlans[1];
 
   // 로컬 스토리지에 저장된 커리큘럼 완료 날짜들 체크 (플랜 전환 시 해당 플랜 기준으로 다시 로드)
@@ -79,9 +82,9 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
         aside={<span className="text-xs font-semibold tabular-nums text-slate-300">{completedCount} / {selectedPlan.days.length}일 완료 · {progressPercent}%</span>}
       >
         <div className="flex w-full items-center gap-1 overflow-x-auto rounded-2xl border border-white/10 bg-white/[0.07] p-1.5 text-xs font-bold sm:w-fit">
-          <button onClick={() => setActivePlanId('2weeks')} className={`shrink-0 whitespace-nowrap rounded-xl px-4 py-2.5 transition-all ${activePlanId === '2weeks' ? 'bg-white text-[#172033] shadow-sm' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}>2주 완성</button>
-          <button onClick={() => setActivePlanId('4weeks')} className={`shrink-0 whitespace-nowrap rounded-xl px-4 py-2.5 transition-all ${activePlanId === '4weeks' ? 'bg-white text-[#172033] shadow-sm' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}>4주 완성 · 추천</button>
-          <button onClick={() => setActivePlanId('8weeks')} className={`shrink-0 whitespace-nowrap rounded-xl px-4 py-2.5 transition-all ${activePlanId === '8weeks' ? 'bg-white text-[#172033] shadow-sm' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}>8주 완성</button>
+          <button onClick={() => onActivePlanChange('2weeks')} className={`shrink-0 whitespace-nowrap rounded-xl px-4 py-2.5 transition-all ${activePlanId === '2weeks' ? 'bg-white text-[#172033] shadow-sm' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}>2주 완성</button>
+          <button onClick={() => onActivePlanChange('4weeks')} className={`shrink-0 whitespace-nowrap rounded-xl px-4 py-2.5 transition-all ${activePlanId === '4weeks' ? 'bg-white text-[#172033] shadow-sm' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}>4주 완성 · 추천</button>
+          <button onClick={() => onActivePlanChange('8weeks')} className={`shrink-0 whitespace-nowrap rounded-xl px-4 py-2.5 transition-all ${activePlanId === '8weeks' ? 'bg-white text-[#172033] shadow-sm' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}>8주 완성</button>
         </div>
         <div className="mt-5 h-2 w-full overflow-hidden rounded-full border border-white/10 bg-white/10">
           <div className="h-full rounded-full bg-indigo-300 transition-all duration-500" style={{ width: `${progressPercent}%` }} />

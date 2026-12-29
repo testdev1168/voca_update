@@ -84,7 +84,7 @@ export const OpicView: React.FC<OpicViewProps> = ({ onSpeak, isPlaying, playingT
     else setSelectedWeek(Number(stepId));
   };
 
-  // 자유 학습 모드: ON이면 80% 잠금 없이 모든 주차해금
+  // 자유 학습 모드: ON이면 80% 잠금 없이 모든 주차 해금
   const [freeMode, setFreeMode] = useState<boolean>(() => loadSaved('opic_free_mode', false));
   useEffect(() => { try { localStorage.setItem('opic_free_mode', JSON.stringify(freeMode)); } catch {} }, [freeMode]);
 
@@ -149,12 +149,11 @@ export const OpicView: React.FC<OpicViewProps> = ({ onSpeak, isPlaying, playingT
       <div className="bg-surface rounded-3xl border border-line p-4 sm:p-5 shadow-2xs">
         <div className="flex items-center gap-2 text-xs font-bold text-muted uppercase tracking-wide mb-3">
           <CalendarRange className="w-4 h-4 text-brand" />
-          8주 로드맵 (주차별 스텝업, 외운 기준 80% 시 다음 주차해금)
+          8주 로드맵 (주차별 스텝업, 외운 기준 80% 시 다음 주차 해금)
         </div>
         <StepProgressBar
           steps={stepInfos}
           onSelectStep={handleSelectStep}
-          accentColor="purple"
           compact
           freeMode={freeMode}
           onToggleFreeMode={() => setFreeMode((v) => !v)}

@@ -12,11 +12,11 @@ import {
 
 interface UnitDetailProps {
   unit: Unit;
-  onSelectSentence?: (sentenceId: string) => void;
 }
 
 export const UnitDetail: React.FC<UnitDetailProps> = ({ unit }) => {
   const [showMindsetTip, setShowMindsetTip] = useState(false);
+  const [showGrammarPoints, setShowGrammarPoints] = useState(false);
 
   const getIntuitiveTip = (pattern: string) => {
     const p = pattern.toUpperCase();
@@ -69,7 +69,7 @@ export const UnitDetail: React.FC<UnitDetailProps> = ({ unit }) => {
 
   return (
     <article className="surface-card overflow-hidden">
-      <header className="border-b border-line p-6 sm:p-8">
+      <header className="border-b border-line p-5 sm:p-6">
         <div className="flex flex-wrap items-center gap-2.5">
           <span className="rounded-lg bg-brand-soft px-2.5 py-1 text-[11px] font-extrabold tracking-[0.12em] text-brand">
             UNIT {String(unit.unitNumber).padStart(2, '0')}
@@ -133,43 +133,59 @@ export const UnitDetail: React.FC<UnitDetailProps> = ({ unit }) => {
           )}
         </section>
 
-        <section className="space-y-3">
-          <div className="flex items-center justify-between px-1">
-            <h3 className="text-lg font-extrabold tracking-[-0.02em] text-ink">문법 포인트</h3>
-            <span className="text-xs font-semibold text-faint">{unit.detailedPoints.length}개</span>
-          </div>
-          {unit.detailedPoints.map((point, idx) => (
-            <div key={idx} className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
-              <h4 className="flex items-center gap-2 text-[15px] font-extrabold text-ink">
-                <CheckCircle className="h-4 w-4 shrink-0 text-brand" />{point.title}
-              </h4>
-              <p className="mt-2 text-sm leading-6 text-muted">{point.description}</p>
-              {point.examples && point.examples.length > 0 && (
-                <div className="mt-3 space-y-2 rounded-xl bg-subtle p-3.5">
-                  {point.examples.map((example, exampleIdx) => (
-                    <div key={exampleIdx} className="flex items-start gap-2 text-sm font-medium leading-6 text-ink">
-                      <span className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />{example}
+        <div className="border-t border-line pt-4">
+          <button
+            onClick={() => setShowGrammarPoints((visible) => !visible)}
+            className="flex w-full items-center justify-between gap-3 rounded-xl px-1 py-2 text-left"
+            aria-expanded={showGrammarPoints}
+          >
+            <span className="flex items-center gap-2 text-sm font-extrabold text-ink">
+              <ListChecks className="h-4 w-4 text-brand" />문법 포인트·대표 동사
+            </span>
+            <span className="flex items-center gap-1 text-xs font-bold text-muted">
+              {unit.detailedPoints.length}개
+              {showGrammarPoints ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+            </span>
+          </button>
+        </div>
+
+        {showGrammarPoints && (
+          <>
+            <section className="space-y-3">
+              {unit.detailedPoints.map((point, idx) => (
+                <div key={idx} className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
+                  <h4 className="flex items-center gap-2 text-[15px] font-extrabold text-ink">
+                    <CheckCircle className="h-4 w-4 shrink-0 text-brand" />{point.title}
+                  </h4>
+                  <p className="mt-2 text-sm leading-6 text-muted">{point.description}</p>
+                  {point.examples && point.examples.length > 0 && (
+                    <div className="mt-3 space-y-2 rounded-xl bg-subtle p-3.5">
+                      {point.examples.map((example, exampleIdx) => (
+                        <div key={exampleIdx} className="flex items-start gap-2 text-sm font-medium leading-6 text-ink">
+                          <span className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />{example}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </section>
+
+            {unit.keyVerbs && unit.keyVerbs.length > 0 && (
+              <section className="border-t border-line pt-5">
+                <h3 className="flex items-center gap-2 text-sm font-extrabold text-ink"><ListChecks className="h-4 w-4 text-brand" />대표 필수 동사</h3>
+                <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                  {unit.keyVerbs.map((keyVerb, idx) => (
+                    <div key={idx} className="rounded-2xl border border-line bg-subtle p-3.5 transition-colors hover:border-brand">
+                      <div className="text-sm font-extrabold text-ink">{keyVerb.verb}</div>
+                      <div className="mt-1 text-xs font-semibold text-muted">{keyVerb.meaning}</div>
+                      {keyVerb.note && <div className="mt-2 text-[11px] leading-5 text-faint">ex) {keyVerb.note}</div>}
                     </div>
                   ))}
                 </div>
-              )}
-            </div>
-          ))}
-        </section>
-
-        {unit.keyVerbs && unit.keyVerbs.length > 0 && (
-          <section className="border-t border-line pt-5">
-            <h3 className="flex items-center gap-2 text-sm font-extrabold text-ink"><ListChecks className="h-4 w-4 text-brand" />대표 필수 동사</h3>
-            <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-              {unit.keyVerbs.map((keyVerb, idx) => (
-                <div key={idx} className="rounded-2xl border border-line bg-subtle p-3.5 transition-colors hover:border-brand">
-                  <div className="text-sm font-extrabold text-ink">{keyVerb.verb}</div>
-                  <div className="mt-1 text-xs font-semibold text-muted">{keyVerb.meaning}</div>
-                  {keyVerb.note && <div className="mt-2 text-[11px] leading-5 text-faint">ex) {keyVerb.note}</div>}
-                </div>
-              ))}
-            </div>
-          </section>
+              </section>
+            )}
+          </>
         )}
       </div>
     </article>

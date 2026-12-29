@@ -107,7 +107,6 @@ export const SearchView: React.FC<SearchViewProps> = ({
             placeholder="문장, 뜻, 단어, 문법 키워드 입력 (예: 수동태, abandon)"
             className="h-14 w-full rounded-2xl border border-line bg-subtle pl-12 pr-12 text-sm font-medium text-ink placeholder:text-faint transition-colors focus:border-brand"
             aria-label="전체 학습 콘텐츠 검색"
-            autoFocus
           />
           {query && (
             <button onClick={() => setQuery('')} className="absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-xl text-faint hover:bg-surface hover:text-ink" aria-label="검색어 지우기">

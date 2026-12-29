@@ -153,7 +153,7 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ onSpeak, isPlaying, pl
     if (next) selectPassage(next.id);
   };
 
-  // 자유 학습 모드: ON이면 80% 잠금 없이 모든 단계해금
+  // 자유 학습 모드: ON이면 80% 잠금 없이 모든 단계 해금
   const [freeMode, setFreeMode] = useState<boolean>(() => loadSaved('reading_free_mode', false));
   useEffect(() => { try { localStorage.setItem('reading_free_mode', JSON.stringify(freeMode)); } catch {} }, [freeMode]);
   // 다음 미완료 지문 바로가기
@@ -191,7 +191,7 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ onSpeak, isPlaying, pl
       <div className="bg-surface rounded-3xl border border-line p-4 sm:p-5 shadow-2xs">
         <div className="flex items-center justify-between mb-3">
           <div className="text-xs font-bold text-muted uppercase tracking-wide">
-            단계별 진행 (완료 80% 시 다음 단계해금)
+            단계별 진행 (완료 80% 시 다음 단계 해금)
           </div>
           {nextUndone && (
             <button
@@ -205,7 +205,6 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ onSpeak, isPlaying, pl
         <StepProgressBar
           steps={stepInfos}
           onSelectStep={handleSelectStep}
-          accentColor="emerald"
           freeMode={freeMode}
           onToggleFreeMode={() => setFreeMode((v) => !v)}
         />

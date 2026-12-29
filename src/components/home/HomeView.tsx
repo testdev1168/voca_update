@@ -118,8 +118,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </button>
           </div>
 
-          <div className="mx-auto flex items-center gap-5 rounded-3xl border border-white/10 bg-white/[0.05] p-5 sm:gap-6 sm:p-6">
-            <div className="relative h-36 w-36 shrink-0" role="img" aria-label={`오늘 목표 ${boundedTodayPercent}% 달성`}>
+          <div className="mx-auto flex flex-col items-center gap-5 rounded-3xl border border-white/10 bg-white/[0.05] p-5 min-[420px]:flex-row sm:gap-6 sm:p-6">
+            <div className="relative h-32 w-32 shrink-0 min-[420px]:h-36 min-[420px]:w-36" role="img" aria-label={`오늘 목표 ${boundedTodayPercent}% 달성`}>
               <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90" aria-hidden="true">
                 <circle cx="60" cy="60" r={ringRadius} fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="8" />
                 <circle
@@ -140,7 +140,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 <span className="mt-1 text-[11px] font-bold text-slate-300">오늘 목표</span>
               </div>
             </div>
-            <div className="min-w-0">
+            <div className="min-w-0 text-center min-[420px]:text-left">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200/20 bg-amber-300/10 px-3 py-1.5 text-xs font-extrabold text-amber-200">
                 <Flame className="h-4 w-4" />{streak}일 연속
               </span>

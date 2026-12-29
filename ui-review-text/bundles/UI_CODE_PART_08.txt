@@ -1,0 +1,756 @@
+UI REVIEW SOURCE BUNDLE
+PART: 08
+SOURCE: origin/vibe/premium-ui-a69434 (abfab6e629fc6635506ae87ca5b77dc3d0f5cf48)
+FORMAT: Original file contents with TXT headings; no source modifications
+================================================================================
+
+
+================================================================================
+FILE: src/main.tsx
+INDIVIDUAL TXT: ui-review-text/source/src/main.tsx.txt
+SHA256: 14a10dee4aaa2130d9f57c136db7f16f95f524d60d77146b17776e91c2ab626c
+================================================================================
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import App from './App';
+import './index.css';
+
+ReactDOM.createRoot(document.getElementById('root')!).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+);
+
+
+
+================================================================================
+FILE: src/types/index.ts
+INDIVIDUAL TXT: ui-review-text/source/src/types/index.ts.txt
+SHA256: d9ce36edfed880235564a706d26fb016f67a33ad5354f54ccfd5b9a6deea45d1
+================================================================================
+export interface ExampleSentence {
+  id: string;
+  unitId: string;
+  sentence: string;
+  korean: string;
+  explanation: string;
+  breakdown?: {
+    subject?: string;
+    verb?: string;
+    object?: string;
+    indirectObject?: string;
+    directObject?: string;
+    complement?: string;
+    modifier?: string;
+  };
+  tips?: string;
+}
+
+export interface QuizQuestion {
+  id: string;
+  unitId: string;
+  type: 'fill-in' | 'multiple-choice' | 'order' | 'identify';
+  question: string;
+  koreanPrompt?: string;
+  options?: string[];
+  answer: string;
+  explanation: string;
+}
+
+export interface Unit {
+  id: string;
+  unitNumber: number;
+  title: string;
+  pattern: string; // e.g. "S + V"
+  subtitle: string;
+  coreConcept: string;
+  detailedPoints: {
+    title: string;
+    description: string;
+    examples?: string[];
+  }[];
+  keyVerbs: {
+    verb: string;
+    meaning: string;
+    note?: string;
+  }[];
+  sentences: ExampleSentence[];
+  quizzes: QuizQuestion[];
+}
+
+export interface Chapter {
+  id: string;
+  chapterNumber: number;
+  title: string;
+  part: string;
+  description: string;
+  quote?: string;
+  overviewTable?: {
+    form: string;
+    pattern: string;
+    coreMeaning: string;
+    keyVerbs: string;
+  }[];
+  units: Unit[];
+}
+
+export interface BookmarkItem {
+  sentenceId: string;
+  chapterId: string;
+  unitId: string;
+  addedAt: number;
+}
+
+export interface StudyProgress {
+  completedSentences: string[];
+  completedQuizzes: string[];
+  playbackRate: number; // 0.8, 1.0, 1.2
+}
+
+// SRS 간격 반복 복습: 단계별 복습 간격(일 단위) — 에빙하우스 망각곡선 기반
+export const SRS_INTERVALS_DAYS = [1, 3, 7, 14, 30] as const;
+
+export interface ReviewScheduleItem {
+  nextAt: number; // 다음 복습 예정 시각 (timestamp, ms)
+  stage: number; // SRS_INTERVALS_DAYS 배열의 인덱스 (범위를 벗어나면 복습 완료)
+}
+
+export type ReviewSchedule = Record<string, ReviewScheduleItem>;
+
+export interface SrsWord {
+  word: string;
+  meaning: string;
+  addedAt: number;
+}
+
+// 일일 학습 기록: 'YYYY-MM-DD' → 해당 날짜 학습 시간(초)
+export type StudyLog = Record<string, number>;
+
+// 오픽(OPIc) 스피킹 질문 데이터
+export type OpicLevel = 'IM' | 'IH';
+
+export interface OpicSampleAnswer {
+  level: 'basic' | 'advanced'; // basic: IM 수준, advanced: IH 수준
+  text: string;
+  korean: string;
+}
+
+export interface OpicQuestion {
+  id: string;
+  level: OpicLevel;
+  category: string; // 예: 자기소개, 취미, 가족...
+  week: number; // 8주 로드맵의 주차 (1~8)
+  question: string;
+  korean: string;
+  keyPhrases: string[]; // 외워두면 좋은 핵심 표현
+  sampleAnswers: OpicSampleAnswer[];
+  tip: string;
+}
+
+// 팝송 리스닝 가사 데이터
+export interface LyricLine {
+  text: string; // 영어 가사 한 줄
+  korean: string; // 한글 해석
+}
+
+export interface LyricSong {
+  id: string;
+  title: string;
+  artist: string;
+  level: 'easy' | 'medium' | 'hard';
+  note: string; // 학습 팁
+  lines: LyricLine[];
+}
+
+// 독해 지문 데이터
+export interface ReadingQuestion {
+  id: string;
+  question: string;
+  options: string[];
+  answerIndex: number;
+  explanation: string;
+}
+
+export interface ReadingPassage {
+  id: string;
+  level: 'easy' | 'medium' | 'hard';
+  title: string;
+  passage: string;
+  koreanSummary: string;
+  questions: ReadingQuestion[];
+}
+
+export type VocabLevel = 'elementary' | 'middle' | 'high';
+
+export interface WordItem {
+  id: string;
+  word: string;
+  meaning: string;
+  level: VocabLevel;
+  partOfSpeech: string;
+  exampleSentence: string;
+  exampleKorean: string;
+}
+
+
+
+================================================================================
+FILE: src/utils/backup.ts
+INDIVIDUAL TXT: ui-review-text/source/src/utils/backup.ts.txt
+SHA256: 4d9e56382b8be4f60fcb57a1daca4eafdb9b0500e3022157da34c660d5fbf12d
+================================================================================
+import { getAppStorageKeys, isAppStorageKey, RAW_STORAGE_KEYS } from './storage.ts';
+
+// 학습 데이터 백업/복원 유틸: 앱이 사용하는 localStorage 키를 JSON으로 내보내기/불러오기
+
+function dateKey(): string {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+export interface BackupData {
+  app: string;
+  version: number;
+  exportedAt: string;
+  data: Record<string, unknown>;
+}
+
+const BACKUP_APP = 'voca-grammer';
+const BACKUP_VERSION = 2;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function restoreLegacyValue(key: string, value: unknown): string {
+  if (RAW_STORAGE_KEYS.has(key)) {
+    return typeof value === 'string' ? value : String(value);
+  }
+  return JSON.stringify(value) ?? 'null';
+}
+
+// 내보내기: 앱 저장 키의 원본 문자열을 그대로 수집해 JSON 문자열로 반환
+export function exportBackup(): string {
+  const data: Record<string, string> = {};
+  for (const key of getAppStorageKeys()) {
+    const value = localStorage.getItem(key);
+    if (value !== null) data[key] = value;
+  }
+  const backup: BackupData = {
+    app: BACKUP_APP,
+    version: BACKUP_VERSION,
+    exportedAt: new Date().toISOString(),
+    data,
+  };
+  return JSON.stringify(backup, null, 2);
+}
+
+// 다운로드 트리거
+export function downloadBackup() {
+  const json = exportBackup();
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `voca-backup-${dateKey()}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// 불러오기: 현재 형식의 원본 문자열과 기존 버전의 JSON 값을 복원
+export function importBackup(jsonText: string): { success: boolean; count: number; error?: string } {
+  try {
+    const parsed: unknown = JSON.parse(jsonText);
+    if (!isRecord(parsed) || !isRecord(parsed.data)) {
+      return { success: false, count: 0, error: '올바른 백업 파일이 아닙니다 (data 필드 없음)' };
+    }
+    if (parsed.app !== BACKUP_APP) {
+      return { success: false, count: 0, error: '다른 앱의 백업 파일입니다' };
+    }
+    if (parsed.version !== 1 && parsed.version !== BACKUP_VERSION) {
+      return { success: false, count: 0, error: '지원하지 않는 백업 버전입니다' };
+    }
+    const entries = Object.entries(parsed.data).filter(([key]) => isAppStorageKey(key));
+    if (parsed.version === BACKUP_VERSION && entries.some(([, value]) => typeof value !== 'string')) {
+      return { success: false, count: 0, error: '백업 데이터 형식이 올바르지 않습니다' };
+    }
+    for (const [key, value] of entries) {
+      const restored = parsed.version === BACKUP_VERSION
+        ? value as string
+        : restoreLegacyValue(key, value);
+      localStorage.setItem(key, restored);
+    }
+    return { success: true, count: entries.length };
+  } catch {
+    return { success: false, count: 0, error: 'JSON 파싱 실패: 파일이 손상되었을 수 있습니다' };
+  }
+}
+
+// 파일 선택 input 트리거 후 콜백으로 텍스트 전달
+export function pickBackupFile(onPicked: (text: string) => void, onError: (msg: string) => void) {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json,application/json';
+  input.onchange = () => {
+    const file = input.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') onPicked(reader.result);
+    };
+    reader.onerror = () => onError('파일을 읽을 수 없습니다');
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+
+
+================================================================================
+FILE: src/utils/pwa.ts
+INDIVIDUAL TXT: ui-review-text/source/src/utils/pwa.ts.txt
+SHA256: d758804ddeba81cb381935d494b14564b277c798f24ed1453685bf52426b5d4e
+================================================================================
+export const BEFORE_INSTALL_PROMPT_EVENT = 'beforeinstallprompt';
+
+
+
+================================================================================
+FILE: src/utils/reading.ts
+INDIVIDUAL TXT: ui-review-text/source/src/utils/reading.ts.txt
+SHA256: 51ec71aed07a6b7af4311a3a149abc52f2b428682c3ad84782dbd9104dfcc347
+================================================================================
+import type { ReadingQuestion } from '../types';
+
+export function countAnsweredQuestions(
+  questions: ReadingQuestion[],
+  answers: Readonly<Record<string, number | null | undefined>>
+): number {
+  return questions.filter((question) => {
+    const answer = answers[question.id];
+    return answer !== null && answer !== undefined;
+  }).length;
+}
+
+
+
+================================================================================
+FILE: src/utils/srs.ts
+INDIVIDUAL TXT: ui-review-text/source/src/utils/srs.ts.txt
+SHA256: d8daede9ac68925b81f1e95b2b70587502423e8f2c54e260ef650ecc6705278e
+================================================================================
+import type { SrsWord } from '../types';
+
+export function getSrsWordId(word: string): string {
+  return `word-${word}`;
+}
+
+export function getDueSrsWords(words: SrsWord[], dueIds: ReadonlySet<string>): SrsWord[] {
+  return words.filter((item) => dueIds.has(getSrsWordId(item.word)));
+}
+
+
+
+================================================================================
+FILE: src/utils/storage.ts
+INDIVIDUAL TXT: ui-review-text/source/src/utils/storage.ts.txt
+SHA256: 588baffe5c5f0cac08d7864f9030a2b82c0140040cdad5ce1b29fce7eb443217
+================================================================================
+const APP_STORAGE_PREFIXES = ['kang_', 'curriculum_'];
+
+const APP_STORAGE_KEYS = new Set([
+  'listening_source',
+  'listening_level',
+  'listening_mode',
+  'listening_song_id',
+  'listening_free_mode',
+  'listening_status_filter',
+  'opic_mode',
+  'opic_week',
+  'opic_level',
+  'opic_memorized_only',
+  'opic_free_mode',
+  'opic_status_filter',
+  'reading_level',
+  'reading_selected_id',
+  'reading_answers',
+  'reading_submitted',
+  'reading_quiz_mode',
+  'reading_study_mode',
+  'reading_day',
+  'reading_free_mode',
+  'vocab_level',
+  'vocab_view_mode',
+  'vocab_filter_status',
+  'vocab_day',
+  'vocab_hide_mode',
+  'vocab_status_v2',
+  'vocab_free_mode',
+  'search_query',
+  'search_tab',
+  'memorized_words',
+]);
+
+export const RAW_STORAGE_KEYS = new Set([
+  'kang_view',
+  'kang_chapter',
+  'kang_unit',
+  'kang_theme',
+  'kang_onboarded',
+  'kang_install_dismissed',
+  'search_query',
+  'search_tab',
+]);
+
+export function isAppStorageKey(key: string): boolean {
+  return APP_STORAGE_PREFIXES.some((prefix) => key.startsWith(prefix)) || APP_STORAGE_KEYS.has(key);
+}
+
+export function getAppStorageKeys(storage: Pick<Storage, 'length' | 'key'> = localStorage): string[] {
+  const keys: string[] = [];
+  for (let i = 0; i < storage.length; i++) {
+    const key = storage.key(i);
+    if (key && isAppStorageKey(key)) keys.push(key);
+  }
+  return keys;
+}
+
+
+
+================================================================================
+FILE: tailwind.config.js
+INDIVIDUAL TXT: ui-review-text/source/tailwind.config.js.txt
+SHA256: c1344cd9c45466a21caa1a47da4e01b2db9cb36e47b499e98134a309b89997e7
+================================================================================
+/** @type {import('tailwindcss').Config} */
+export default {
+  darkMode: 'class',
+  content: [
+    "./index.html",
+    "./src/**/*.{js,ts,jsx,tsx}",
+  ],
+  theme: {
+    extend: {
+      colors: {
+        canvas: 'var(--canvas)',
+        surface: 'var(--surface)',
+        subtle: 'var(--subtle)',
+        ink: 'var(--ink)',
+        muted: 'var(--muted)',
+        faint: 'var(--faint)',
+        line: 'var(--line)',
+        brand: {
+          DEFAULT: 'var(--brand)',
+          strong: 'var(--brand-strong)',
+          soft: 'var(--brand-soft)',
+        },
+      },
+      fontFamily: {
+        sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'Apple SD Gothic Neo', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
+      },
+      boxShadow: {
+        '2xs': 'var(--shadow-soft)',
+        xs: '0 1px 2px rgba(23, 32, 51, 0.06)',
+        soft: 'var(--shadow-soft)',
+        lift: 'var(--shadow-lift)',
+      },
+      borderRadius: {
+        '4xl': '2rem',
+      },
+      keyframes: {
+        fadeIn: {
+          '0%': { opacity: '0', transform: 'translateY(6px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+        pageIn: {
+          '0%': { opacity: '0', transform: 'translateY(10px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+      },
+      animation: {
+        fadeIn: 'fadeIn 240ms ease-out both',
+        'page-in': 'pageIn 360ms cubic-bezier(0.22, 1, 0.36, 1) both',
+      },
+    },
+  },
+  plugins: [],
+}
+
+
+
+================================================================================
+FILE: tests/backup.test.mjs
+INDIVIDUAL TXT: ui-review-text/source/tests/backup.test.mjs.txt
+SHA256: 3d8f20e147b055ef6e009b7b7530247e1104f2941a3a9fcd851c4b70fd83fc33
+================================================================================
+import assert from 'node:assert/strict';
+import { beforeEach, test } from 'node:test';
+import { exportBackup, importBackup } from '../src/utils/backup.ts';
+import { getAppStorageKeys, isAppStorageKey } from '../src/utils/storage.ts';
+
+class MemoryStorage {
+  constructor() {
+    this.values = new Map();
+  }
+
+  get length() {
+    return this.values.size;
+  }
+
+  key(index) {
+    return [...this.values.keys()][index] ?? null;
+  }
+
+  getItem(key) {
+    return this.values.has(key) ? this.values.get(key) : null;
+  }
+
+  setItem(key, value) {
+    this.values.set(String(key), String(value));
+  }
+
+  removeItem(key) {
+    this.values.delete(key);
+  }
+
+  clear() {
+    this.values.clear();
+  }
+}
+
+beforeEach(() => {
+  globalThis.localStorage = new MemoryStorage();
+});
+
+test('앱 저장 키만 백업 및 초기화 대상으로 선택한다', () => {
+  const keys = [
+    'kang_view',
+    'curriculum_4weeks_completed',
+    'reading_answers',
+    'listening_mode',
+    'opic_week',
+    'vocab_status_v2',
+    'search_query',
+    'memorized_words',
+  ];
+  keys.forEach((key) => localStorage.setItem(key, 'value'));
+  localStorage.setItem('unrelated_key', 'keep');
+
+  assert.deepEqual(new Set(getAppStorageKeys()), new Set(keys));
+  assert.equal(isAppStorageKey('unrelated_key'), false);
+});
+
+test('버전 2 백업은 raw 문자열과 JSON 문자열을 그대로 왕복한다', () => {
+  const values = {
+    kang_view: 'reading',
+    kang_theme: 'dark',
+    kang_grammar_progress: '["sentence-1"]',
+    vocab_status_v2: '{"elem-1":"known"}',
+    curriculum_4weeks_completed: '[1,2]',
+    reading_answers: '{"r1":0}',
+    listening_mode: '"cloze"',
+    opic_week: '2',
+    search_query: 'hello',
+    memorized_words: '["elem-1"]',
+  };
+  Object.entries(values).forEach(([key, value]) => localStorage.setItem(key, value));
+  localStorage.setItem('unrelated_key', 'keep');
+
+  const backup = JSON.parse(exportBackup());
+  assert.equal(backup.version, 2);
+  assert.deepEqual(backup.data, values);
+  assert.equal(backup.data.unrelated_key, undefined);
+
+  localStorage.clear();
+  const result = importBackup(JSON.stringify(backup));
+  assert.deepEqual(result, { success: true, count: Object.keys(values).length });
+  Object.entries(values).forEach(([key, value]) => {
+    assert.equal(localStorage.getItem(key), value);
+  });
+  assert.equal(localStorage.getItem('unrelated_key'), null);
+});
+
+test('기존 버전 1 백업의 raw 키와 JSON 값을 복원한다', () => {
+  const legacy = {
+    app: 'voca-grammer',
+    version: 1,
+    data: {
+      kang_view: 'reading',
+      kang_theme: 'dark',
+      kang_chapter: 'chapter-02',
+      kang_unit: 'unit-03',
+      kang_onboarded: 1,
+      kang_grammar_progress: ['sentence-1'],
+      kang_speech_rate: 1.2,
+    },
+  };
+
+  const result = importBackup(JSON.stringify(legacy));
+  assert.deepEqual(result, { success: true, count: 7 });
+  assert.equal(localStorage.getItem('kang_view'), 'reading');
+  assert.equal(localStorage.getItem('kang_theme'), 'dark');
+  assert.equal(localStorage.getItem('kang_chapter'), 'chapter-02');
+  assert.equal(localStorage.getItem('kang_unit'), 'unit-03');
+  assert.equal(localStorage.getItem('kang_onboarded'), '1');
+  assert.equal(localStorage.getItem('kang_grammar_progress'), '["sentence-1"]');
+  assert.equal(localStorage.getItem('kang_speech_rate'), '1.2');
+});
+
+test('잘못된 버전 2 데이터는 저장소를 변경하지 않고 거부한다', () => {
+  localStorage.setItem('kang_view', 'home');
+  const backup = {
+    app: 'voca-grammer',
+    version: 2,
+    data: { kang_view: ['reading'] },
+  };
+
+  const result = importBackup(JSON.stringify(backup));
+  assert.equal(result.success, false);
+  assert.equal(localStorage.getItem('kang_view'), 'home');
+});
+
+
+
+================================================================================
+FILE: tests/learning.test.mjs
+INDIVIDUAL TXT: ui-review-text/source/tests/learning.test.mjs.txt
+SHA256: 6869c19fc76d2639942f869a1c629a5a0817bc3d9a8f118680b32304c6f811d5
+================================================================================
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { countAnsweredQuestions } from '../src/utils/reading.ts';
+import { getDueSrsWords, getSrsWordId } from '../src/utils/srs.ts';
+import { BEFORE_INSTALL_PROMPT_EVENT } from '../src/utils/pwa.ts';
+
+test('독해 답안 수는 현재 지문 문항만 계산한다', () => {
+  const questions = [{ id: 'q1' }, { id: 'q2' }, { id: 'q3' }];
+  const answers = { q1: 0, q2: null, q3: undefined, other: 2 };
+
+  assert.equal(countAnsweredQuestions(questions, answers), 1);
+  assert.equal(countAnsweredQuestions(questions, { ...answers, q2: 1, q3: 2 }), 3);
+});
+
+test('SRS 단어는 기존 단어 ID 기준으로 due 항목만 선택한다', () => {
+  const words = [
+    { word: 'apple', meaning: '사과', addedAt: 1 },
+    { word: 'banana', meaning: '바나나', addedAt: 2 },
+  ];
+  const dueIds = new Set([getSrsWordId('apple')]);
+
+  assert.equal(getSrsWordId('apple'), 'word-apple');
+  assert.deepEqual(getDueSrsWords(words, dueIds), [words[0]]);
+  assert.deepEqual(getDueSrsWords(words, new Set()), []);
+});
+
+test('PWA 설치 이벤트는 표준 이벤트명을 사용한다', () => {
+  assert.equal(BEFORE_INSTALL_PROMPT_EVENT, 'beforeinstallprompt');
+});
+
+
+
+================================================================================
+FILE: tsconfig.json
+INDIVIDUAL TXT: ui-review-text/source/tsconfig.json.txt
+SHA256: 3dbbde6e820d93d3bc05d0c54de9aba50d39b9e7fb6b736713a60a2edf5a17af
+================================================================================
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "useDefineForClassFields": true,
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": ["src"]
+}
+
+
+
+================================================================================
+FILE: vite.config.ts
+INDIVIDUAL TXT: ui-review-text/source/vite.config.ts.txt
+SHA256: 0376fb738472637930835acfa69ebc35d78bce5aacc151e04c3e6cebfd5762a7
+================================================================================
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import { VitePWA } from 'vite-plugin-pwa';
+
+// GitHub Pages 배포 시(저장소 voca_update)에는 base를 /voca_update/로 설정
+// GITHUB_ACTIONS 환경변수는 Actions에서 자동 설정됨
+const isPages = process.env.GITHUB_ACTIONS === 'true';
+const base = isPages ? '/voca_update/' : './';
+
+// https://vite.dev/config/
+export default defineConfig({
+  base,
+  plugins: [
+    react(),
+    VitePWA({
+      registerType: 'autoUpdate',
+      // PWA 플러그인에도 base를 알려 manifest의 scope/start_url이 일치하게 함
+      base,
+      includeAssets: ['icon.svg', 'icon-192.png', 'icon-512.png'],
+      manifest: {
+        id: base,
+        name: '보카그래머 | 매일의 영어를 실력으로',
+        short_name: '보카그래머',
+        description: '문법, 어휘, 리스닝, 독해, 스피킹을 한곳에서 꾸준히 학습하는 영어 학습 앱',
+        theme_color: '#172033',
+        background_color: '#f6f7f9',
+        display: 'standalone',
+        scope: base,
+        start_url: base,
+        orientation: 'portrait',
+        icons: [
+          {
+            src: 'icon-192.png',
+            sizes: '192x192',
+            type: 'image/png',
+            purpose: 'any',
+          },
+          {
+            src: 'icon-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'any',
+          },
+          {
+            src: 'icon-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
+          },
+        ],
+      },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
+        runtimeCaching: [
+          {
+            urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
+            handler: 'CacheFirst',
+            options: { cacheName: 'google-fonts-cache', expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 365 } },
+          },
+        ],
+      },
+      devOptions: {
+        enabled: false,
+      },
+    }),
+  ],
+});

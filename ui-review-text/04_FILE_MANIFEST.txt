@@ -1,0 +1,77 @@
+FILE MANIFEST AND SHA-256 INTEGRITY
+===================================
+Source ref: origin/vibe/premium-ui-a69434
+Source commit: abfab6e629fc6635506ae87ca5b77dc3d0f5cf48
+Files: 70
+
+ORIGINAL PATH	EXPORTED TXT	BYTES	BUNDLE	SHA256
+ARCHITECTURE.md	ui-review-text/source/ARCHITECTURE.md.txt	2060	UI_CODE_PART_01.txt	a6fb0b487c5290ea7d5bb16779c4f655784ca4e8d35aba8267b52e43a8876490
+GEMINI.md	ui-review-text/source/GEMINI.md.txt	1716	UI_CODE_PART_01.txt	761450c6a395d8aa3e88ed57364c52ddd8b27912a4057dc5c2ba52052ef77855
+SPEC.md	ui-review-text/source/SPEC.md.txt	1787	UI_CODE_PART_01.txt	906ca0e0ca5c82b889c9e80c274354bdc3ff2e9f7ec182b718147e419c543e73
+generate-icons-pure.mjs	ui-review-text/source/generate-icons-pure.mjs.txt	3286	UI_CODE_PART_01.txt	78815302728ad8ff563f711a3d06308eb8b292103803315fbdac58fdee284477
+generate-icons.mjs	ui-review-text/source/generate-icons.mjs.txt	1992	UI_CODE_PART_01.txt	7e6c664aafcb6df06d59a981ac5ecf1529ee764223a964d959b546bc477ff3ed
+index.html	ui-review-text/source/index.html.txt	1007	UI_CODE_PART_01.txt	51b3f5c0694a4d495bab5a71f21031eca81e8d2a106bd012f243b44afaa2dc8a
+package-lock.json	ui-review-text/source/package-lock.json.txt	250236	UI_CODE_PART_02.txt	0b60d1a16927c9726e4482d3a43ccf261b016644ea144ce1ba7fdd4b277655b6
+package.json	ui-review-text/source/package.json.txt	746	UI_CODE_PART_03.txt	4c19280e7d5a67b45374e70082ce9e56361564eba4cc2eeac9c18c10a5d9cb07
+postcss.config.js	ui-review-text/source/postcss.config.js.txt	80	UI_CODE_PART_03.txt	190c877db466995bf1482f4a16abd06e04a89ede3119341e2a86ff96e1737b27
+public/icon.svg	ui-review-text/source/public/icon.svg.txt	1053	UI_CODE_PART_03.txt	7ed05f412ef5506d6ff11e577c909cc9cbb8b7dfc5d8f43aade25992f34f0125
+src/App.tsx	ui-review-text/source/src/App.tsx.txt	26580	UI_CODE_PART_03.txt	5adb1e5fc81322fda46283035233ce0414cf82b4629a9837dca5754924fb246a
+src/components/chapter/BookmarksView.tsx	ui-review-text/source/src/components/chapter/BookmarksView.tsx.txt	9524	UI_CODE_PART_03.txt	1dd0210c598d6f769556260cfa61ba94b5e5d3c5e6703e57cfbfa1ce96f3ec0d
+src/components/chapter/CurriculumView.tsx	ui-review-text/source/src/components/chapter/CurriculumView.tsx.txt	12044	UI_CODE_PART_03.txt	ffc618580ecc248d80907504a010f8ecfea9caea24080f70a58c47ad81d6152c
+src/components/chapter/OverviewView.tsx	ui-review-text/source/src/components/chapter/OverviewView.tsx.txt	6799	UI_CODE_PART_03.txt	d0f457dc44158783ec3b3dbbdcef89792107f02f557ff635b5344401fa5b32a0
+src/components/chapter/UnitDetail.tsx	ui-review-text/source/src/components/chapter/UnitDetail.tsx.txt	10001	UI_CODE_PART_03.txt	29ac7dd8d35bcd3bfed33cef17b79379460ed0fe40bf309ba8b318ad2eb9fad4
+src/components/common/BottomNav.tsx	ui-review-text/source/src/components/common/BottomNav.tsx.txt	2890	UI_CODE_PART_03.txt	37c19f1100da2f67f1ccc71b4dd107c911a7cd8af9a272139025dff4874f468d
+src/components/common/Header.tsx	ui-review-text/source/src/components/common/Header.tsx.txt	5773	UI_CODE_PART_03.txt	790750f1add17bc1bac82bffb7d4ff17ba36e5024520b09733ad481313b5a566
+src/components/common/InstallBanner.tsx	ui-review-text/source/src/components/common/InstallBanner.tsx.txt	2171	UI_CODE_PART_03.txt	b4612eed973147bc7bbf0ded014e1c4f7e2d880c0f1d0fa1222a9f4b591d7368
+src/components/common/OnboardingModal.tsx	ui-review-text/source/src/components/common/OnboardingModal.tsx.txt	5373	UI_CODE_PART_03.txt	46a371996eb4132f85b62f260660f336b54e6c6b4f9a4f5553f4b5917c788321
+src/components/common/PageHeader.tsx	ui-review-text/source/src/components/common/PageHeader.tsx.txt	1330	UI_CODE_PART_03.txt	3920982159aaa67c0a677554f3e66e98836c18f9eef424eb4ffc851db6df5a4d
+src/components/common/StepProgressBar.tsx	ui-review-text/source/src/components/common/StepProgressBar.tsx.txt	4467	UI_CODE_PART_03.txt	9cf5e3befb75dad1976362430b647d3246e021ca1e6073dc47baaced41748c13
+src/components/common/Toast.tsx	ui-review-text/source/src/components/common/Toast.tsx.txt	1889	UI_CODE_PART_03.txt	78d6bc0f2de68df90e401aad32ca29e29937bb4aaea64178ba43a6d950425a6e
+src/components/common/WordTooltip.tsx	ui-review-text/source/src/components/common/WordTooltip.tsx.txt	4435	UI_CODE_PART_03.txt	e25716738e2733420d72cbb0ec5c683b66a3c9bad7a31a8feafae962bbab67fc
+src/components/home/HomeView.tsx	ui-review-text/source/src/components/home/HomeView.tsx.txt	9059	UI_CODE_PART_03.txt	6117e5733f2b5fbbbaeb85140b27452757bbf4025474b58128cd58417aa72064
+src/components/listening/ListeningView.tsx	ui-review-text/source/src/components/listening/ListeningView.tsx.txt	25158	UI_CODE_PART_04.txt	eecbd02cf1cb9919f8c7dea5b337453e8a03ccaed251acdd4500752a7f8a0da8
+src/components/navigation/SidebarTree.tsx	ui-review-text/source/src/components/navigation/SidebarTree.tsx.txt	7087	UI_CODE_PART_04.txt	5e76cb8fbf43bcc3de09304b56b9dae1c2aff2e1a0a2f9fbe7b4ae5099462e30
+src/components/opic/OpicQuestionCard.tsx	ui-review-text/source/src/components/opic/OpicQuestionCard.tsx.txt	8540	UI_CODE_PART_04.txt	4e62a0a243ec6110718293e5dbae40483083c7808b1938c5d34f87c01bcb99e1
+src/components/opic/OpicTestPanel.tsx	ui-review-text/source/src/components/opic/OpicTestPanel.tsx.txt	16077	UI_CODE_PART_04.txt	537db0c6f3cf01c87a799ea29a039e7187722e17d397d06a5bc33914cdb3eed9
+src/components/opic/OpicView.tsx	ui-review-text/source/src/components/opic/OpicView.tsx.txt	10832	UI_CODE_PART_04.txt	d57b38c07f424990932891a7471b2c15cf9f8a2378f5b40c45e8df2dd9e149b6
+src/components/quiz/QuizSection.tsx	ui-review-text/source/src/components/quiz/QuizSection.tsx.txt	8617	UI_CODE_PART_04.txt	256dea916ccddd0e421130e35a534609e84a4abe1fe905b11872d9cf835bccb5
+src/components/reading/ReadingView.tsx	ui-review-text/source/src/components/reading/ReadingView.tsx.txt	23309	UI_CODE_PART_04.txt	21576bdc1f7fee53bfbe4abdf769ec4c2919c1c6062f0b2027ecf3f2d9467f7c
+src/components/reading/modes/ClozeMode.tsx	ui-review-text/source/src/components/reading/modes/ClozeMode.tsx.txt	6549	UI_CODE_PART_04.txt	9bbf65eede640360d9c1748215c9b4ec49b6c5cad84d02d1e359b887f1053a93
+src/components/reading/modes/ParseMode.tsx	ui-review-text/source/src/components/reading/modes/ParseMode.tsx.txt	4962	UI_CODE_PART_04.txt	6fd3f5bc948d4abe8bc7d5e0496cc44ae4a064597744bcaad5190121f857e691
+src/components/reading/modes/SpeedMode.tsx	ui-review-text/source/src/components/reading/modes/SpeedMode.tsx.txt	5760	UI_CODE_PART_05.txt	f62eb86e9325a7eaa4afded702e077910cf0f90bfb8b70c4af9232354e00cfcc
+src/components/reading/modes/SummaryMode.tsx	ui-review-text/source/src/components/reading/modes/SummaryMode.tsx.txt	5142	UI_CODE_PART_05.txt	71fa7f81e6e348736542b2994747c2663845072a99f7f069a9b9acf3bf0fa4d0
+src/components/reading/modes/VocabMode.tsx	ui-review-text/source/src/components/reading/modes/VocabMode.tsx.txt	5987	UI_CODE_PART_05.txt	a270d3091a9121f9e12e46e3340c96a1e8376404606693255010375523d227cf
+src/components/reading/modes/types.ts	ui-review-text/source/src/components/reading/modes/types.ts.txt	233	UI_CODE_PART_05.txt	7443e6ffa5809f31fc29d4b2fbd112ad3a5d019784e4f0851aa0ae0b7f10b0db
+src/components/review/ReviewView.tsx	ui-review-text/source/src/components/review/ReviewView.tsx.txt	12139	UI_CODE_PART_05.txt	e0057f7783d5eb258d841c5b95f7a27591ba31b7e74e7e23c20da5fa69df235e
+src/components/search/SearchView.tsx	ui-review-text/source/src/components/search/SearchView.tsx.txt	10878	UI_CODE_PART_05.txt	9312f00128e81f5d3dc1449be96cfc6744394da991b6ea3e32ff361d1984ba91
+src/components/stats/StudyStatsWidget.tsx	ui-review-text/source/src/components/stats/StudyStatsWidget.tsx.txt	6862	UI_CODE_PART_05.txt	baa7b56a84233e0e172e8569e18d8c0efe9b6dad824d9a2d3a0fc2fa7e0a64a3
+src/components/study/DictationSection.tsx	ui-review-text/source/src/components/study/DictationSection.tsx.txt	7088	UI_CODE_PART_05.txt	136f828d019e578406e5970bcb2139460339334fcdc6243d23e1611775ff5b17
+src/components/study/SentenceCard.tsx	ui-review-text/source/src/components/study/SentenceCard.tsx.txt	14103	UI_CODE_PART_05.txt	ceb68d3540b1b9a3631a40db2e9de1efb2188748fbfd087748f81560ee11f7c6
+src/components/vocab/VocabView.tsx	ui-review-text/source/src/components/vocab/VocabView.tsx.txt	48189	UI_CODE_PART_06.txt	9c73c66d0f4256bb388dcb2457a8a299360566978796151fad9069fb30c785e4
+src/data/allChapters.ts	ui-review-text/source/src/data/allChapters.ts.txt	1390	UI_CODE_PART_06.txt	034f8f48f3405c4c13bc3afb11c3315e0a47f79e5e874cdf3e87640de3c1a9d2
+src/data/chaptersData.ts	ui-review-text/source/src/data/chaptersData.ts.txt	8691	UI_CODE_PART_06.txt	b2185ccc5f1f3103ea174de28d03f55b6a77121d9706c60b6f9f1d34abbc0720
+src/data/curriculumData.ts	ui-review-text/source/src/data/curriculumData.ts.txt	23338	UI_CODE_PART_06.txt	846a5e8c1be8b05668b5d8f0e55e75a2cb9b634d83c4cbb5068bf92dd1a15895
+src/data/lyricsData.ts	ui-review-text/source/src/data/lyricsData.ts.txt	18943	UI_CODE_PART_06.txt	83cd1631a97b3b2fbfbd0ae0fe822a49cdda2a19654504e469c4db7f691eb96f
+src/data/opicData.ts	ui-review-text/source/src/data/opicData.ts.txt	33264	UI_CODE_PART_07.txt	bedadeb73ec30f74ce27037571f906ff4775b46fd02349eededfaf811814b88e
+src/data/poemData.ts	ui-review-text/source/src/data/poemData.ts.txt	27658	UI_CODE_PART_07.txt	921d814c08b7fdb98c4ca09f4c82650b78429031aa931205b9d36a9aecca20e1
+src/data/readingData.ts	ui-review-text/source/src/data/readingData.ts.txt	26163	UI_CODE_PART_07.txt	812c54604b8cdfd84c87cc84ea408b0f46ebff33c7bd79671208ee011ca7148d
+src/data/vocabData.ts	ui-review-text/source/src/data/vocabData.ts.txt	3065	UI_CODE_PART_07.txt	75bcfa6a6c9f2bc649a2829a533c47a63630884d4e158029869c9228d7fc9f2f
+src/hooks/useRecorder.ts	ui-review-text/source/src/hooks/useRecorder.ts.txt	2987	UI_CODE_PART_07.txt	5d19be31e302d39dbb07038a673b8927324a17f5e8d8473705f5e4ff03df3c5c
+src/hooks/useReview.ts	ui-review-text/source/src/hooks/useReview.ts.txt	2440	UI_CODE_PART_07.txt	be4519753f05b9f0d54a54cfd118fe945de03d02c1a191a41d6033f0f27c91e5
+src/hooks/useSpeech.ts	ui-review-text/source/src/hooks/useSpeech.ts.txt	5334	UI_CODE_PART_07.txt	ec1365bd982e48468e562f4c5973a5ec26b84995e020ca9c4243249770707979
+src/hooks/useSrsWords.ts	ui-review-text/source/src/hooks/useSrsWords.ts.txt	856	UI_CODE_PART_07.txt	c173493fa4df582115c350ed15e40132ff4eb10cbeaf3f4173e31e4b5708da7d
+src/hooks/useStorage.ts	ui-review-text/source/src/hooks/useStorage.ts.txt	3745	UI_CODE_PART_07.txt	da9de2044d4bb2669fe82609dc155fe649a441d6983b2afe6fe275756168924b
+src/hooks/useStudyStats.ts	ui-review-text/source/src/hooks/useStudyStats.ts.txt	3676	UI_CODE_PART_07.txt	8cbd948d430adb269e3a68a58780b9eb19e831b8229e449f4b72ce686e219b3a
+src/index.css	ui-review-text/source/src/index.css.txt	6700	UI_CODE_PART_07.txt	dde3dfc92b9a877b947ed8b0a70b096f7e345113b248fb82ca2a92c886a247a6
+src/main.tsx	ui-review-text/source/src/main.tsx.txt	236	UI_CODE_PART_08.txt	14a10dee4aaa2130d9f57c136db7f16f95f524d60d77146b17776e91c2ab626c
+src/types/index.ts	ui-review-text/source/src/types/index.ts.txt	3590	UI_CODE_PART_08.txt	d9ce36edfed880235564a706d26fb016f67a33ad5354f54ccfd5b9a6deea45d1
+src/utils/backup.ts	ui-review-text/source/src/utils/backup.ts.txt	3956	UI_CODE_PART_08.txt	4d9e56382b8be4f60fcb57a1daca4eafdb9b0500e3022157da34c660d5fbf12d
+src/utils/pwa.ts	ui-review-text/source/src/utils/pwa.ts.txt	66	UI_CODE_PART_08.txt	d758804ddeba81cb381935d494b14564b277c798f24ed1453685bf52426b5d4e
+src/utils/reading.ts	ui-review-text/source/src/utils/reading.ts.txt	347	UI_CODE_PART_08.txt	51ec71aed07a6b7af4311a3a149abc52f2b428682c3ad84782dbd9104dfcc347
+src/utils/srs.ts	ui-review-text/source/src/utils/srs.ts.txt	286	UI_CODE_PART_08.txt	d8daede9ac68925b81f1e95b2b70587502423e8f2c54e260ef650ecc6705278e
+src/utils/storage.ts	ui-review-text/source/src/utils/storage.ts.txt	1358	UI_CODE_PART_08.txt	588baffe5c5f0cac08d7864f9030a2b82c0140040cdad5ce1b29fce7eb443217
+tailwind.config.js	ui-review-text/source/tailwind.config.js.txt	1504	UI_CODE_PART_08.txt	c1344cd9c45466a21caa1a47da4e01b2db9cb36e47b499e98134a309b89997e7
+tests/backup.test.mjs	ui-review-text/source/tests/backup.test.mjs.txt	3733	UI_CODE_PART_08.txt	3d8f20e147b055ef6e009b7b7530247e1104f2941a3a9fcd851c4b70fd83fc33
+tests/learning.test.mjs	ui-review-text/source/tests/learning.test.mjs.txt	1233	UI_CODE_PART_08.txt	6869c19fc76d2639942f869a1c629a5a0817bc3d9a8f118680b32304c6f811d5
+tsconfig.json	ui-review-text/source/tsconfig.json.txt	508	UI_CODE_PART_08.txt	3dbbde6e820d93d3bc05d0c54de9aba50d39b9e7fb6b736713a60a2edf5a17af
+vite.config.ts	ui-review-text/source/vite.config.ts.txt	2129	UI_CODE_PART_08.txt	0376fb738472637930835acfa69ebc35d78bce5aacc151e04c3e6cebfd5762a7

@@ -1,0 +1,90 @@
+UI/UX EXTERNAL REVIEW GUIDE
+===========================
+
+1. 검토 대상
+------------
+PR: https://github.com/testdev1168/voca_update/pull/5
+Head commit: abfab6e629fc6635506ae87ca5b77dc3d0f5cf48
+디자인 방향: 프리미엄 미니멀 (딥네이비, 따뜻한 화이트, 절제된 인디고)
+핵심 원칙: 기존 학습 데이터와 북마크·SRS·TTS·검색 기능을 보존하면서 정보 위계와 가독성 개선
+
+2. 기존 문제 진단
+-----------------
+- 데스크톱 상단에 9개 탭과 작은 컨트롤이 몰려 인지 부하가 컸음
+- 홈에서 통계·배너·학습 카드가 경쟁하며 기본 학습 동선이 불분명했음
+- 작은 텍스트, 과도한 배지, 영역별 그라데이션과 화면별 스타일이 혼재했음
+- 한자/오탈자, f-indigo-500 같은 깨진 클래스, 유효하지 않은 CSS ring 선언이 있었음
+- 홈에서 무거운 콘텐츠 데이터를 미리 import해 초기 JS가 약 6.50MB였음
+
+3. 주요 변경 사항
+-----------------
+- CSS 변수와 Tailwind 토큰 추가: canvas, surface, subtle, ink, muted, faint, line, brand 계열
+- 라이트 캔버스 #f6f7f9, 잉크 #172033, 브랜드 #5146e5 기준
+- premium-hero, surface-card, primary-button, secondary-button, premium-tabs 공통 스타일 추가
+- Header: 핵심 6개 메뉴로 축소하고 검색·복습·재생 속도·테마 컨트롤 분리
+- BottomNav: 모바일 5개 메뉴, 활성 pill, safe-area, 99+ 배지 처리
+- Home: 이어서 학습 → 학습 라이브러리 → 빠른 도구 → 학습 리듬 순서로 재구성
+- SentenceCard: 문장·해석·듣기 중심 레이아웃과 컨트롤 정리
+- UnitDetail: 핵심 문법을 우선하고 원어민 어순 인사이트는 기본 접힘
+- Vocab/Listening/Reading/OPIc/Review/Search: 공통 히어로와 절제된 필터 적용
+- Review: 데이터 백업을 하단으로 이동하고 빈 상태 개선
+- 접근성: 모바일 줌 제한 제거, outline 포커스, reduced-motion, dialog label 보강
+- 성능: VocabView·SearchView·사전 데이터 동적 import, 홈의 무거운 import 제거
+
+4. 성능 변화와 남은 위험
+------------------------
+초기 entry JS: 약 6.50MB → 604KB
+초기 entry gzip: 약 1.10MB → 179KB
+vocabData 지연 청크: 약 2.20MB
+ReadingView 지연 청크: 약 2.96MB
+ListeningView 지연 청크: 약 346KB
+OPIcView 지연 청크: 약 467KB
+첫 단어 사전 클릭과 독해 진입 시 큰 청크를 다운로드하므로 로딩 피드백과 실패 처리를 확인해야 합니다.
+
+5. 특히 검토할 위험 요소
+------------------------
+- App.tsx의 main key={currentView}: 탭 전환 시 remount로 내부 상태 초기화나 스크롤 동작이 의도대로인지 확인
+- SentenceCard의 getWordMap: 동적 import 실패 메시지와 반복 클릭 경쟁 상태 확인
+- 전역 .dark 레거시 오버라이드와 .dark .premium-hero .bg-white 예외의 대비 확인
+- Header/BottomNav 활성 상태: study·overview는 문법, bookmarks는 복습으로 표시되는지 확인
+- 320px, 768px, 1024px, 1440px에서 긴 한글/영문 라벨의 잘림과 겹침 확인
+- localStorage 키와 기존 학습 기록이 변경되지 않았는지 확인
+- 홈의 14챕터·50유닛 요약 문구가 실제 데이터와 일치하는지 확인
+- 새로고침 후 마지막 화면 복원과 온보딩 body scroll lock 해제 확인
+
+6. 시각·상호작용 체크리스트
+---------------------------
+[ ] 320px 모바일에서 헤더 컨트롤이 겹치지 않는다
+[ ] 모바일 하단 내비게이션이 iOS safe-area를 침범하지 않는다
+[ ] 1024px 전후에서 데스크톱 탭과 모바일 내비게이션이 동시에 보이거나 둘 다 사라지지 않는다
+[ ] 홈 히어로의 이어서 학습 버튼이 마지막 학습 위치로 이동한다
+[ ] 발음·반복 횟수·뜻 가리기·북마크·완료 표시가 모두 동작한다
+[ ] 단어 클릭 시 로딩 → 사전 표시 → Esc/배경 클릭 닫기가 동작한다
+[ ] 직독직해와 문법 해설 토글이 문장을 가리지 않는다
+[ ] 라이트/다크 모드에서 본문·보조 텍스트·버튼 대비가 충분하다
+[ ] 키보드 Tab 순서와 focus outline이 보이며 모달 Esc 닫기가 동작한다
+[ ] 단어장·검색·리스닝·오픽·독해 지연 로딩 fallback이 표시된다
+[ ] 북마크, 오답, SRS 일정, 학습 시간 기록이 기존과 동일하게 유지된다
+[ ] 전역 검색 후 해당 유닛/단어장으로 이동한다
+[ ] 긴 유닛 제목과 이전/다음 버튼이 모바일 레이아웃을 깨지 않는다
+
+7. 코드 검토 체크리스트
+-----------------------
+[ ] 신규 런타임 의존성 없이 기존 React/Tailwind/Lucide 범위에서 구현했다
+[ ] 학습 콘텐츠 데이터 파일을 수정하지 않았다
+[ ] 동적 import 경로가 GitHub Pages base 설정에서도 동작한다
+[ ] CSS 변수 색상에 opacity modifier를 남용하지 않았다
+[ ] 버튼에 접근 가능한 이름과 pressed/expanded 상태가 적절하다
+[ ] 하드코딩 문구와 오탈자가 남아 있지 않다
+[ ] 콘솔 오류, Promise 거부, 메모리 누수 가능성이 없다
+[ ] 원본 PR diff에 이번 검토 패키지 자체가 섞여 있지 않다
+
+8. 확인된 검증 결과
+-------------------
+- npm test: 7/7 통과
+- npm run build: TypeScript 및 Vite 프로덕션 빌드 통과
+- 로컬 vite preview: HTML, entry JS, entry CSS HTTP 200
+- PR #5 CI verify: Install dependencies, Test, Build 모두 성공
+- git diff --check: 통과
+- 브라우저 스크린샷 기반 시각 검수: 미수행
+- Vite 대용량 청크 경고: 남아 있음

@@ -1,0 +1,54 @@
+UI REVIEW TEXT PACKAGE
+=====================
+
+목적
+----
+PR #5의 UI/UX 개편을 다른 개발자나 AI 도구에서 검토할 수 있도록 만든 읽기 전용 텍스트 패키지입니다.
+원본 소스는 수정하지 않았으며 개별 파일은 원본 내용에 .txt 확장자만 붙인 복사본입니다.
+
+원본 기준
+---------
+검토 대상 PR: https://github.com/testdev1168/voca_update/pull/5
+Base: origin/main (b63bdd31a67a51861bb9c25b200b565f27bf0f66)
+Head: origin/vibe/premium-ui-a69434 (abfab6e629fc6635506ae87ca5b77dc3d0f5cf48)
+내보내기 브랜치: vibe/ui-review-export-a69434
+
+포함 범위
+---------
+- src/components, src/hooks, src/utils, src/types 전체
+- src/App.tsx, src/main.tsx, src/index.css
+- UI·빌드 설정, 프로젝트 문서, 테스트, 아이콘 생성 스크립트
+- 학습 데이터 진입점 8개
+- PR #5 전체 diff
+- 개별 소스 70개, 총 781,006 bytes
+- 합본 8개 (기본 목표 약 120KB, package-lock 전용 PART_02는 약 251KB)
+
+제외 범위
+---------
+- src/data의 대용량 학습 콘텐츠 147개 파일 (약 7.35MB)
+- 원본 PDF, PNG 등 바이너리 자산
+- node_modules, dist, .git, 로컬 브라우저 저장 데이터
+- 환경 변수와 자격 증명 파일
+자세한 목록은 05_EXCLUDED_CONTENT.txt를 확인하세요.
+
+권장 검토 순서
+--------------
+1. 00_START_HERE.txt: 범위와 원본 커밋 확인
+2. 01_UI_UX_REVIEW_GUIDE.txt: 디자인 의도·위험 요소·체크리스트 확인
+3. 02_PR_5_FULL_DIFF.txt: 실제 변경 diff 검토
+4. bundles/UI_CODE_PART_*.txt: 전체 UI 소스 검토
+5. source/: 특정 파일의 원본 내용 개별 확인
+6. 03_VERIFICATION.txt: 테스트·빌드·CI 결과 확인
+7. 04_FILE_MANIFEST.txt: 파일 누락과 SHA-256 무결성 확인
+
+다른 AI에게 요청할 때
+--------------------
+06_EXTERNAL_REVIEW_PROMPT.txt를 복사하고 01·02 문서와 필요한 bundles 파일을 함께 업로드하세요.
+한 번에 모든 파일을 넣기보다 홈/내비게이션, 학습 카드, 상태 관리처럼 주제별로 나누는 것을 권장합니다.
+의존성 잠금 파일 검토가 필요 없으면 package-lock.json만 담긴 bundles/UI_CODE_PART_02.txt는 건너뛰어도 됩니다.
+
+주의사항
+--------
+- 코드와 문서 기반 검토용이며 브라우저 스크린샷 검수는 원본 작업에서 수행하지 못했습니다.
+- 초기 번들은 줄었지만 대용량 지연 로딩 청크 경고는 남아 있습니다.
+- 파일 무결성은 원본 git blob 내용의 SHA-256으로 검증합니다.

@@ -1,0 +1,1605 @@
+UI REVIEW SOURCE BUNDLE
+PART: 05
+SOURCE: origin/vibe/premium-ui-a69434 (abfab6e629fc6635506ae87ca5b77dc3d0f5cf48)
+FORMAT: Original file contents with TXT headings; no source modifications
+================================================================================
+
+
+================================================================================
+FILE: src/components/reading/modes/SpeedMode.tsx
+INDIVIDUAL TXT: ui-review-text/source/src/components/reading/modes/SpeedMode.tsx.txt
+SHA256: f62eb86e9325a7eaa4afded702e077910cf0f90bfb8b70c4af9232354e00cfcc
+================================================================================
+// 속독 훈련 모드: 타이머를 걸고 지문을 제한 시간 내에 읽는 훈련
+import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { ModeProps } from './types';
+import { Timer, Play, Square, RotateCcw, Trophy } from 'lucide-react';
+
+const RECORD_KEY = 'kang_reading_speed_records';
+
+export const SpeedMode: React.FC<ModeProps> = ({ passage }) => {
+  const [running, setRunning] = useState(false);
+  const [elapsed, setElapsed] = useState(0); // ms
+  const [finished, setFinished] = useState(false);
+  const [records, setRecords] = useState<Record<string, number>>(() => {
+    try {
+      const saved = localStorage.getItem(RECORD_KEY);
+      return saved ? JSON.parse(saved) : {};
+    } catch { return {}; }
+  });
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const startRef = useRef<number>(0);
+
+  const wordCount = useMemo(() => passage.passage.split(/\s+/).length, [passage.passage]);
+  // 목표 시간: 분당 200단어 기준 (200wpm)
+  const targetSec = Math.ceil((wordCount / 200) * 60);
+  const bestRecord = records[passage.id];
+
+  const start = () => {
+    setRunning(true);
+    setFinished(false);
+    setElapsed(0);
+    startRef.current = Date.now();
+    timerRef.current = setInterval(() => {
+      setElapsed(Date.now() - startRef.current);
+    }, 100);
+  };
+
+  const stop = () => {
+    if (timerRef.current) clearInterval(timerRef.current);
+    setRunning(false);
+    setFinished(true);
+    const finalElapsed = Date.now() - startRef.current;
+    setElapsed(finalElapsed);
+    // 기록 저장 (더 빠를 때만)
+    if (!bestRecord || finalElapsed < bestRecord) {
+      const updated = { ...records, [passage.id]: finalElapsed };
+      setRecords(updated);
+      try { localStorage.setItem(RECORD_KEY, JSON.stringify(updated)); } catch {}
+    }
+  };
+
+  const reset = () => {
+    if (timerRef.current) clearInterval(timerRef.current);
+    setRunning(false);
+    setFinished(false);
+    setElapsed(0);
+  };
+
+  useEffect(() => () => { if (timerRef.current) clearInterval(timerRef.current); }, []);
+
+  const sec = (elapsed / 1000);
+  const fmt = (ms: number) => {
+    const s = ms / 1000;
+    return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}.${String(Math.floor((s % 1) * 10))}`;
+  };
+  const wpm = sec > 0 ? Math.round(wordCount / (sec / 60)) : 0;
+  const isUnderTarget = finished && sec <= targetSec;
+
+  return (
+    <div className="space-y-4">
+      <div className="bg-rose-50 border border-rose-200 rounded-2xl p-4">
+        <div className="flex items-center gap-2 text-rose-700 text-xs font-black uppercase tracking-wide">
+          <Timer className="w-4 h-4" />
+          속독 훈련 모드
+        </div>
+        <p className="text-xs text-rose-800/80 mt-1">
+          {wordCount}단어 · 목표 시간 <span className="font-black">{Math.floor(targetSec / 60)}분 {targetSec % 60}초</span> (200wpm 기준)
+          {bestRecord && <span> · 내 최고 기록 <span className="font-black">{fmt(bestRecord)}</span></span>}
+        </p>
+      </div>
+
+      {/* 타이머 컨트롤 */}
+      <div className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-2xs flex flex-wrap items-center gap-3">
+        <div className={`text-4xl font-black tabular-nums tracking-tight ${running ? 'text-rose-600 animate-pulse' : 'text-slate-900'}`}>
+          {fmt(elapsed)}
+        </div>
+        <div className="text-xs font-bold text-slate-400">
+          {wordCount}단어 · {wpm} wpm
+        </div>
+        <div className="flex gap-2 ml-auto">
+          {!running && !finished && (
+            <button onClick={start} className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold transition-colors">
+              <Play className="w-4 h-4" /> 시작
+            </button>
+          )}
+          {running && (
+            <button onClick={stop} className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition-colors">
+              <Square className="w-4 h-4" /> 다 읽음!
+            </button>
+          )}
+          {(finished || running) && (
+            <button onClick={reset} className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-sm font-bold transition-colors">
+              <RotateCcw className="w-4 h-4" /> 다시
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* 결과 */}
+      {finished && (
+        <div className={`rounded-2xl p-4 border text-sm font-bold ${isUnderTarget ? 'bg-emerald-50 border-emerald-300 text-emerald-700' : 'bg-amber-50 border-amber-300 text-amber-700'}`}>
+          {isUnderTarget ? (
+            <span className="flex items-center gap-2"><Trophy className="w-5 h-5" /> 목표 시간 내 완독! ({fmt(elapsed)} / 목표 {Math.floor(targetSec / 60)}:{String(targetSec % 60).padStart(2, '0')})</span>
+          ) : (
+            <span>목표보다 느립니다. ({fmt(elapsed)} / 목표 {Math.floor(targetSec / 60)}:{String(targetSec % 60).padStart(2, '0')}) — 다시 도전해보세요!</span>
+          )}
+          <span className="block text-xs font-medium mt-1 opacity-80">{wordCount}단어 · {wpm} wpm · 내 최고: {bestRecord ? fmt(bestRecord) : '-'}</span>
+        </div>
+      )}
+
+      {/* 지문 (읽기용) */}
+      <div className="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs">
+        <h3 className="text-base font-black text-slate-900 mb-3">{passage.title}</h3>
+        <p className={`text-sm sm:text-[15px] leading-relaxed text-slate-800 font-medium ${running ? '' : 'select-none'}`}>
+          {passage.passage}
+        </p>
+      </div>
+    </div>
+  );
+};
+
+
+
+================================================================================
+FILE: src/components/reading/modes/SummaryMode.tsx
+INDIVIDUAL TXT: ui-review-text/source/src/components/reading/modes/SummaryMode.tsx.txt
+SHA256: 71fa7f81e6e348736542b2994747c2663845072a99f7f069a9b9acf3bf0fa4d0
+================================================================================
+// 한 문장 요약 모드: 지문을 읽고 한 문장으로 요약 작성 → 저장 및 목록 확인
+import React, { useState } from 'react';
+import { ModeProps } from './types';
+import { PenLine, Save, Trash2 } from 'lucide-react';
+
+const SUMMARY_KEY = 'kang_reading_summaries';
+
+interface SummaryEntry {
+  passageId: string;
+  title: string;
+  summary: string;
+  savedAt: number;
+}
+
+export const SummaryMode: React.FC<ModeProps> = ({ passage }) => {
+  const [summaries, setSummaries] = useState<SummaryEntry[]>(() => {
+    try {
+      const saved = localStorage.getItem(SUMMARY_KEY);
+      return saved ? JSON.parse(saved) : [];
+    } catch { return []; }
+  });
+  const [text, setText] = useState('');
+
+  const mySummary = summaries.find((s) => s.passageId === passage.id);
+
+  const save = () => {
+    if (!text.trim()) return;
+    const updated = [...summaries.filter((s) => s.passageId !== passage.id), {
+      passageId: passage.id,
+      title: passage.title,
+      summary: text.trim(),
+      savedAt: Date.now(),
+    }];
+    setSummaries(updated);
+    try { localStorage.setItem(SUMMARY_KEY, JSON.stringify(updated)); } catch {}
+    setText('');
+  };
+
+  const remove = (pid: string) => {
+    const updated = summaries.filter((s) => s.passageId !== pid);
+    setSummaries(updated);
+    try { localStorage.setItem(SUMMARY_KEY, JSON.stringify(updated)); } catch {}
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="bg-indigo-50 border border-indigo-200 rounded-2xl p-4">
+        <div className="flex items-center gap-2 text-indigo-700 text-xs font-black uppercase tracking-wide">
+          <PenLine className="w-4 h-4" />
+          한 문장 요약 모드
+        </div>
+        <p className="text-xs text-indigo-800/80 mt-1">
+          지문의 핵심 내용을 <span className="font-bold">한 문장</span>으로 요약해보세요. 요지 파악 능력이 좋아집니다. (총 {summaries.length}개 저장됨)
+        </p>
+      </div>
+
+      {/* 지문 (참고용) */}
+      <details className="bg-white rounded-3xl border border-slate-200/80 shadow-2xs">
+        <summary className="p-4 text-sm font-black text-slate-700 cursor-pointer select-none">
+          지문 다시 보기: {passage.title}
+        </summary>
+        <p className="px-5 pb-5 text-sm leading-relaxed text-slate-800 font-medium whitespace-pre-line">
+          {passage.passage}
+        </p>
+      </details>
+
+      {/* 요약 작성 */}
+      <div className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-2xs">
+        <label className="text-xs font-black text-slate-500 uppercase tracking-wide">이 지문을 한 문장으로 요약하면?</label>
+        <textarea
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="예: This passage is about how ... because ..."
+          className="mt-2 w-full h-24 p-3 rounded-2xl border border-slate-200 text-sm leading-relaxed focus:outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 resize-none"
+          maxLength={300}
+        />
+        <div className="flex items-center justify-between mt-2">
+          <span className="text-[10px] text-slate-400">{text.length}/300자</span>
+          <button
+            onClick={save}
+            disabled={!text.trim()}
+            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white text-xs font-bold transition-colors"
+          >
+            <Save className="w-3.5 h-3.5" /> 저장
+          </button>
+        </div>
+        {mySummary && (
+          <div className="mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+            <div className="text-[10px] font-black text-emerald-600 mb-1">내가 저장한 요약</div>
+            <p className="text-sm text-emerald-800 font-medium">"{mySummary.summary}"</p>
+          </div>
+        )}
+      </div>
+
+      {/* 저장된 요약 목록 */}
+      {summaries.length > 0 && (
+        <div className="bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs">
+          <h4 className="text-xs font-black text-slate-500 uppercase tracking-wide mb-2">내 요약 목록 ({summaries.length}개)</h4>
+          <div className="space-y-2 max-h-64 overflow-y-auto">
+            {summaries.slice().reverse().map((s) => (
+              <div key={s.passageId} className="flex items-start justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <div className="min-w-0">
+                  <div className="text-[10px] font-black text-slate-400 truncate">{s.title}</div>
+                  <p className="text-xs text-slate-700 font-medium mt-0.5 line-clamp-2">"{s.summary}"</p>
+                </div>
+                <button
+                  onClick={() => remove(s.passageId)}
+                  className="shrink-0 p-1.5 rounded-lg text-slate-300 hover:text-rose-500 hover:bg-rose-50 transition-colors"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+
+
+================================================================================
+FILE: src/components/reading/modes/VocabMode.tsx
+INDIVIDUAL TXT: ui-review-text/source/src/components/reading/modes/VocabMode.tsx.txt
+SHA256: a270d3091a9121f9e12e46e3340c96a1e8376404606693255010375523d227cf
+================================================================================
+// 핵심 어휘 모드: 지문 내 단어를 클릭하면 뜻을 보여주고, 내 단어장에 저장 가능
+import React, { useState, useMemo } from 'react';
+import { ModeProps } from './types';
+import { BookMarked, Plus, Check, Volume2 } from 'lucide-react';
+import { vocabData } from '../../../data/vocabData';
+
+const SAVED_KEY = 'kang_reading_vocab';
+
+// 기존 단어장에서 뜻 찾기 (대소문자 무시)
+const dict = new Map<string, { meaning: string; pos: string }>();
+for (const w of vocabData) {
+  dict.set(w.word.toLowerCase(), { meaning: w.meaning, pos: w.partOfSpeech });
+}
+
+export const VocabMode: React.FC<ModeProps> = ({ passage, onSpeak, isPlaying, playingText }) => {
+  const [savedWords, setSavedWords] = useState<Set<string>>(() => {
+    try {
+      const saved = localStorage.getItem(SAVED_KEY);
+      return new Set(saved ? JSON.parse(saved) : []);
+    } catch { return new Set(); }
+  });
+  const [selectedWord, setSelectedWord] = useState<string | null>(null);
+
+  const toggleSave = (word: string) => {
+    setSavedWords((prev) => {
+      const next = new Set(prev);
+      if (next.has(word)) next.delete(word);
+      else next.add(word);
+      try { localStorage.setItem(SAVED_KEY, JSON.stringify([...next])); } catch {}
+      return next;
+    });
+  };
+
+  // 지문을 단어 단위로 분리 (구두점 유지)
+  const tokens = useMemo(() => {
+    return passage.passage.split(/(\s+)/).filter((t) => t.trim().length > 0);
+  }, [passage.passage]);
+
+  const cleanWord = (w: string) => w.replace(/[^a-zA-Z']/g, '').toLowerCase();
+  const selectedInfo = selectedWord ? dict.get(cleanWord(selectedWord)) : null;
+
+  return (
+    <div className="space-y-4">
+      <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+        <div className="flex items-center gap-2 text-amber-700 text-xs font-black uppercase tracking-wide">
+          <BookMarked className="w-4 h-4" />
+          핵심 어휘 모드
+        </div>
+        <p className="text-xs text-amber-800/80 mt-1">
+          지문의 <span className="font-bold">단어를 클릭</span>하면 뜻이 나옵니다. 저장한 어휘: <span className="font-black">{savedWords.size}개</span>
+        </p>
+      </div>
+
+      {/* 지문 (단어 클릭 가능) */}
+      <div className="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs">
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="text-base font-black text-slate-900">{passage.title}</h3>
+          <button
+            onClick={() => onSpeak(passage.passage)}
+            className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold ${isPlaying && playingText === passage.passage ? 'bg-rose-500 text-white' : 'bg-indigo-100 text-indigo-700'}`}
+          >
+            <Volume2 className="w-3 h-3" /> 전체 듣기
+          </button>
+        </div>
+        <p className="text-sm sm:text-[15px] leading-loose font-medium">
+          {tokens.map((t, i) => {
+            const cw = cleanWord(t);
+            if (!cw || cw.length < 2) return <span key={i}>{t}</span>;
+            const info = dict.get(cw);
+            const isSaved = savedWords.has(cw);
+            const isSelected = selectedWord === t;
+            return (
+              <button
+                key={i}
+                onClick={() => setSelectedWord(isSelected ? null : t)}
+                className={`inline rounded px-0.5 transition-colors ${
+                  isSelected ? 'bg-amber-200 text-amber-900 font-bold' : info ? 'hover:bg-amber-100 cursor-pointer' : 'cursor-default'
+                } ${isSaved ? 'underline decoration-emerald-400 decoration-2' : ''}`}
+                title={info ? `${info.meaning} (${info.pos})` : undefined}
+              >
+                {t}
+              </button>
+            );
+          })}
+        </p>
+      </div>
+
+      {/* 선택된 단어 정보 패널 */}
+      {selectedWord && (
+        <div className="bg-white rounded-3xl border border-amber-300 p-4 sm:p-5 shadow-md">
+          <div className="flex items-center justify-between">
+            <div>
+              <span className="text-lg font-black text-slate-900">{selectedWord}</span>
+              {selectedInfo ? (
+                <span className="ml-2 text-sm text-slate-600">— {selectedInfo.meaning} <span className="text-xs text-slate-400">({selectedInfo.pos})</span></span>
+              ) : (
+                <span className="ml-2 text-sm text-slate-400">— 단어장에 없는 단어 (고유명사/파생어일 수 있음)</span>
+              )}
+            </div>
+            {selectedInfo && (
+              <button
+                onClick={() => toggleSave(cleanWord(selectedWord))}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                  savedWords.has(cleanWord(selectedWord)) ? 'bg-emerald-500 text-white' : 'bg-amber-500 hover:bg-amber-600 text-white'
+                }`}
+              >
+                {savedWords.has(cleanWord(selectedWord)) ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
+                {savedWords.has(cleanWord(selectedWord)) ? '저장됨' : '내 어휘에 저장'}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* 저장된 어휘 목록 */}
+      {savedWords.size > 0 && (
+        <div className="bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs">
+          <h4 className="text-xs font-black text-slate-500 uppercase tracking-wide mb-2">저장한 어휘 ({savedWords.size}개)</h4>
+          <div className="flex flex-wrap gap-1.5">
+            {[...savedWords].map((w) => (
+              <span key={w} className="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold">
+                {w} {dict.get(w) ? `· ${dict.get(w)!.meaning}` : ''}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+
+
+================================================================================
+FILE: src/components/reading/modes/types.ts
+INDIVIDUAL TXT: ui-review-text/source/src/components/reading/modes/types.ts.txt
+SHA256: 7443e6ffa5809f31fc29d4b2fbd112ad3a5d019784e4f0851aa0ae0b7f10b0db
+================================================================================
+// 독해 학습 모드 공통 Props
+import { ReadingPassage } from '../../../types';
+
+export interface ModeProps {
+  passage: ReadingPassage;
+  onSpeak: (text: string) => void;
+  isPlaying: boolean;
+  playingText?: string | null;
+}
+
+
+
+================================================================================
+FILE: src/components/review/ReviewView.tsx
+INDIVIDUAL TXT: ui-review-text/source/src/components/review/ReviewView.tsx.txt
+SHA256: e0057f7783d5eb258d841c5b95f7a27591ba31b7e74e7e23c20da5fa69df235e
+================================================================================
+// 오늘 복습 예정(SRS)인 북마크 문장/오답 문제를 모아 보여주는 간격 반복 복습 뷰
+import React, { useState } from 'react';
+import { PageHeader } from '../common/PageHeader';
+import { ExampleSentence, QuizQuestion, SRS_INTERVALS_DAYS, SrsWord } from '../../types';
+import { SentenceCard } from '../study/SentenceCard';
+import { getSrsWordId } from '../../utils/srs';
+import { CalendarClock, CheckCircle2, ArrowRight, GraduationCap, Download, Upload, AlertTriangle } from 'lucide-react';
+import { downloadBackup, pickBackupFile, importBackup } from '../../utils/backup';
+
+export interface DueWrongQuiz {
+  quiz: QuizQuestion;
+  chapterId: string;
+}
+
+interface ReviewViewProps {
+  dueSentences: ExampleSentence[];
+  dueWrongQuizzes: DueWrongQuiz[];
+  dueWords: SrsWord[];
+  getStage: (id: string) => number | null;
+  onCompleteReview: (id: string) => void;
+  onToggleBookmark: (id: string) => void;
+  onToggleComplete: (id: string) => void;
+  isBookmarked: (id: string) => boolean;
+  isCompleted: (id: string) => boolean;
+  onSpeak: (text: string, customRate?: number, onEndCallback?: () => void) => void;
+  isPlaying: boolean;
+  playingText?: string | null;
+  onClearWrong: (id: string) => void;
+  onSelectUnit: (chapterId: string, unitId: string) => void;
+  onGoStudy?: () => void;
+}
+
+// 단계 라벨: 다음 복습까지 남은 기간 표시
+function stageLabel(stage: number | null): string {
+  if (stage === null) return '신규';
+  const next = SRS_INTERVALS_DAYS[stage + 1];
+  if (!next) return '마지막 단계';
+  return `${next}일 후 복습 예정`;
+}
+
+export const ReviewView: React.FC<ReviewViewProps> = ({
+  dueSentences,
+  dueWrongQuizzes,
+  dueWords,
+  getStage,
+  onCompleteReview,
+  onToggleBookmark,
+  onToggleComplete,
+  isBookmarked,
+  isCompleted,
+  onSpeak,
+  isPlaying,
+  playingText = null,
+  onClearWrong,
+  onSelectUnit,
+  onGoStudy,
+}) => {
+  const total = dueSentences.length + dueWrongQuizzes.length + dueWords.length;
+
+  // 백업/복원 상태
+  const [backupMsg, setBackupMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  const handleExport = () => {
+    downloadBackup();
+    setBackupMsg({ type: 'success', text: '학습 기록을 JSON 파일로 내보냈습니다.' });
+    setTimeout(() => setBackupMsg(null), 4000);
+  };
+
+  const handleImport = () => {
+    pickBackupFile(
+      (text) => {
+        const result = importBackup(text);
+        if (result.success) {
+          setBackupMsg({ type: 'success', text: `복원 완료! ${result.count}개 항목을 불러왔습니다. 페이지를 새로고침하세요.` });
+          setTimeout(() => window.location.reload(), 2000);
+        } else {
+          setBackupMsg({ type: 'error', text: result.error ?? '복원 실패' });
+        }
+      },
+      (msg) => setBackupMsg({ type: 'error', text: msg })
+    );
+  };
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        icon={CalendarClock}
+        eyebrow="Spaced repetition review"
+        title={`오늘 복습할 항목 ${total}개`}
+        description="망각곡선에 따라 1일 → 3일 → 7일 → 14일 → 30일 간격으로 복습 일정을 잡아드립니다. 복습을 완료할 때마다 다음 단계로 이동합니다."
+      />
+
+      {total === 0 && (
+        <div className="surface-card p-10 text-center sm:p-12">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-soft text-brand"><GraduationCap className="h-6 w-6" /></span>
+          <h3 className="mt-4 text-lg font-extrabold text-ink">오늘 복습할 항목이 없습니다</h3>
+          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted">북마크, 오답 또는 단어를 저장하면 자동으로 복습 일정이 등록됩니다. 편하게 학습을 이어가세요.</p>
+          {onGoStudy && (
+            <button onClick={onGoStudy} className="primary-button mt-5">마지막 유닛으로 이동<ArrowRight className="h-4 w-4" /></button>
+          )}
+        </div>
+      )}
+
+      {dueWords.length > 0 && (
+        <div className="space-y-3">
+          <h3 className="text-sm font-bold text-slate-700 px-1 flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-indigo-400" />
+            단어 복습 ({dueWords.length})
+          </h3>
+          {dueWords.map((item) => {
+            const id = getSrsWordId(item.word);
+            return (
+              <div key={id} className="p-4 rounded-2xl bg-white border border-indigo-200/70 shadow-2xs">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="text-base font-black text-slate-900 break-words">{item.word}</div>
+                    <div className="text-xs text-slate-500 mt-1 break-words">{item.meaning}</div>
+                  </div>
+                  <button
+                    onClick={() => onSpeak(item.word)}
+                    className="shrink-0 px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-[11px] font-bold hover:bg-indigo-100 transition-colors"
+                  >
+                    발음
+                  </button>
+                </div>
+                <div className="flex items-center justify-end gap-2 mt-3">
+                  <span className="text-[10px] text-slate-400 font-semibold mr-auto">
+                    {stageLabel(getStage(id))}
+                  </span>
+                  <button
+                    onClick={() => onCompleteReview(id)}
+                    className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 text-[10px] font-bold transition-colors"
+                  >
+                    <CheckCircle2 className="w-3 h-3" />
+                    복습 완료
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {dueSentences.length > 0 && (
+        <div className="space-y-3">
+          <h3 className="text-sm font-bold text-slate-700 px-1 flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-amber-400" />
+            북마크 문장 복습 ({dueSentences.length})
+          </h3>
+          {dueSentences.map((s, idx) => (
+            <div key={s.id} className="relative">
+              <SentenceCard
+                sentence={s}
+                index={idx + 1}
+                isBookmarked={isBookmarked(s.id)}
+                isCompleted={isCompleted(s.id)}
+                onToggleBookmark={onToggleBookmark}
+                onToggleComplete={onToggleComplete}
+                onSpeak={onSpeak}
+                isPlaying={isPlaying}
+                playingText={playingText}
+              />
+              <div className="flex items-center justify-end gap-2 px-1 -mt-1">
+                <span className="text-[10px] text-slate-400 font-semibold">
+                  {stageLabel(getStage(s.id))}
+                </span>
+                <button
+                  onClick={() => onCompleteReview(s.id)}
+                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 text-[10px] font-bold transition-colors"
+                >
+                  <CheckCircle2 className="w-3 h-3" />
+                  복습 완료
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {dueWrongQuizzes.length > 0 && (
+        <div className="space-y-3">
+          <h3 className="text-sm font-bold text-slate-700 px-1 flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-rose-400" />
+            오답 문제 복습 ({dueWrongQuizzes.length})
+          </h3>
+          {dueWrongQuizzes.map(({ quiz, chapterId }, idx) => (
+            <div key={quiz.id} className="p-4 sm:p-5 rounded-2xl bg-white border border-rose-200/70 shadow-2xs">
+              <div className="flex items-start gap-3">
+                <span className="flex-shrink-0 w-6 h-6 rounded-full bg-rose-100 text-rose-600 font-bold text-xs flex items-center justify-center mt-0.5">
+                  {idx + 1}
+                </span>
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm sm:text-base font-bold text-slate-900 leading-snug">
+                    {quiz.question}
+                  </div>
+                  {quiz.koreanPrompt && (
+                    <div className="text-xs text-slate-500 mt-1">{quiz.koreanPrompt}</div>
+                  )}
+                  <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs">
+                    <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-100 font-bold">
+                      정답: {quiz.answer}
+                    </span>
+                  </div>
+                  <p className="mt-2 text-xs text-slate-600 leading-relaxed bg-slate-50 border border-slate-100 rounded-xl p-3">
+                    {quiz.explanation}
+                  </p>
+                  <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
+                    <span className="text-[10px] text-slate-400 font-semibold mr-auto">
+                      {stageLabel(getStage(quiz.id))}
+                    </span>
+                    <button
+                      onClick={() => onSelectUnit(chapterId, quiz.unitId)}
+                      className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold transition-colors"
+                    >
+                      <span>유닛으로 이동</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      onClick={() => onCompleteReview(quiz.id)}
+                      className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition-colors"
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      복습 완료
+                    </button>
+                    <button
+                      onClick={() => onClearWrong(quiz.id)}
+                      className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-rose-600 hover:border-rose-200 text-[11px] font-bold transition-colors"
+                    >
+                      오답 제거
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      <section className="surface-card p-5 sm:p-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h3 className="text-base font-extrabold text-ink">학습 데이터 백업</h3>
+            <p className="mt-1 max-w-2xl text-sm leading-6 text-muted">북마크, 복습 일정, 학습 기록과 외운 단어를 JSON 파일로 저장하거나 복원할 수 있습니다.</p>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <button onClick={handleExport} className="primary-button !px-3.5 !py-2.5 text-xs"><Download className="h-3.5 w-3.5" />내보내기</button>
+            <button onClick={handleImport} className="secondary-button !px-3.5 !py-2.5 text-xs"><Upload className="h-3.5 w-3.5" />불러오기</button>
+          </div>
+        </div>
+        {backupMsg && (
+          <div className={`mt-4 flex items-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-bold ${backupMsg.type === 'success' ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' : 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-800 dark:bg-rose-950 dark:text-rose-300'}`}>
+            {backupMsg.type === 'error' && <AlertTriangle className="h-3.5 w-3.5 shrink-0" />}{backupMsg.text}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+};
+
+
+
+================================================================================
+FILE: src/components/search/SearchView.tsx
+INDIVIDUAL TXT: ui-review-text/source/src/components/search/SearchView.tsx.txt
+SHA256: 9312f00128e81f5d3dc1449be96cfc6744394da991b6ea3e32ff361d1984ba91
+================================================================================
+// 전역 검색 뷰: 모든 문법 예문/퀴즈/단어를 한 번에 검색하는 컴포넌트
+import React, { useState, useMemo } from 'react';
+import { ExampleSentence, QuizQuestion } from '../../types';
+import { vocabData } from '../../data/vocabData';
+import { Search, BookOpen, HelpCircle, GraduationCap, ArrowRight, X } from 'lucide-react';
+
+interface FlatQuiz {
+  quiz: QuizQuestion;
+  chapterId: string;
+  unitId: string;
+  chapterNumber: number;
+  unitNumber: number;
+}
+
+interface SearchViewProps {
+  sentences: (ExampleSentence & { chapterId: string; chapterNumber: number; unitNumber: number })[];
+  quizzes: FlatQuiz[];
+  onSelectUnit: (chapterId: string, unitId: string) => void;
+  onOpenVocab: () => void;
+}
+
+type Tab = 'all' | 'sentence' | 'quiz' | 'word';
+
+export const SearchView: React.FC<SearchViewProps> = ({
+  sentences,
+  quizzes,
+  onSelectUnit,
+  onOpenVocab,
+}) => {
+  // 검색어/탭을 localStorage에 저장해 탭 이동 후에도 유지
+  const [query, setQuery] = useState(() => {
+    try { return localStorage.getItem('search_query') || ''; } catch { return ''; }
+  });
+  const [tab, setTab] = useState<Tab>(() => {
+    try {
+      const saved = localStorage.getItem('search_tab');
+      return saved === 'sentence' || saved === 'quiz' || saved === 'word' ? saved : 'all';
+    } catch { return 'all'; }
+  });
+  React.useEffect(() => {
+    try { localStorage.setItem('search_query', query); } catch { /* ignore */ }
+  }, [query]);
+  React.useEffect(() => {
+    try { localStorage.setItem('search_tab', tab); } catch { /* ignore */ }
+  }, [tab]);
+
+  const q = query.trim().toLowerCase();
+
+  const matchedSentences = useMemo(() => {
+    if (!q) return [];
+    return sentences.filter(
+      (s) =>
+        s.sentence.toLowerCase().includes(q) ||
+        s.korean.toLowerCase().includes(q) ||
+        s.explanation.toLowerCase().includes(q)
+    );
+  }, [q, sentences]);
+
+  const matchedQuizzes = useMemo(() => {
+    if (!q) return [];
+    return quizzes.filter(
+      (f) =>
+        f.quiz.question.toLowerCase().includes(q) ||
+        (f.quiz.koreanPrompt ?? '').toLowerCase().includes(q) ||
+        f.quiz.answer.toLowerCase().includes(q)
+    );
+  }, [q, quizzes]);
+
+  const matchedWords = useMemo(() => {
+    if (!q) return [];
+    return vocabData.filter(
+      (w) =>
+        w.word.toLowerCase().includes(q) ||
+        w.meaning.toLowerCase().includes(q) ||
+        w.exampleSentence.toLowerCase().includes(q)
+    );
+  }, [q]);
+
+  const showSentence = tab === 'all' || tab === 'sentence';
+  const showQuiz = tab === 'all' || tab === 'quiz';
+  const showWord = tab === 'all' || tab === 'word';
+
+  const totalCount = matchedSentences.length + matchedQuizzes.length + matchedWords.length;
+
+  const tabs: { id: Tab; label: string; count: number }[] = [
+    { id: 'all', label: '전체', count: totalCount },
+    { id: 'sentence', label: '예문', count: matchedSentences.length },
+    { id: 'quiz', label: '퀴즈', count: matchedQuizzes.length },
+    { id: 'word', label: '단어', count: matchedWords.length },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <header className="px-1">
+        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-brand">Search everything</p>
+        <h2 className="mt-1 text-2xl font-extrabold tracking-[-0.03em] text-ink sm:text-3xl">무엇을 찾고 있나요?</h2>
+        <p className="mt-2 text-sm leading-6 text-muted">예문, 퀴즈, 단어를 한 번에 검색하고 바로 학습으로 이동하세요.</p>
+      </header>
+
+      <section className="surface-card p-4 sm:p-5">
+        <div className="relative">
+          <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-faint" />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="문장, 뜻, 단어, 문법 키워드 입력 (예: 수동태, abandon)"
+            className="h-14 w-full rounded-2xl border border-line bg-subtle pl-12 pr-12 text-sm font-medium text-ink placeholder:text-faint transition-colors focus:border-brand"
+            aria-label="전체 학습 콘텐츠 검색"
+            autoFocus
+          />
+          {query && (
+            <button onClick={() => setQuery('')} className="absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-xl text-faint hover:bg-surface hover:text-ink" aria-label="검색어 지우기">
+              <X className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+
+        <div className="premium-tabs mt-4 overflow-x-auto">
+          {tabs.map((t) => (
+            <button
+              key={t.id}
+              onClick={() => setTab(t.id)}
+              className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-4 py-2.5 text-xs font-bold transition-all ${tab === t.id ? 'bg-surface text-brand shadow-sm' : 'text-muted hover:text-ink'}`}
+              aria-pressed={tab === t.id}
+            >
+              <span>{t.label}</span>
+              {q && <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${tab === t.id ? 'bg-brand-soft text-brand' : 'bg-surface text-faint'}`}>{t.count}</span>}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {q && totalCount === 0 && (
+        <div className="surface-card p-10 text-center sm:p-12">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-subtle text-faint"><Search className="h-6 w-6" /></span>
+          <h3 className="mt-4 text-lg font-extrabold text-ink">“{query}”에 대한 결과가 없습니다</h3>
+          <p className="mt-2 text-sm text-muted">다른 키워드나 더 짧은 단어로 검색해 보세요.</p>
+        </div>
+      )}
+
+      {/* 예문 결과 */}
+      {q && showSentence && matchedSentences.length > 0 && (
+        <div className="space-y-3">
+          <h3 className="text-sm font-bold text-slate-700 px-1 flex items-center gap-1.5">
+            <BookOpen className="w-4 h-4 text-indigo-500" />
+            예문 ({matchedSentences.length})
+          </h3>
+          {matchedSentences.slice(0, 30).map((s) => (
+            <button
+              key={s.id}
+              onClick={() => onSelectUnit(s.chapterId, s.unitId)}
+              className="w-full text-left p-4 rounded-2xl bg-white border border-slate-200/80 hover:border-indigo-300 hover:bg-indigo-50/40 transition-all shadow-2xs group"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-bold text-slate-900 leading-snug">{s.sentence}</p>
+                  <p className="text-xs text-slate-500 mt-1">{s.korean}</p>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <span className="text-[10px] font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full whitespace-nowrap">
+                    CH{String(s.chapterNumber).padStart(2, '0')} U{String(s.unitNumber).padStart(2, '0')}
+                  </span>
+                  <ArrowRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-indigo-500 transition-colors" />
+                </div>
+              </div>
+            </button>
+          ))}
+          {matchedSentences.length > 30 && (
+            <p className="text-[11px] text-slate-400 text-center">외 {matchedSentences.length - 30}개 더 있음 — '예문' 탭에서 확인</p>
+          )}
+        </div>
+      )}
+
+      {/* 퀴즈 결과 */}
+      {q && showQuiz && matchedQuizzes.length > 0 && (
+        <div className="space-y-3">
+          <h3 className="text-sm font-bold text-slate-700 px-1 flex items-center gap-1.5">
+            <HelpCircle className="w-4 h-4 text-rose-500" />
+            퀴즈 ({matchedQuizzes.length})
+          </h3>
+          {matchedQuizzes.slice(0, 20).map((f) => (
+            <button
+              key={f.quiz.id}
+              onClick={() => onSelectUnit(f.chapterId, f.unitId)}
+              className="w-full text-left p-4 rounded-2xl bg-white border border-slate-200/80 hover:border-rose-300 hover:bg-rose-50/40 transition-all shadow-2xs group"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-bold text-slate-900 leading-snug">{f.quiz.question}</p>
+                  <p className="text-[11px] text-emerald-600 font-bold mt-1">정답: {f.quiz.answer}</p>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <span className="text-[10px] font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full whitespace-nowrap">
+                    CH{String(f.chapterNumber).padStart(2, '0')} U{String(f.unitNumber).padStart(2, '0')}
+                  </span>
+                  <ArrowRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-rose-500 transition-colors" />
+                </div>
+              </div>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* 단어 결과 */}
+      {q && showWord && matchedWords.length > 0 && (
+        <div className="space-y-3">
+          <h3 className="text-sm font-bold text-slate-700 px-1 flex items-center gap-1.5">
+            <GraduationCap className="w-4 h-4 text-emerald-500" />
+            단어 ({matchedWords.length})
+          </h3>
+          <div className="grid sm:grid-cols-2 gap-2.5">
+            {matchedWords.slice(0, 30).map((w) => (
+              <button
+                key={w.id}
+                onClick={onOpenVocab}
+                className="text-left p-3.5 rounded-2xl bg-white border border-slate-200/80 hover:border-emerald-300 hover:bg-emerald-50/40 transition-all shadow-2xs group"
+              >
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="text-sm font-black text-slate-900">{w.word}</span>
+                  <span className="text-[10px] text-slate-400 font-semibold shrink-0">{w.partOfSpeech}</span>
+                </div>
+                <p className="text-xs text-slate-500 mt-0.5">{w.meaning}</p>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* 초기 상태 (검색어 없을 때) */}
+      {!q && (
+        <div className="bg-white rounded-3xl p-10 text-center border border-slate-200/80">
+          <Search className="w-10 h-10 text-slate-300 mx-auto mb-3" />
+          <p className="text-sm font-bold text-slate-600">전체 문법 예문 · 퀴즈 · 단어 {vocabData.length.toLocaleString()}개를 검색할 수 있습니다</p>
+          <p className="text-xs text-slate-400 mt-1">영어 문장, 한글 뜻, 단어, 문법 키워드를 입력해보세요</p>
+        </div>
+      )}
+    </div>
+  );
+};
+
+
+
+================================================================================
+FILE: src/components/stats/StudyStatsWidget.tsx
+INDIVIDUAL TXT: ui-review-text/source/src/components/stats/StudyStatsWidget.tsx.txt
+SHA256: baa7b56a84233e0e172e8569e18d8c0efe9b6dad824d9a2d3a0fc2fa7e0a64a3
+================================================================================
+import React, { useState } from 'react';
+import { Flame, Target, Clock, CheckCircle2, Pencil } from 'lucide-react';
+
+interface LastDay {
+  key: string;
+  label: string;
+  seconds: number;
+}
+
+interface StudyStatsWidgetProps {
+  todaySeconds: number;
+  todayPercent: number;
+  goalAchieved: boolean;
+  dailyGoalMinutes: number;
+  onChangeGoal: (minutes: number) => void;
+  streak: number;
+  last7Days: LastDay[];
+  totalSeconds: number;
+}
+
+function formatDuration(totalSec: number): string {
+  const m = Math.floor(totalSec / 60);
+  const h = Math.floor(m / 60);
+  if (h > 0) return `${h}시간 ${m % 60}분`;
+  if (m > 0) return `${m}분`;
+  return `${totalSec}초`;
+}
+
+export const StudyStatsWidget: React.FC<StudyStatsWidgetProps> = ({
+  todaySeconds,
+  todayPercent,
+  goalAchieved,
+  dailyGoalMinutes,
+  onChangeGoal,
+  streak,
+  last7Days,
+  totalSeconds,
+}) => {
+  const [editing, setEditing] = useState(false);
+  const [goalInput, setGoalInput] = useState(String(dailyGoalMinutes));
+  const maxSeconds = Math.max(...last7Days.map((d) => d.seconds), 60);
+
+  const saveGoal = () => {
+    const n = parseInt(goalInput, 10);
+    if (!isNaN(n) && n > 0 && n <= 600) {
+      onChangeGoal(n);
+      setEditing(false);
+    }
+  };
+
+  return (
+    <section className="space-y-4" aria-labelledby="study-rhythm-title">
+      <div className="flex flex-wrap items-end justify-between gap-2 px-1">
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-brand">Your rhythm</p>
+          <h2 id="study-rhythm-title" className="mt-1 text-xl font-extrabold tracking-[-0.025em] text-ink sm:text-2xl">학습 리듬</h2>
+        </div>
+        <p className="text-sm text-muted">총 누적 학습 <strong className="font-extrabold text-ink">{formatDuration(totalSeconds)}</strong></p>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-3">
+        <div className="surface-card p-5 sm:p-6">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs font-bold text-muted">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-soft text-brand"><Clock className="h-4 w-4" /></span>
+              오늘 학습
+            </div>
+            {goalAchieved && (
+              <span className="flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-extrabold text-emerald-700">
+                <CheckCircle2 className="h-3 w-3" />목표 달성
+              </span>
+            )}
+          </div>
+          <div className="mt-5 flex items-baseline gap-2">
+            <span className="text-3xl font-extrabold tracking-[-0.04em] text-ink">{formatDuration(todaySeconds)}</span>
+            <span className="text-xs font-semibold text-faint">/ {dailyGoalMinutes}분</span>
+          </div>
+          <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-subtle">
+            <div
+              className={`h-full rounded-full transition-all duration-500 ${goalAchieved ? 'bg-emerald-500' : 'bg-brand'}`}
+              style={{ width: `${Math.min(todayPercent, 100)}%` }}
+            />
+          </div>
+          <div className="mt-3 flex min-h-7 items-center justify-between gap-2">
+            <span className="text-xs font-bold text-muted">{todayPercent}% 달성</span>
+            {editing ? (
+              <div className="flex items-center gap-1">
+                <input
+                  type="number"
+                  min={1}
+                  max={600}
+                  value={goalInput}
+                  onChange={(e) => setGoalInput(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && saveGoal()}
+                  className="w-16 rounded-lg border border-line bg-surface px-2 py-1 text-xs font-bold text-ink"
+                  aria-label="하루 목표 학습 시간(분)"
+                  autoFocus
+                />
+                <button onClick={saveGoal} className="rounded-lg px-2 py-1 text-xs font-bold text-brand hover:bg-brand-soft">저장</button>
+              </div>
+            ) : (
+              <button
+                onClick={() => {
+                  setGoalInput(String(dailyGoalMinutes));
+                  setEditing(true);
+                }}
+                className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-bold text-faint hover:bg-subtle hover:text-brand"
+              >
+                <Pencil className="h-3 w-3" />목표 수정
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="surface-card p-5 sm:p-6">
+          <div className="flex items-center gap-2 text-xs font-bold text-muted">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-50 text-amber-600"><Flame className="h-4 w-4" /></span>
+            연속 학습
+          </div>
+          <div className="mt-5 flex items-baseline gap-2">
+            <span className="text-3xl font-extrabold tracking-[-0.04em] text-ink">{streak}</span>
+            <span className="text-xs font-semibold text-faint">일 연속</span>
+          </div>
+          <p className="mt-4 min-h-10 text-sm leading-5 text-muted">
+            {streak > 0 ? '꾸준함이 실력입니다. 오늘도 가볍게 이어가세요.' : '오늘 첫 학습을 시작하면 연속 기록이 시작됩니다.'}
+          </p>
+          <div className="mt-3 border-t border-line pt-3 text-xs font-semibold text-faint">하루 10분도 충분한 시작입니다.</div>
+        </div>
+
+        <div className="surface-card p-5 sm:p-6">
+          <div className="flex items-center gap-2 text-xs font-bold text-muted">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-soft text-brand"><Target className="h-4 w-4" /></span>
+            최근 7일
+          </div>
+          <div className="mt-5 flex h-[74px] items-end justify-between gap-2">
+            {last7Days.map((d) => {
+              const height = d.seconds > 0 ? Math.max(8, Math.round((d.seconds / maxSeconds) * 100)) : 4;
+              const isToday = d.key === last7Days[last7Days.length - 1].key;
+              return (
+                <div key={d.key} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
+                  <div className="flex h-14 w-full items-end overflow-hidden rounded-md bg-subtle" title={`${d.key}: ${formatDuration(d.seconds)}`}>
+                    <div className={`w-full rounded-md transition-all ${isToday ? 'bg-brand' : 'bg-slate-300 dark:bg-slate-600'}`} style={{ height: `${height}%` }} />
+                  </div>
+                  <span className={`text-[10px] font-bold ${isToday ? 'text-brand' : 'text-faint'}`}>{d.label}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+
+
+================================================================================
+FILE: src/components/study/DictationSection.tsx
+INDIVIDUAL TXT: ui-review-text/source/src/components/study/DictationSection.tsx.txt
+SHA256: 136f828d019e578406e5970bcb2139460339334fcdc6243d23e1611775ff5b17
+================================================================================
+// 받아쓰기(딕테이션) 섹션: 예문을 TTS로 들려주고 직접 입력해서 받아쓰기 연습
+import React, { useState } from 'react';
+import { ExampleSentence } from '../../types';
+import { PenLine, Volume2, CheckCircle2, XCircle, RotateCcw, ChevronDown, ChevronUp } from 'lucide-react';
+
+interface DictationSectionProps {
+  sentences: ExampleSentence[];
+  onSpeak: (text: string) => void;
+  isPlaying: boolean;
+  playingText?: string | null;
+}
+
+// 정답 비교용 정규화: 소문자화 + 구두점/연속 공백 제거
+function normalize(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9\s']/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+type Status = 'idle' | 'correct' | 'wrong';
+
+export const DictationSection: React.FC<DictationSectionProps> = ({
+  sentences,
+  onSpeak,
+  isPlaying,
+  playingText = null,
+}) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [input, setInput] = useState('');
+  const [status, setStatus] = useState<Status>('idle');
+  const [checkedCount, setCheckedCount] = useState(0);
+
+  const sentence = sentences[currentIndex];
+
+  if (sentences.length === 0) return null;
+
+  const handleCheck = () => {
+    if (!sentence || !input.trim()) return;
+    if (normalize(input) === normalize(sentence.sentence)) {
+      setStatus('correct');
+    } else {
+      setStatus('wrong');
+    }
+    setCheckedCount((c) => c + 1);
+  };
+
+  const handleNext = () => {
+    setStatus('idle');
+    setInput('');
+    setCurrentIndex((i) => (i + 1) % sentences.length);
+  };
+
+  const handlePrev = () => {
+    setStatus('idle');
+    setInput('');
+    setCurrentIndex((i) => (i - 1 + sentences.length) % sentences.length);
+  };
+
+  return (
+    <div className="surface-card overflow-hidden">
+      <button
+        onClick={() => setIsOpen((v) => !v)}
+        className="flex w-full items-center justify-between bg-subtle px-5 py-4 transition-colors hover:bg-brand-soft"
+        aria-expanded={isOpen}
+      >
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-surface text-brand"><PenLine className="h-4 w-4" /></span>
+          <h3 className="text-sm font-extrabold text-ink sm:text-base">받아쓰기 훈련</h3>
+          <span className="rounded-lg bg-surface px-2 py-1 text-[10px] font-bold text-brand">TTS</span>
+        </div>
+        {isOpen ? <ChevronUp className="h-4 w-4 text-faint" /> : <ChevronDown className="h-4 w-4 text-faint" />}
+      </button>
+
+      {isOpen && sentence && (
+        <div className="p-5 space-y-4">
+          <div className="flex items-center justify-between text-xs font-bold text-slate-500">
+            <span>문장 {currentIndex + 1} / {sentences.length}</span>
+            <span className="text-indigo-600">채점 {checkedCount}회</span>
+          </div>
+
+          {/* 듣기 버튼 */}
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => onSpeak(sentence.sentence)}
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition-all shadow-sm ${
+                isPlaying && playingText === sentence.sentence
+                  ? 'bg-rose-500 text-white animate-pulse'
+                  : 'bg-indigo-600 hover:bg-indigo-700 text-white'
+              }`}
+            >
+              <Volume2 className="w-4 h-4" />
+              {isPlaying && playingText === sentence.sentence ? '재생 중...' : '문장 듣기'}
+            </button>
+            <button
+              onClick={() => onSpeak(sentence.sentence)}
+              className="px-3 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition-colors"
+              title="다시 듣기"
+            >
+              <RotateCcw className="w-4 h-4" />
+            </button>
+          </div>
+
+          {/* 입력창 */}
+          <textarea
+            value={input}
+            onChange={(e) => {
+              setInput(e.target.value);
+              setStatus('idle');
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleCheck();
+              }
+            }}
+            placeholder="들은 문장을 그대로 입력해보세요 (Enter: 채점)"
+            rows={2}
+            className={`w-full p-3.5 rounded-2xl border text-sm font-medium text-slate-800 placeholder:text-slate-300 focus:outline-none focus:ring-2 transition-all resize-none ${
+              status === 'correct'
+                ? 'border-emerald-400 bg-emerald-50/50 focus:ring-emerald-300'
+                : status === 'wrong'
+                  ? 'border-rose-400 bg-rose-50/50 focus:ring-rose-300'
+                  : 'border-slate-200 bg-slate-50 focus:ring-indigo-300 focus:border-indigo-400'
+            }`}
+          />
+
+          {/* 채점 결과 */}
+          {status === 'correct' && (
+            <div className="flex items-center gap-2 text-emerald-600 text-xs font-bold bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">
+              <CheckCircle2 className="w-4 h-4" />
+              정답입니다! ({sentence.korean})
+            </div>
+          )}
+          {status === 'wrong' && (
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-2 text-rose-600 text-xs font-bold bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
+                <XCircle className="w-4 h-4" />
+                정답과 다릅니다. 다시 들어보세요.
+              </div>
+              <div className="text-xs text-slate-600 bg-slate-50 border border-slate-100 rounded-xl px-3 py-2">
+                정답: <span className="font-bold text-slate-900">{sentence.sentence}</span>
+                <span className="text-slate-400"> · {sentence.korean}</span>
+              </div>
+            </div>
+          )}
+
+          {/* 이동/채점 버튼 */}
+          <div className="flex items-center justify-between gap-2">
+            <button
+              onClick={handlePrev}
+              className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-500 hover:bg-slate-50 text-xs font-bold transition-colors"
+            >
+              이전 문장
+            </button>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={handleCheck}
+                disabled={!input.trim()}
+                className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold transition-colors"
+              >
+                채점하기
+              </button>
+              <button
+                onClick={handleNext}
+                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition-colors"
+              >
+                다음 문장
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+
+
+================================================================================
+FILE: src/components/study/SentenceCard.tsx
+INDIVIDUAL TXT: ui-review-text/source/src/components/study/SentenceCard.tsx.txt
+SHA256: ceb68d3540b1b9a3631a40db2e9de1efb2188748fbfd087748f81560ee11f7c6
+================================================================================
+import React, { useState, useMemo, useEffect } from 'react';
+import { ExampleSentence, WordItem } from '../../types';
+import {
+  Volume2,
+  Star,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Sparkles,
+  Eye,
+  EyeOff,
+  Split,
+  BookOpen,
+  X,
+} from 'lucide-react';
+
+interface SentenceCardProps {
+  sentence: ExampleSentence;
+  index?: number;
+  isBookmarked: boolean;
+  isCompleted: boolean;
+  onToggleBookmark: (id: string) => void;
+  onToggleComplete: (id: string) => void;
+  onSpeak: (text: string, customRate?: number, onEndCallback?: () => void) => void;
+  isPlaying: boolean;
+  playingText?: string | null;
+  isCurrentPlaying?: boolean;
+}
+
+let wordMap: Map<string, WordItem> | null = null;
+
+const getWordMap = async () => {
+  if (wordMap) return wordMap;
+  const { vocabData } = await import('../../data/vocabData');
+  const map = new Map<string, WordItem>();
+  vocabData.forEach((word) => map.set(word.word.toLowerCase(), word));
+  wordMap = map;
+  return map;
+};
+
+export const SentenceCard: React.FC<SentenceCardProps> = ({
+  sentence,
+  index,
+  isBookmarked,
+  isCompleted,
+  onToggleBookmark,
+  onToggleComplete,
+  onSpeak,
+  isPlaying,
+  playingText = null,
+  isCurrentPlaying = false,
+}) => {
+  const [showKorean, setShowKorean] = useState(true);
+  const [showExplanation, setShowExplanation] = useState(false);
+  const [showStructureHighlight, setShowStructureHighlight] = useState(false);
+  const [repeatCount, setRepeatCount] = useState(0);
+  const [repeatTimes, setRepeatTimes] = useState(1);
+  const [activeWordPopup, setActiveWordPopup] = useState<{
+    word: string;
+    meaning?: string;
+    pos?: string;
+    example?: string;
+    exampleKorean?: string;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!activeWordPopup) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setActiveWordPopup(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeWordPopup]);
+
+  const isSpeakingThis = isPlaying && playingText === sentence.sentence;
+
+  const handleSpeakWithCount = () => {
+    setRepeatCount((prev) => prev + 1);
+    const play = (left: number) => {
+      onSpeak(sentence.sentence, undefined, left > 1 ? () => play(left - 1) : undefined);
+    };
+    play(repeatTimes);
+  };
+
+  const handleWordClick = async (rawWord: string) => {
+    const clean = rawWord.toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (!clean) return;
+
+    if (!wordMap) {
+      setActiveWordPopup({ word: clean, meaning: '사전을 불러오는 중...', pos: '단어' });
+    }
+
+    let map: Map<string, WordItem>;
+    try {
+      map = await getWordMap();
+    } catch {
+      setActiveWordPopup({ word: clean, meaning: '사전을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.', pos: '단어' });
+      return;
+    }
+
+    let match = map.get(clean);
+    if (!match && clean.endsWith('s')) match = map.get(clean.slice(0, -1));
+    if (!match && clean.endsWith('es')) match = map.get(clean.slice(0, -2));
+    if (!match && clean.endsWith('ed')) match = map.get(clean.slice(0, -2));
+    if (!match && clean.endsWith('ing')) match = map.get(clean.slice(0, -3));
+
+    if (match) {
+      setActiveWordPopup({
+        word: match.word,
+        meaning: match.meaning,
+        pos: match.partOfSpeech,
+        example: match.exampleSentence,
+        exampleKorean: match.exampleKorean,
+      });
+    } else {
+      setActiveWordPopup({
+        word: clean,
+        meaning: '기본 어휘 사전에 등록되지 않은 단어입니다.',
+        pos: '단어',
+      });
+    }
+  };
+
+  const renderedSentence = useMemo(() => {
+    if (!showStructureHighlight || !sentence.breakdown) {
+      return (
+        <span className="leading-[1.6]">
+          {sentence.sentence.split(' ').map((word, idx) => (
+            <button
+              type="button"
+              key={idx}
+              onClick={() => handleWordClick(word)}
+              className="rounded px-0.5 text-left transition-colors hover:bg-brand-soft hover:text-brand"
+              title="단어 뜻과 품사 확인"
+            >
+              {word}{' '}
+            </button>
+          ))}
+        </span>
+      );
+    }
+
+    const breakdown = sentence.breakdown;
+    const chunks = [
+      { label: 'S', text: breakdown.subject, className: 'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950 dark:text-blue-300' },
+      { label: 'V', text: breakdown.verb, className: 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-800 dark:bg-rose-950 dark:text-rose-300' },
+      { label: 'I.O', text: breakdown.indirectObject, className: 'border-purple-200 bg-purple-50 text-purple-700 dark:border-purple-800 dark:bg-purple-950 dark:text-purple-300' },
+      { label: 'D.O', text: breakdown.directObject, className: 'border-pink-200 bg-pink-50 text-pink-700 dark:border-pink-800 dark:bg-pink-950 dark:text-pink-300' },
+      { label: 'O', text: breakdown.object, className: 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-300' },
+      { label: 'C', text: breakdown.complement, className: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' },
+      { label: 'M', text: breakdown.modifier, className: 'border-line bg-subtle text-muted' },
+    ].filter((chunk) => Boolean(chunk.text));
+
+    return (
+      <span className="flex flex-wrap items-center gap-2 leading-relaxed">
+        {chunks.map((chunk, idx) => (
+          <React.Fragment key={idx}>
+            <span className={`inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-base font-bold sm:text-lg ${chunk.className}`}>
+              <span className="border-r border-current/20 pr-2 text-[10px] font-extrabold uppercase opacity-70">{chunk.label}</span>
+              <span>{chunk.text}</span>
+            </span>
+            {idx < chunks.length - 1 && <span className="font-bold text-faint">/</span>}
+          </React.Fragment>
+        ))}
+      </span>
+    );
+  }, [sentence.sentence, sentence.breakdown, showStructureHighlight]);
+
+  return (
+    <article className={`surface-card relative p-5 transition-all duration-200 sm:p-6 ${isCurrentPlaying ? 'border-brand ring-2 ring-brand' : isCompleted ? 'border-emerald-200 dark:border-emerald-800' : 'hover:border-slate-300 dark:hover:border-slate-600'}`}>
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="flex h-8 min-w-8 items-center justify-center rounded-lg bg-subtle px-2 text-[11px] font-extrabold tabular-nums text-faint">
+            {index !== undefined ? String(index).padStart(2, '0') : <BookOpen className="h-3.5 w-3.5" />}
+          </span>
+          <button
+            onClick={() => onToggleComplete(sentence.id)}
+            className={`flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-bold transition-colors ${isCompleted ? 'bg-emerald-600 text-white' : 'bg-subtle text-muted hover:text-ink'}`}
+            aria-pressed={isCompleted}
+          >
+            <CheckCircle2 className="h-4 w-4" />
+            {isCompleted ? '학습 완료' : '완료 표시'}
+          </button>
+          {repeatCount > 0 && (
+            <span className="flex items-center gap-1 rounded-lg bg-brand-soft px-2.5 py-1.5 text-[11px] font-bold text-brand">
+              <Volume2 className="h-3 w-3" />{repeatCount}회 낭독
+            </span>
+          )}
+        </div>
+
+        <div className="flex shrink-0 items-center gap-1">
+          <button
+            onClick={() => setShowKorean(!showKorean)}
+            className="flex h-9 w-9 items-center justify-center rounded-xl text-faint hover:bg-subtle hover:text-ink"
+            title={showKorean ? '한국어 해석 가리기' : '한국어 해석 보기'}
+            aria-label={showKorean ? '한국어 해석 가리기' : '한국어 해석 보기'}
+            aria-pressed={showKorean}
+          >
+            {showKorean ? <Eye className="h-[18px] w-[18px]" /> : <EyeOff className="h-[18px] w-[18px] text-amber-500" />}
+          </button>
+          <button
+            onClick={() => onToggleBookmark(sentence.id)}
+            className="flex h-9 w-9 items-center justify-center rounded-xl text-faint hover:bg-subtle hover:text-amber-500"
+            title={isBookmarked ? '북마크 해제' : '북마크 추가'}
+            aria-label={isBookmarked ? '북마크 해제' : '북마크 추가'}
+            aria-pressed={isBookmarked}
+          >
+            <Star className={`h-[18px] w-[18px] ${isBookmarked ? 'fill-amber-400 text-amber-400' : ''}`} />
+          </button>
+        </div>
+      </div>
+
+      <div className="mt-5 flex items-start gap-4">
+        <div className="min-w-0 flex-1 text-[20px] font-bold leading-[1.55] tracking-[-0.025em] text-ink sm:text-[22px]">
+          {renderedSentence}
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            onClick={() => setRepeatTimes((prev) => (prev >= 3 ? 1 : prev + 1))}
+            className="secondary-button !h-11 !px-2.5 text-xs tabular-nums"
+            title={`반복 재생 횟수 변경, 현재 ${repeatTimes}회`}
+            aria-label={`반복 재생 ${repeatTimes}회, 클릭 시 변경`}
+          >
+            ×{repeatTimes}
+          </button>
+          <button
+            onClick={handleSpeakWithCount}
+            aria-label="문장 발음 듣기"
+            className={`flex h-12 w-12 items-center justify-center rounded-2xl transition-all ${isCurrentPlaying || isSpeakingThis ? 'animate-pulse bg-brand text-white shadow-lg dark:text-[#0b1020]' : 'bg-brand-soft text-brand hover:bg-brand hover:text-white dark:hover:text-[#0b1020]'}`}
+            title="문장 발음 듣기"
+          >
+            <Volume2 className="h-5 w-5" />
+          </button>
+        </div>
+      </div>
+
+      {!showStructureHighlight && (
+        <p className="mt-3 flex items-center gap-1.5 text-xs leading-5 text-faint">
+          <BookOpen className="h-3.5 w-3.5 shrink-0" />문장 속 단어를 누르면 뜻과 품사를 확인할 수 있습니다.
+        </p>
+      )}
+
+      <div className="mt-4">
+        {showKorean ? (
+          <p className="rounded-2xl bg-subtle px-4 py-3 text-[15px] font-semibold leading-6 text-muted">{sentence.korean}</p>
+        ) : (
+          <button
+            onClick={() => setShowKorean(true)}
+            className="inline-flex items-center gap-2 rounded-2xl border border-dashed border-brand bg-brand-soft px-4 py-3 text-xs font-bold text-brand"
+          >
+            <EyeOff className="h-4 w-4" />뜻을 가렸습니다. 눌러서 확인하기
+          </button>
+        )}
+      </div>
+
+      <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-line pt-4">
+        {sentence.breakdown && (
+          <button
+            onClick={() => setShowStructureHighlight(!showStructureHighlight)}
+            className={`secondary-button !py-2 text-xs ${showStructureHighlight ? '!border-brand !bg-brand-soft !text-brand' : ''}`}
+            aria-pressed={showStructureHighlight}
+            title="주어, 동사, 목적어 구조를 색상과 슬래시로 분해합니다"
+          >
+            <Split className="h-3.5 w-3.5" />직독직해
+          </button>
+        )}
+        <button
+          onClick={() => setShowExplanation(!showExplanation)}
+          className="secondary-button !py-2 text-xs"
+          aria-expanded={showExplanation}
+        >
+          <Sparkles className="h-3.5 w-3.5 text-brand" />문법 해설
+          {showExplanation ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+        </button>
+      </div>
+
+      {showExplanation && (
+        <div className="mt-3 rounded-2xl bg-subtle p-4 text-sm leading-6 text-muted animate-fadeIn">{sentence.explanation}</div>
+      )}
+
+      {activeWordPopup && (
+        <div className="fixed inset-0 z-[70] bg-[#0b1020]/30 backdrop-blur-[2px]" onClick={() => setActiveWordPopup(null)} aria-hidden="true" />
+      )}
+      {activeWordPopup && (
+        <div className="fixed inset-x-3 bottom-24 z-[71] rounded-3xl border border-line bg-surface p-5 text-ink shadow-2xl animate-fadeIn sm:inset-x-auto sm:bottom-auto sm:right-6 sm:top-24 sm:w-full sm:max-w-sm" role="dialog" aria-label="단어 사전">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xl font-extrabold tracking-[-0.02em] text-ink">{activeWordPopup.word}</span>
+                {activeWordPopup.pos && <span className="rounded-lg bg-subtle px-2 py-1 text-[10px] font-bold text-muted">{activeWordPopup.pos}</span>}
+                <button
+                  onClick={() => onSpeak(activeWordPopup.word)}
+                  aria-label="단어 발음 듣기"
+                  className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-soft text-brand hover:bg-brand hover:text-white"
+                >
+                  <Volume2 className="h-4 w-4" />
+                </button>
+              </div>
+              <p className="mt-2 text-sm font-bold leading-6 text-ink">{activeWordPopup.meaning}</p>
+              {activeWordPopup.example && (
+                <div className="mt-3 border-t border-line pt-3">
+                  <p className="text-xs italic leading-5 text-muted">“{activeWordPopup.example}”</p>
+                  {activeWordPopup.exampleKorean && <p className="mt-1 text-xs leading-5 text-faint">{activeWordPopup.exampleKorean}</p>}
+                </div>
+              )}
+            </div>
+            <button onClick={() => setActiveWordPopup(null)} aria-label="단어 뜻 창 닫기" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-faint hover:bg-subtle hover:text-ink">
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      )}
+    </article>
+  );
+}

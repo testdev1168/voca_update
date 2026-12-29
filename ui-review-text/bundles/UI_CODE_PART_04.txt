@@ -1,0 +1,2513 @@
+UI REVIEW SOURCE BUNDLE
+PART: 04
+SOURCE: origin/vibe/premium-ui-a69434 (abfab6e629fc6635506ae87ca5b77dc3d0f5cf48)
+FORMAT: Original file contents with TXT headings; no source modifications
+================================================================================
+
+
+================================================================================
+FILE: src/components/listening/ListeningView.tsx
+INDIVIDUAL TXT: ui-review-text/source/src/components/listening/ListeningView.tsx.txt
+SHA256: eecbd02cf1cb9919f8c7dea5b337453e8a03ccaed251acdd4500752a7f8a0da8
+================================================================================
+// 리스닝 뷰: 문장/시 한 줄씩 TTS로 듣기, 구간 반복(3회), 전체 연속 재생, 빈칸 채우기(cloze)
+import React, { useState, useMemo, useEffect } from 'react';
+import { PageHeader } from '../common/PageHeader';
+import { lyricSongs } from '../../data/lyricsData';
+import { allPoemSongs as poemSongs } from '../../data/poemData';
+import { LyricSong } from '../../types';
+import { Music, Volume2, Repeat, Play, Pause, Eye, EyeOff, CheckCircle2, XCircle, Shuffle, ListMusic } from 'lucide-react';
+import { StepProgressBar, StepInfo } from '../common/StepProgressBar';
+import { WordTooltip } from '../common/WordTooltip';
+
+interface ListeningViewProps {
+  onSpeak: (text: string, customRate?: number, onEndCallback?: () => void) => void;
+  isPlaying: boolean;
+  playingText?: string | null;
+  isAutoPlaying: boolean;
+  autoPlayIndex: number;
+  onAutoPlay: (items: string[]) => void;
+  onStopAutoPlay: () => void;
+  onAddToSRS?: (word: string, meaning: string) => boolean;
+}
+
+type Mode = 'lyrics' | 'cloze';
+type LevelFilter = 'all' | 'easy' | 'medium' | 'hard';
+
+const DONE_KEY = 'kang_listening_done'; // 완료한 세트 id 저장
+
+// 하단바 프리셋 진입 시 localStorage에 저장된 필터 값을 읽어오는 헬퍼
+const loadSaved = <T,>(key: string, fallback: T): T => {
+  try {
+    const saved = localStorage.getItem(key);
+    return saved ? (JSON.parse(saved) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+};
+
+// 빈칸 채우기용: 문장에서 3글자 이상 단어 하나를 가린다
+function makeCloze(text: string): { display: string; answer: string; hint: string } | null {
+  const words = text.split(' ');
+  const candidates = words
+    .map((w, i) => ({ w: w.replace(/[^a-zA-Z']/g, ''), i }))
+    .filter(({ w }) => w.length >= 4);
+  if (candidates.length === 0) return null;
+  const pick = candidates[Math.floor(Math.random() * candidates.length)];
+  const masked = words.map((w, i) => (i === pick.i ? '_____' : w)).join(' ');
+  const hint = `${pick.w[0]}...${pick.w[pick.w.length - 1]} (${pick.w.length}글자)`;
+  return { display: masked, answer: pick.w.toLowerCase(), hint };
+}
+
+export const ListeningView: React.FC<ListeningViewProps> = ({
+  onSpeak,
+  isPlaying,
+  playingText = null,
+  isAutoPlaying,
+  autoPlayIndex,
+  onAutoPlay,
+  onStopAutoPlay,
+  onAddToSRS,
+}) => {
+  // 필터/모드 상태를 localStorage에 저장해 하단바 프리셋 진입 시에도 유지
+  const [source, setSource] = useState<'songs' | 'poems'>(() => loadSaved('listening_source', 'songs'));
+  const [levelFilter, setLevelFilter] = useState<LevelFilter>(() => loadSaved('listening_level', 'all'));
+  const [selectedSongId, setSelectedSongId] = useState<string>(() => loadSaved('listening_song_id', lyricSongs[0].id));
+  const [mode, setMode] = useState<Mode>(() => loadSaved('listening_mode', 'lyrics'));
+  const [hiddenLines, setHiddenLines] = useState<Record<number, boolean>>({});
+  const [cloze, setCloze] = useState<{ lineIndex: number; display: string; answer: string; hint: string } | null>(null);
+  const [clozeInput, setClozeInput] = useState('');
+  const [clozeResult, setClozeResult] = useState<'correct' | 'wrong' | null>(null);
+
+  useEffect(() => { try { localStorage.setItem('listening_source', JSON.stringify(source)); } catch {} }, [source]);
+  useEffect(() => { try { localStorage.setItem('listening_level', JSON.stringify(levelFilter)); } catch {} }, [levelFilter]);
+  useEffect(() => { try { localStorage.setItem('listening_mode', JSON.stringify(mode)); } catch {} }, [mode]);
+  useEffect(() => { try { localStorage.setItem('listening_song_id', JSON.stringify(selectedSongId)); } catch {} }, [selectedSongId]);
+
+  // 완료한 세트 관리 (스텝업 진행률 계산용)
+  const [doneIds, setDoneIds] = useState<Set<string>>(() => {
+    try {
+      const saved = localStorage.getItem(DONE_KEY);
+      return new Set<string>(saved ? JSON.parse(saved) : []);
+    } catch {
+      return new Set<string>();
+    }
+  });
+  useEffect(() => {
+    try { localStorage.setItem(DONE_KEY, JSON.stringify([...doneIds])); } catch {}
+  }, [doneIds]);
+
+  const toggleDone = (id: string) => {
+    setDoneIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  // 스텝업: 레벨별 3단계構成 (학습 문장 기준)
+  const stepLevels: Array<{ id: LevelFilter; label: string; title: string }> = [
+    { id: 'easy', label: 'Step 1', title: '쉬운 세트' },
+    { id: 'medium', label: 'Step 2', title: '보통 세트' },
+    { id: 'hard', label: 'Step 3', title: '어려운 세트' },
+  ];
+  const stepInfos: StepInfo[] = stepLevels.map((sl, idx) => {
+    const items = lyricSongs.filter((s) => s.level === sl.id);
+    const done = items.filter((s) => doneIds.has(s.id)).length;
+    // 이전 단계가 80% 이상 완료되어야해금
+    const prevStep = idx > 0 ? stepLevels[idx - 1] : null;
+    const prevItems = prevStep ? lyricSongs.filter((s) => s.level === prevStep.id) : [];
+    const prevDone = prevStep ? prevItems.filter((s) => doneIds.has(s.id)).length : 0;
+    const prevPercent = prevItems.length > 0 ? prevDone / prevItems.length : 1;
+    const unlocked = idx === 0 || prevPercent >= 0.8;
+    return {
+      id: sl.id,
+      label: sl.label,
+      title: sl.title,
+      total: items.length,
+      done,
+      unlocked,
+      isCurrent: levelFilter === sl.id || (levelFilter === 'all' && idx === 0),
+    };
+  });
+  const handleSelectStep = (stepId: string) => {
+    setLevelFilter(stepId as LevelFilter);
+    // 해당 레벨의 첫 번째 미완료 세트로 이동
+    const items = lyricSongs.filter((s) => s.level === stepId);
+    const next = items.find((s) => !doneIds.has(s.id)) ?? items[0];
+    if (next) selectSong(next.id);
+  };
+
+  // 자유 학습 모드: ON이면 80% 잠금 없이 모든 단계해금
+  const [freeMode, setFreeMode] = useState<boolean>(() => loadSaved('listening_free_mode', false));
+  useEffect(() => { try { localStorage.setItem('listening_free_mode', JSON.stringify(freeMode)); } catch {} }, [freeMode]);
+
+  // 상태 필터 + 검색
+  const [statusFilter, setStatusFilter] = useState<'all' | 'undone' | 'done'>(() => loadSaved('listening_status_filter', 'all'));
+  const [searchQuery, setSearchQuery] = useState('');
+  useEffect(() => { try { localStorage.setItem('listening_status_filter', JSON.stringify(statusFilter)); } catch {} }, [statusFilter]);
+
+  // 자료 종류: 학습용 노래 문장 vs 퍼블릭 도메인 시·연설
+  const baseList = source === 'songs' ? lyricSongs : poemSongs;
+
+  const songs = useMemo(
+    () => (levelFilter === 'all' ? baseList : baseList.filter((s) => s.level === levelFilter)),
+    [levelFilter, baseList]
+  );
+
+  // 필터링된 곡 목록 (상태 필터 + 검색)
+  const filteredSongs = useMemo(() => {
+    let list = songs;
+    if (statusFilter === 'done') list = list.filter((s) => doneIds.has(s.id));
+    else if (statusFilter === 'undone') list = list.filter((s) => !doneIds.has(s.id));
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      list = list.filter((s) => s.title.toLowerCase().includes(q) || s.lines.some((l) => l.text.toLowerCase().includes(q) || l.korean.includes(q)));
+    }
+    return list;
+  }, [songs, statusFilter, searchQuery, doneIds]);
+
+  const song: LyricSong = songs.find((s) => s.id === selectedSongId) ?? baseList[0];
+
+  // 자료 종류 전환
+  const switchSource = (next: 'songs' | 'poems') => {
+    if (next === source) return;
+    onStopAutoPlay();
+    setSource(next);
+    setSelectedSongId((next === 'songs' ? lyricSongs : poemSongs)[0].id);
+    setHiddenLines({});
+    setCloze(null);
+    setClozeResult(null);
+    setClozeInput('');
+  };
+
+  // 곡 선택
+  const selectSong = (id: string) => {
+    onStopAutoPlay();
+    setSelectedSongId(id);
+    setHiddenLines({});
+    setCloze(null);
+    setClozeResult(null);
+    setClozeInput('');
+  };
+
+  // 전체 연속 재생 (쉐도잉 모드)
+  const handleToggleAll = () => {
+    if (isAutoPlaying) {
+      onStopAutoPlay();
+    } else {
+      onAutoPlay(song.lines.map((l) => l.text));
+    }
+  };
+
+  // 한 줄 3회 반복
+  const handleRepeatLine = (text: string) => {
+    onAutoPlay([text, text, text]);
+  };
+
+  // 가사 가림 토글
+  const toggleHideLine = (idx: number) => {
+    setHiddenLines((prev) => ({ ...prev, [idx]: !prev[idx] }));
+  };
+
+  // 빈칸 문제 출제
+  const newCloze = () => {
+    const idx = Math.floor(Math.random() * song.lines.length);
+    const c = makeCloze(song.lines[idx].text);
+    if (c) {
+      setCloze({ lineIndex: idx, ...c });
+      setClozeInput('');
+      setClozeResult(null);
+    }
+  };
+
+  useEffect(() => {
+    if (mode === 'cloze' && !cloze) newCloze();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, song.id]);
+
+  const checkCloze = () => {
+    if (!cloze || !clozeInput.trim()) return;
+    const ok = clozeInput.trim().toLowerCase().replace(/[^a-z']/g, '') === cloze.answer;
+    setClozeResult(ok ? 'correct' : 'wrong');
+  };
+
+  // 현재 문장 인덱스 추적 (단축키용)
+  const [currentLineIdx, setCurrentLineIdx] = useState(0);
+  // 무한 반복 토글
+  const [loopLine, setLoopLine] = useState(false);
+
+  // 키보드 단축키: Space(재생/정지), R(현재 문장 다시), ←/→(이전/다음 문장)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      const line = song.lines[currentLineIdx];
+      if (!line) return;
+      switch (e.key) {
+        case ' ':
+          e.preventDefault();
+          if (isPlaying && playingText === line.text) onStopAutoPlay();
+          else onSpeak(line.text);
+          break;
+        case 'r': case 'R':
+          onSpeak(line.text);
+          break;
+        case 'ArrowLeft':
+          e.preventDefault();
+          setCurrentLineIdx((i) => Math.max(0, i - 1));
+          break;
+        case 'ArrowRight':
+          e.preventDefault();
+          setCurrentLineIdx((i) => Math.min(song.lines.length - 1, i + 1));
+          break;
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [song.lines, currentLineIdx, isPlaying, playingText, onSpeak, onStopAutoPlay]);
+
+  // 무한 반복: 현재 문장 재생 끝나면 같은 문장 다시 재생
+  useEffect(() => {
+    if (!loopLine) return;
+    if (isPlaying && playingText === song.lines[currentLineIdx]?.text) return;
+    onSpeak(song.lines[currentLineIdx]?.text, undefined, loopLine ? () => {
+      onSpeak(song.lines[currentLineIdx]?.text);
+    } : undefined);
+  }, [loopLine, isPlaying]);
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        icon={Music}
+        eyebrow="Listening lab"
+        title="듣고 따라 말하는 리스닝 훈련"
+        description="학습용 문장과 시, 연설 원문으로 문장 리듬과 강세를 익혀보세요. 한 줄씩 듣고 따라 말하며 귀와 입을 함께 훈련합니다."
+      />
+
+      {/* 자료 종류 탭: 학습 문장 / 시·연설 */}
+      <div className="flex items-center gap-1 bg-slate-100/90 p-1 rounded-2xl text-xs font-bold w-full sm:w-fit">
+        <button
+          onClick={() => switchSource('songs')}
+          className={`flex-1 sm:flex-none px-4 py-2 rounded-xl transition-all ${
+            source === 'songs' ? 'bg-white text-sky-700 shadow-xs' : 'text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          학습 문장 {lyricSongs.length}세트
+        </button>
+        <button
+          onClick={() => switchSource('poems')}
+          className={`flex-1 sm:flex-none px-4 py-2 rounded-xl transition-all ${
+            source === 'poems' ? 'bg-white text-sky-700 shadow-xs' : 'text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          시 · 연설 원문 {poemSongs.length}편
+        </button>
+      </div>
+
+      {/* 스텝업 진행률 (학습 문장일 때만 표시) */}
+      {source === 'songs' && (
+        <div className="bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs">
+          <div className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-3">
+            단계별 진행 (완료 80% 시 다음 단계해금)
+          </div>
+          <StepProgressBar
+            steps={stepInfos}
+            onSelectStep={handleSelectStep}
+            accentColor="sky"
+            freeMode={freeMode}
+            onToggleFreeMode={() => setFreeMode((v) => !v)}
+          />
+        </div>
+      )}
+
+      {/* 곡 선택 */}
+      <div className="bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs">
+        <div className="flex items-center gap-2 text-xs font-bold text-slate-500 uppercase tracking-wide mb-3">
+          <ListMusic className="w-4 h-4 text-sky-500" />
+          {source === 'songs' ? '학습용 문장 세트 선택' : '시 · 연설 작품 선택'}
+        </div>
+        <div className="flex flex-wrap items-center gap-2 mb-3">
+          {/* 상태 필터 */}
+          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+            {(['all', 'undone', 'done'] as const).map((st) => (
+              <button
+                key={st}
+                onClick={() => setStatusFilter(st)}
+                className={`px-2.5 py-1.5 rounded-lg transition-all ${statusFilter === st ? 'bg-white text-sky-700 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
+              >
+                {st === 'all' ? '전체' : st === 'undone' ? '미완료' : '완료'}
+              </button>
+            ))}
+          </div>
+          {/* 검색창 */}
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="제목·문장·뜻 검색..."
+            className="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 border border-transparent focus:border-sky-300 focus:bg-white focus:outline-none w-40 sm:w-52"
+          />
+          {(['all', 'easy', 'medium', 'hard'] as const).map((lv) => (
+            <button
+              key={lv}
+              onClick={() => setLevelFilter(lv)}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${levelFilter === lv ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+            >
+              {lv === 'all' ? '전체' : lv === 'easy' ? '쉬움' : lv === 'medium' ? '보통' : '어려움'}
+            </button>
+          ))}
+        </div>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2">
+          {filteredSongs.map((s) => (
+            <div
+              key={s.id}
+              className={`relative text-left p-3 rounded-2xl border transition-all h-20 flex flex-col justify-between ${
+                song.id === s.id
+                  ? 'bg-sky-50 border-sky-300 shadow-sm'
+                  : 'bg-white border-slate-200 hover:border-sky-200 hover:bg-sky-50/40'
+              }`}
+            >
+              <button onClick={() => selectSong(s.id)} className="w-full text-left">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-black text-slate-900">{s.title}</span>
+                  <span className={`text-[9px] font-black px-1.5 py-0.5 rounded-full ${s.level === 'easy' ? 'bg-emerald-100 text-emerald-700' : s.level === 'medium' ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700'}`}>
+                    {s.level === 'easy' ? '쉬움' : s.level === 'medium' ? '보통' : '어려움'}
+                  </span>
+                </div>
+                <p className="text-[10px] text-slate-400 mt-0.5">{s.lines.length}라인 · {s.artist}</p>
+              </button>
+              {/* 완료 체크 버튼 (학습 문장일 때만) */}
+              {source === 'songs' && (
+                <button
+                  onClick={(e) => { e.stopPropagation(); toggleDone(s.id); }}
+                  className={`absolute top-2 right-2 w-6 h-6 rounded-full flex items-center justify-center transition-all ${
+                    doneIds.has(s.id) ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-300 hover:bg-emerald-100 hover:text-emerald-500'
+                  }`}
+                  title={doneIds.has(s.id) ? '완료 취소' : '완료 표시'}
+                >
+                  <CheckCircle2 className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* 모드 전환 + 전체 재생 */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5 bg-slate-100/90 p-1 rounded-xl text-xs font-bold">
+          <button
+            onClick={() => setMode('lyrics')}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all ${mode === 'lyrics' ? 'bg-white text-sky-700 shadow-xs' : 'text-slate-500 hover:text-slate-800'}`}
+          >
+            <Eye className="w-3.5 h-3.5" />
+            가사 보기
+          </button>
+          <button
+            onClick={() => setMode('cloze')}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all ${mode === 'cloze' ? 'bg-white text-sky-700 shadow-xs' : 'text-slate-500 hover:text-slate-800'}`}
+          >
+            <Shuffle className="w-3.5 h-3.5" />
+            빈칸 맞히기
+          </button>
+        </div>
+        <button
+          onClick={handleToggleAll}
+          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-sm ${
+            isAutoPlaying
+              ? 'bg-rose-600 text-white animate-pulse'
+              : 'bg-sky-600 hover:bg-sky-700 text-white'
+          }`}
+        >
+          {isAutoPlaying ? (
+            <>
+              <Pause className="w-3.5 h-3.5" />
+              전체 정지 ({autoPlayIndex + 1}/{song.lines.length})
+            </>
+          ) : (
+            <>
+              <Play className="w-3.5 h-3.5 fill-white" />
+              전체 연속 재생 (쉐도잉)
+            </>
+          )}
+        </button>
+        {/* 무한 반복 토글 */}
+        <button
+          onClick={() => setLoopLine((v) => !v)}
+          className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition-all ${
+            loopLine ? 'bg-amber-500 border-amber-500 text-white' : 'bg-white border-slate-200 text-slate-500 hover:text-slate-800'
+          }`}
+          title="현재 문장을 무한 반복 재생"
+        >
+          <Repeat className="w-3.5 h-3.5" />
+          무한반복 {loopLine ? 'ON' : ''}
+        </button>
+      </div>
+
+      {/* 단축키 가이드 */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1 text-[10px] text-slate-400">
+        <span><kbd className="px-1 py-0.5 bg-slate-100 border border-slate-200 rounded font-mono">Space</kbd> 재생/정지</span>
+        <span><kbd className="px-1 py-0.5 bg-slate-100 border border-slate-200 rounded font-mono">R</kbd> 현재 문장 다시</span>
+        <span><kbd className="px-1 py-0.5 bg-slate-100 border border-slate-200 rounded font-mono">←</kbd><kbd className="px-1 py-0.5 bg-slate-100 border border-slate-200 rounded font-mono ml-0.5">→</kbd> 이전/다음 문장</span>
+      </div>
+
+      {/* 가사 모드 */}
+      {mode === 'lyrics' && (
+        <div className="space-y-2">
+          <p className="text-xs text-slate-500 px-1">{song.note}</p>
+          {song.lines.map((line, idx) => {
+            const hidden = !!hiddenLines[idx];
+            const isCurrent = isAutoPlaying && autoPlayIndex === idx;
+            return (
+              <div
+                key={idx}
+                className={`flex items-center gap-2 p-3 rounded-2xl border transition-all ${
+                  isCurrent ? 'bg-sky-50 border-sky-300' : 'bg-white border-slate-200/80'
+                }`}
+              >
+                <span className="text-[10px] font-black text-slate-300 w-5 text-right shrink-0">{idx + 1}</span>
+                <div className="flex-1 min-w-0">
+                  <p className={`text-sm font-bold leading-snug ${hidden ? 'text-transparent bg-slate-200 rounded select-none' : 'text-slate-900'}`}>
+                    {hidden ? line.text : <WordTooltip text={line.text} onAddToSRS={onAddToSRS} />}
+                  </p>
+                  <p className="text-[11px] text-slate-500 mt-0.5">{hidden ? '' : line.korean}</p>
+                </div>
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    onClick={() => handleRepeatLine(line.text)}
+                    className="p-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-600 hover:bg-amber-100 transition-colors"
+                    title="이 줄 3번 반복 재생"
+                  >
+                    <Repeat className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    onClick={() => onSpeak(line.text)}
+                    className={`p-2 rounded-xl border transition-colors ${
+                      isPlaying && playingText === line.text
+                        ? 'bg-rose-500 border-rose-500 text-white'
+                        : 'bg-sky-50 border-sky-200 text-sky-600 hover:bg-sky-100'
+                    }`}
+                    title="이 줄 듣기"
+                  >
+                    <Volume2 className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    onClick={() => toggleHideLine(idx)}
+                    className="p-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 hover:text-slate-600 transition-colors"
+                    title={hidden ? '뜻/원문 보기' : '원문 가리기 (테스트)'}
+                  >
+                    {hidden ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* 빈칸 맞히기 모드 */}
+      {mode === 'cloze' && cloze && (
+        <div className="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-4">
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-bold text-slate-500 uppercase tracking-wide">
+              빈칸 맞히기 — 가사 {cloze.lineIndex + 1}번째 줄
+            </p>
+            <button
+              onClick={() => onSpeak(song.lines[cloze.lineIndex].text)}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition-colors"
+            >
+              <Volume2 className="w-3.5 h-3.5" />
+              문장 듣기
+            </button>
+          </div>
+          <p className="text-base sm:text-lg font-bold text-slate-900 leading-relaxed bg-slate-50 border border-slate-200 rounded-2xl p-4">
+            {cloze.display}
+          </p>
+          <p className="text-xs text-slate-500">힌트: {cloze.hint} · 한글 뜻: {song.lines[cloze.lineIndex].korean}</p>
+          <div className="flex items-center gap-2">
+            <input
+              type="text"
+              value={clozeInput}
+              onChange={(e) => {
+                setClozeInput(e.target.value);
+                setClozeResult(null);
+              }}
+              onKeyDown={(e) => e.key === 'Enter' && checkCloze()}
+              placeholder="빈칸에 들어갈 영어 단어 입력"
+              className="flex-1 px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white text-sm font-bold text-slate-800 placeholder:text-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-300"
+              autoFocus
+            />
+            <button
+              onClick={checkCloze}
+              className="px-4 py-2.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition-colors"
+            >
+              확인
+            </button>
+            <button
+              onClick={newCloze}
+              className="px-4 py-2.5 rounded-2xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-bold transition-colors"
+            >
+              다음 문제
+            </button>
+          </div>
+          {clozeResult === 'correct' && (
+            <div className="flex items-center gap-2 text-emerald-600 text-xs font-bold bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">
+              <CheckCircle2 className="w-4 h-4" />
+              정답! "{cloze.answer}"
+            </div>
+          )}
+          {clozeResult === 'wrong' && (
+            <div className="flex items-center gap-2 text-rose-600 text-xs font-bold bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
+              <XCircle className="w-4 h-4" />
+              아쉽네요. 정답은 "{cloze.answer}" — 원문: {song.lines[cloze.lineIndex].text}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
+
+
+================================================================================
+FILE: src/components/navigation/SidebarTree.tsx
+INDIVIDUAL TXT: ui-review-text/source/src/components/navigation/SidebarTree.tsx.txt
+SHA256: 5e76cb8fbf43bcc3de09304b56b9dae1c2aff2e1a0a2f9fbe7b4ae5099462e30
+================================================================================
+import React, { useState } from 'react';
+import { bookSyllabus } from '../../data/chaptersData';
+import { ChevronDown, ChevronRight, BookOpen, CheckCircle, Lock, Menu, X } from 'lucide-react';
+
+interface SidebarTreeProps {
+  selectedChapterId: string;
+  selectedUnitId: string;
+  onSelectUnit: (chapterId: string, unitId: string) => void;
+  completedSentencesCount: Record<string, number>;
+}
+
+export const SidebarTree: React.FC<SidebarTreeProps> = ({
+  selectedChapterId,
+  selectedUnitId,
+  onSelectUnit,
+  completedSentencesCount,
+}) => {
+  const [openChapters, setOpenChapters] = useState<Record<string, boolean>>({ [selectedChapterId]: true });
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const parts = Array.from(new Set(bookSyllabus.map((chapter) => chapter.part)));
+  const currentChapter = bookSyllabus.find((chapter) => chapter.id === selectedChapterId);
+  const currentUnit = currentChapter?.units.find((unit) => unit.id === selectedUnitId);
+
+  const toggleChapter = (chapterId: string) => {
+    setOpenChapters((prev) => ({ ...prev, [chapterId]: !prev[chapterId] }));
+  };
+
+  return (
+    <>
+      <div className="surface-card mb-4 w-full p-3 lg:hidden">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="shrink-0 rounded-lg bg-brand-soft px-2 py-1 text-[11px] font-extrabold text-brand">CH {String(currentChapter?.chapterNumber ?? 0).padStart(2, '0')}</span>
+            <span className="truncate text-xs font-bold text-ink">{currentUnit ? `U${String(currentUnit.unitNumber).padStart(2, '0')}. ${currentUnit.title}` : currentChapter?.title}</span>
+          </div>
+          <button onClick={() => setIsMobileOpen(!isMobileOpen)} className="secondary-button shrink-0 !px-3 !py-2 text-xs" aria-expanded={isMobileOpen}>
+            {isMobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            <span>{isMobileOpen ? '닫기' : '전체 목차'}</span>
+          </button>
+        </div>
+      </div>
+
+      <aside className={`surface-card w-full shrink-0 self-start p-4 transition-all lg:sticky lg:top-24 lg:block lg:w-72 ${isMobileOpen ? 'mb-4 block' : 'hidden'}`}>
+        <div className="mb-3 flex items-center justify-between border-b border-line pb-4">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-soft text-brand"><BookOpen className="h-4 w-4" /></span>
+            <div>
+              <h3 className="text-sm font-extrabold text-ink">학습 목차</h3>
+              <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-faint">Part · Chapter · Unit</p>
+            </div>
+          </div>
+          <button onClick={() => setIsMobileOpen(false)} className="flex h-8 w-8 items-center justify-center rounded-lg text-faint hover:bg-subtle hover:text-ink lg:hidden" aria-label="목차 닫기">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <div className="max-h-[60vh] space-y-4 overflow-y-auto pr-1 lg:max-h-[calc(100vh-14rem)]">
+          {parts.map((partName) => {
+            const chaptersInPart = bookSyllabus.filter((chapter) => chapter.part === partName);
+            return (
+              <div key={partName} className="space-y-2">
+                <div className="px-2 text-[10px] font-extrabold uppercase tracking-[0.14em] text-faint">{partName}</div>
+                {chaptersInPart.map((chapter) => {
+                  const isOpen = Boolean(openChapters[chapter.id]);
+                  const isCurrentChapter = chapter.id === selectedChapterId;
+                  return (
+                    <div key={chapter.id} className="overflow-hidden rounded-2xl border border-line">
+                      <button
+                        onClick={() => toggleChapter(chapter.id)}
+                        className={`flex w-full items-center justify-between gap-2 p-3 text-left text-xs font-bold transition-colors ${isCurrentChapter ? 'bg-brand-soft text-brand' : 'bg-surface text-muted hover:bg-subtle hover:text-ink'}`}
+                        aria-expanded={isOpen}
+                      >
+                        <span className="flex min-w-0 items-center gap-1.5">
+                          {isOpen ? <ChevronDown className="h-3.5 w-3.5 shrink-0" /> : <ChevronRight className="h-3.5 w-3.5 shrink-0" />}
+                          <span className="truncate">CH {String(chapter.chapterNumber).padStart(2, '0')}. {chapter.title}</span>
+                        </span>
+                        {!chapter.isReady && (
+                          <span className="flex shrink-0 items-center gap-1 rounded-md bg-subtle px-1.5 py-1 text-[10px] font-semibold text-faint"><Lock className="h-2.5 w-2.5" />준비중</span>
+                        )}
+                      </button>
+
+                      {isOpen && (
+                        <div className="space-y-1 bg-surface p-1.5">
+                          {chapter.units.map((unit) => {
+                            const isSelected = isCurrentChapter && unit.id === selectedUnitId;
+                            const completedCount = completedSentencesCount[unit.id] || 0;
+                            return (
+                              <button
+                                key={unit.id}
+                                onClick={() => {
+                                  if (chapter.isReady) {
+                                    onSelectUnit(chapter.id, unit.id);
+                                    setIsMobileOpen(false);
+                                  }
+                                }}
+                                disabled={!chapter.isReady}
+                                className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-xs font-semibold transition-colors ${isSelected ? 'bg-brand font-bold text-white dark:text-[#0b1020]' : chapter.isReady ? 'text-muted hover:bg-subtle hover:text-ink' : 'cursor-not-allowed text-faint opacity-60'}`}
+                              >
+                                <span className="flex min-w-0 items-center gap-2">
+                                  <span className={isSelected ? 'text-white/70 dark:text-[#0b1020]/70' : 'text-faint'}>U{String(unit.unitNumber).padStart(2, '0')}</span>
+                                  <span className="truncate">{unit.title}</span>
+                                </span>
+                                {completedCount > 0 && (
+                                  <span className="flex shrink-0 items-center gap-1 text-[10px]"><CheckCircle className={`h-3 w-3 ${isSelected ? '' : 'text-emerald-500'}`} />{completedCount}</span>
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })}
+        </div>
+      </aside>
+    </>
+  );
+};
+
+
+
+================================================================================
+FILE: src/components/opic/OpicQuestionCard.tsx
+INDIVIDUAL TXT: ui-review-text/source/src/components/opic/OpicQuestionCard.tsx.txt
+SHA256: 4e62a0a243ec6110718293e5dbae40483083c7808b1938c5d34f87c01bcb99e1
+================================================================================
+// 오픽 질문 카드:질문 + 모범답안(기본/심화) + 핵심표현 + 녹음 + 외운 체크
+import React, { useState } from 'react';
+import { OpicQuestion } from '../../types';
+import { Recording } from '../../hooks/useRecorder';
+import { Mic, Square, Trash2, Volume2, CheckCircle2, Lightbulb, BadgeCheck } from 'lucide-react';
+
+interface OpicQuestionCardProps {
+  question: OpicQuestion;
+  isExpanded: boolean;
+  onToggleExpand: () => void;
+  onSpeak: (text: string) => void;
+  isPlaying: boolean;
+  playingText?: string | null;
+  isRecording: boolean;
+  elapsedSec: number;
+  recordings: Recording[];
+  onStartRecording: () => void;
+  onStopRecording: () => void;
+  onDeleteRecording: (id: string) => void;
+}
+
+const MEMORIZED_KEY = 'kang_opic_memorized';
+
+function formatTime(sec: number): string {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+export const OpicQuestionCard: React.FC<OpicQuestionCardProps> = ({
+  question,
+  isExpanded,
+  onToggleExpand,
+  onSpeak,
+  isPlaying,
+  playingText = null,
+  isRecording,
+  elapsedSec,
+  recordings,
+  onStartRecording,
+  onStopRecording,
+  onDeleteRecording,
+}) => {
+  const [memorized, setMemorized] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem(MEMORIZED_KEY);
+      const arr: string[] = saved ? JSON.parse(saved) : [];
+      return arr.includes(question.id);
+    } catch {
+      return false;
+    }
+  });
+
+  const toggleMemorized = () => {
+    setMemorized((prev) => {
+      const next = !prev;
+      try {
+        const saved = localStorage.getItem(MEMORIZED_KEY);
+        const arr: string[] = saved ? JSON.parse(saved) : [];
+        const updated = next ? [...arr, question.id] : arr.filter((id) => id !== question.id);
+        localStorage.setItem(MEMORIZED_KEY, JSON.stringify(updated));
+      } catch { /* ignore */ }
+      return next;
+    });
+  };
+
+  return (
+    <div className={`rounded-3xl border bg-white shadow-2xs overflow-hidden transition-colors ${isExpanded ? 'border-indigo-300' : 'border-slate-200/80'}`}>
+      {/* 카드 헤더 (클릭 시 펼침) */}
+      <button onClick={onToggleExpand} className="w-full text-left p-4 sm:p-5 hover:bg-slate-50/60 transition-colors">
+        <div className="flex items-start gap-3">
+          <span className={`flex-shrink-0 mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-black ${question.level === 'IH' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'}`}>
+            {question.level}
+          </span>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm sm:text-base font-bold text-slate-900 leading-snug">{question.question}</p>
+            <p className="text-xs text-slate-500 mt-0.5">{question.korean}</p>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <span className="text-[10px] font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">{question.category}</span>
+            {memorized && <CheckCircle2 className="w-4 h-4 text-emerald-500" />}
+          </div>
+        </div>
+      </button>
+
+      {isExpanded && (
+        <div className="px-4 sm:px-5 pb-5 space-y-4 border-t border-slate-100">
+          {/* 핵심 표현 */}
+          <div>
+            <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wide mb-1.5">핵심 표현 (외워두기)</p>
+            <div className="flex flex-wrap gap-1.5">
+              {question.keyPhrases.map((p) => (
+                <button
+                  key={p}
+                  onClick={() => onSpeak(p)}
+                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-100 text-indigo-700 text-[11px] font-bold hover:bg-indigo-100 transition-colors"
+                  title="클릭하면 발음 재생"
+                >
+                  <Volume2 className="w-3 h-3" />
+                  {p}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* 모범답안 */}
+          <div className="space-y-2.5">
+            <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">모범답안 (클릭 시 질문/답안 듣기)</p>
+            {question.sampleAnswers.map((ans) => (
+              <div
+                key={ans.level}
+                className={`rounded-2xl border p-3.5 ${ans.level === 'advanced' ? 'bg-purple-50/60 border-purple-200' : 'bg-slate-50 border-slate-200'}`}
+              >
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <span className={`text-[10px] font-black px-2 py-0.5 rounded-full ${ans.level === 'advanced' ? 'bg-purple-200 text-purple-800' : 'bg-blue-200 text-blue-800'}`}>
+                    {ans.level === 'advanced' ? 'IH 심화 답변' : 'IM 기본 답변'}
+                  </span>
+                  <button
+                    onClick={() => onSpeak(ans.text)}
+                    className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold transition-colors ${isPlaying && playingText === ans.text ? 'bg-rose-500 text-white' : 'bg-white border border-slate-200 text-slate-500 hover:text-indigo-600'}`}
+                  >
+                    <Volume2 className="w-3 h-3" />
+                    답안 듣기
+                  </button>
+                </div>
+                <p className="text-xs sm:text-sm text-slate-800 leading-relaxed font-medium">{ans.text}</p>
+                <p className="text-[11px] text-slate-500 mt-1.5">{ans.korean}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* 팁 */}
+          <div className="flex items-start gap-2 rounded-2xl bg-amber-50 border border-amber-200 p-3">
+            <Lightbulb className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+            <p className="text-xs text-amber-800 leading-relaxed">{question.tip}</p>
+          </div>
+
+          {/* 녹음 */}
+          <div className="rounded-2xl bg-slate-50 border border-slate-200 p-3.5">
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">내 답변 녹음 (마이크)</p>
+              <button
+                onClick={isRecording ? onStopRecording : onStartRecording}
+                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
+                  isRecording
+                    ? 'bg-rose-600 text-white animate-pulse'
+                    : 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                }`}
+              >
+                {isRecording ? <Square className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
+                {isRecording ? `녹음 중지 (${formatTime(elapsedSec)})` : '녹음 시작'}
+              </button>
+            </div>
+            {recordings.length > 0 && (
+              <div className="mt-3 space-y-1.5">
+                {recordings.slice(0, 5).map((rec) => (
+                  <div key={rec.id} className="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-3 py-2">
+                    <audio src={rec.blobUrl} controls className="flex-1 h-8" />
+                    <span className="text-[10px] font-bold text-slate-400 whitespace-nowrap">{formatTime(rec.durationSec)}</span>
+                    <button
+                      onClick={() => onDeleteRecording(rec.id)}
+                      className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                      title="삭제"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* 외운 체크 */}
+          <button
+            onClick={toggleMemorized}
+            className={`w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
+              memorized
+                ? 'bg-emerald-100 text-emerald-700 border border-emerald-300'
+                : 'bg-white border border-slate-200 text-slate-500 hover:border-emerald-300 hover:text-emerald-600'
+            }`}
+          >
+            {memorized ? <CheckCircle2 className="w-4 h-4" /> : <BadgeCheck className="w-4 h-4" />}
+            {memorized ? '외운 질문으로 표시됨 (클릭 시 해제)' : '이 질문 답변 외웠음 표시'}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};
+
+
+
+================================================================================
+FILE: src/components/opic/OpicTestPanel.tsx
+INDIVIDUAL TXT: ui-review-text/source/src/components/opic/OpicTestPanel.tsx.txt
+SHA256: 537db0c6f3cf01c87a799ea29a039e7187722e17d397d06a5bc33914cdb3eed9
+================================================================================
+// 오픽 실전 모의고사: 문항 수/제한시간 설정 → 랜덤 출제 → 녹음 → 결과 비교
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { opicQuestions } from '../../data/opicData';
+import { OpicQuestion } from '../../types';
+import { useRecorder } from '../../hooks/useRecorder';
+import { Mic, Square, Clock, Trophy, RotateCcw, ChevronDown, ChevronUp, Play, AlertCircle } from 'lucide-react';
+
+const HISTORY_KEY = 'kang_opic_mock_history';
+
+type Phase = 'setup' | 'running' | 'done';
+type CountOption = 10 | 15;
+type TimeOption = 60 | 90 | 120;
+
+interface AnswerLog {
+  qid: string;
+  usedSec: number;
+}
+
+interface HistoryItem {
+  date: string;
+  count: number;
+  recorded: number;
+}
+
+const shuffle = <T,>(arr: T[]): T[] => {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+};
+
+const readHistory = (): HistoryItem[] => {
+  try {
+    const raw = localStorage.getItem(HISTORY_KEY);
+    return raw ? (JSON.parse(raw) as HistoryItem[]) : [];
+  } catch {
+    return [];
+  }
+};
+
+export const OpicTestPanel: React.FC = () => {
+  const [phase, setPhase] = useState<Phase>('setup');
+  const [count, setCount] = useState<CountOption>(15);
+  const [timeLimit, setTimeLimit] = useState<TimeOption>(90);
+  const [level, setLevel] = useState<'all' | 'IM' | 'IH'>('all');
+
+  const [questions, setQuestions] = useState<OpicQuestion[]>([]);
+  const [index, setIndex] = useState(0);
+  const [remaining, setRemaining] = useState(90);
+  const [answers, setAnswers] = useState<AnswerLog[]>([]);
+  const [openAnswer, setOpenAnswer] = useState(false);
+  const [history, setHistory] = useState<HistoryItem[]>(() => readHistory());
+
+  const { isRecording, elapsedSec, recordings, startRecording, stopRecording } = useRecorder();
+  const recordingRef = useRef(false);
+  recordingRef.current = isRecording;
+
+  const pool = useMemo(
+    () => (level === 'all' ? opicQuestions : opicQuestions.filter((q) => q.level === level)),
+    [level]
+  );
+
+  const current = questions[index];
+
+  const moveNext = () => {
+    if (recordingRef.current) stopRecording();
+    if (index + 1 >= questions.length) {
+      const item: HistoryItem = {
+        date: new Date().toLocaleString('ko-KR'),
+        count: questions.length,
+        recorded: answers.length + (recordingRef.current ? 1 : 0),
+      };
+      const next = [item, ...readHistory()].slice(0, 5);
+      try {
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
+      } catch {
+        /* 저장 실패는 무시 */
+      }
+      setHistory(next);
+      setPhase('done');
+      return;
+    }
+    setIndex((i) => i + 1);
+    setRemaining(timeLimit);
+    setOpenAnswer(false);
+  };
+
+  useEffect(() => {
+    if (phase !== 'running') return;
+    const timer = setInterval(() => {
+      setRemaining((r) => {
+        if (r <= 1) {
+          return 0;
+        }
+        return r - 1;
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [phase, index]);
+
+  useEffect(() => {
+    if (phase === 'running' && remaining === 0) {
+      moveNext();
+    }
+    // moveNext는 매 렌더 새로 만들어지므로 의존성에서 제외
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [remaining, phase]);
+
+  const startTest = () => {
+    const picked = shuffle(pool).slice(0, Math.min(count, pool.length));
+    setQuestions(picked);
+    setIndex(0);
+    setAnswers([]);
+    setRemaining(timeLimit);
+    setOpenAnswer(false);
+    setPhase('running');
+  };
+
+  const finishQuestion = () => {
+    if (!current) return;
+    const used = recordingRef.current ? elapsedSec : 0;
+    setAnswers((prev) => [...prev, { qid: current.id, usedSec: used }]);
+    moveNext();
+  };
+
+  const restart = () => {
+    setPhase('setup');
+    setQuestions([]);
+    setAnswers([]);
+    setIndex(0);
+  };
+
+  // ===== 설정 화면 =====
+  if (phase === 'setup') {
+    return (
+      <div className="space-y-4">
+        <div className="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs">
+          <div className="flex items-center gap-2 text-xs font-bold text-slate-500 uppercase tracking-wide">
+            <Trophy className="w-4 h-4 text-amber-500" />
+            실전 모의고사 설정
+          </div>
+          <h3 className="text-lg font-black text-slate-900 mt-2">실제 오픽처럼 랜덤 15문항</h3>
+          <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+            질문 {pool.length}개 중에서 무작위로 뽑아 제한시간 안에 답합니다. 답변은 자동으로 녹음되고,
+            끝나면 문항별로 내 답변과 모범답안을 나란히 비교할 수 있습니다.
+          </p>
+
+          <div className="grid sm:grid-cols-3 gap-4 mt-5">
+            <div>
+              <p className="text-xs font-bold text-slate-500 mb-2">문항 수</p>
+              <div className="flex gap-2">
+                {([10, 15] as CountOption[]).map((c) => (
+                  <button
+                    key={c}
+                    onClick={() => setCount(c)}
+                    className={`flex-1 px-3 py-2 rounded-xl text-xs font-bold border transition-all ${
+                      count === c
+                        ? 'bg-indigo-600 text-white border-indigo-600'
+                        : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300'
+                    }`}
+                  >
+                    {c}문항
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <p className="text-xs font-bold text-slate-500 mb-2">문항당 제한시간</p>
+              <div className="flex gap-2">
+                {([60, 90, 120] as TimeOption[]).map((t) => (
+                  <button
+                    key={t}
+                    onClick={() => setTimeLimit(t)}
+                    className={`flex-1 px-2 py-2 rounded-xl text-xs font-bold border transition-all ${
+                      timeLimit === t
+                        ? 'bg-indigo-600 text-white border-indigo-600'
+                        : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300'
+                    }`}
+                  >
+                    {t}초
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <p className="text-xs font-bold text-slate-500 mb-2">레벨</p>
+              <div className="flex gap-2">
+                {(['all', 'IM', 'IH'] as const).map((lv) => (
+                  <button
+                    key={lv}
+                    onClick={() => setLevel(lv)}
+                    className={`flex-1 px-2 py-2 rounded-xl text-xs font-bold border transition-all ${
+                      level === lv
+                        ? 'bg-indigo-600 text-white border-indigo-600'
+                        : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300'
+                    }`}
+                  >
+                    {lv === 'all' ? '전체' : lv}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <button
+            onClick={startTest}
+            className="mt-5 w-full flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-black transition-colors"
+          >
+            <Mic className="w-4 h-4" />
+            모의고사 시작 ({Math.min(count, pool.length)}문항 · {timeLimit}초)
+          </button>
+        </div>
+
+        {history.length > 0 && (
+          <div className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-2xs">
+            <p className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-2">최근 응시 기록</p>
+            <ul className="space-y-1.5">
+              {history.map((h, i) => (
+                <li key={i} className="flex items-center justify-between text-xs text-slate-600">
+                  <span className="font-semibold">{h.date}</span>
+                  <span className="text-slate-400">
+                    {h.count}문항 · 녹음 {h.recorded}개
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // ===== 응시 화면 =====
+  if (phase === 'running' && current) {
+    const progress = Math.round((index / questions.length) * 100);
+    const urgent = remaining <= 10;
+    return (
+      <div className="space-y-4">
+        <div className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-2xs">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-indigo-600">
+              질문 {index + 1} / {questions.length}
+            </span>
+            <span
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black ${
+                urgent ? 'bg-rose-50 text-rose-600 animate-pulse' : 'bg-slate-100 text-slate-600'
+              }`}
+            >
+              <Clock className="w-3.5 h-3.5" />
+              남은 시간 {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, '0')}
+            </span>
+          </div>
+          <div className="h-1.5 bg-slate-100 rounded-full mt-3 overflow-hidden">
+            <div className="h-full bg-indigo-500 transition-all" style={{ width: `${progress}%` }} />
+          </div>
+
+          <div className="mt-5 p-4 rounded-2xl bg-indigo-50/60 border border-indigo-100">
+            <p className="text-[11px] font-bold text-indigo-500 uppercase tracking-wide">
+              {current.level} · {current.category}
+            </p>
+            <p className="text-base sm:text-lg font-black text-slate-900 mt-1.5 leading-snug">
+              {current.question}
+            </p>
+            <p className="text-xs text-slate-500 mt-1">{current.korean}</p>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            {!isRecording ? (
+              <button
+                onClick={() => startRecording()}
+                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors"
+              >
+                <Mic className="w-4 h-4" />
+                녹음 시작
+              </button>
+            ) : (
+              <span className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-black border border-rose-200">
+                <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
+                녹음 중 {elapsedSec}초
+              </span>
+            )}
+            <button
+              onClick={finishQuestion}
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors"
+            >
+              <Square className="w-3.5 h-3.5" />
+              답변 완료 · 다음 질문
+            </button>
+            <button
+              onClick={() => setOpenAnswer((v) => !v)}
+              className="ml-auto flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-800"
+            >
+              {openAnswer ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+              모범답안 미리보기
+            </button>
+          </div>
+
+          {openAnswer && (
+            <div className="mt-3 p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+              {current.keyPhrases.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {current.keyPhrases.map((k) => (
+                    <span key={k} className="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-600">
+                      {k}
+                    </span>
+                  ))}
+                </div>
+              )}
+              {current.sampleAnswers.map((s) => (
+                <div key={s.level}>
+                  <p className="text-[10px] font-black text-indigo-500 uppercase">{s.level}</p>
+                  <p className="text-xs text-slate-700 leading-relaxed">{s.text}</p>
+                  <p className="text-[11px] text-slate-400">{s.korean}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // ===== 결과 화면 =====
+  const recordedCount = Math.min(answers.filter((a) => a.usedSec > 0).length, recordings.length);
+  const avgSec = answers.length
+    ? Math.round(answers.reduce((sum, a) => sum + a.usedSec, 0) / answers.length)
+    : 0;
+
+  return (
+    <div className="space-y-4">
+      <div className="bg-emerald-500/10 border border-emerald-200/80 rounded-3xl p-5 sm:p-6 text-emerald-900">
+        <div className="flex items-center gap-2 text-emerald-600 font-bold text-xs uppercase tracking-wide">
+          <Trophy className="w-4 h-4" />
+          응시 완료
+        </div>
+        <h3 className="text-lg font-black mt-2">
+          {questions.length}문항 완료 · 녹음 {recordedCount}개 · 평균 {avgSec}초
+        </h3>
+        <p className="text-xs text-emerald-800/80 mt-1">
+          아래에서 문항별 내 녹음과 모범답안을 비교하며 복기해 보세요.
+        </p>
+        <button
+          onClick={restart}
+          className="mt-4 flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors"
+        >
+          <RotateCcw className="w-3.5 h-3.5" />
+          다시 도전하기
+        </button>
+      </div>
+
+      {recordedCount < answers.length && (
+        <p className="flex items-start gap-1.5 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+          <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+          녹음하지 않고 넘긴 문항이 {answers.length - recordedCount}개 있습니다. 마이크 권한을 허용하면 모든 답변이 저장됩니다.
+        </p>
+      )}
+
+      <div className="space-y-3">
+        {answers.map((log, i) => {
+          const q = questions.find((x) => x.id === log.qid);
+          const rec = recordings[answers.length - 1 - i];
+          if (!q) return null;
+          return (
+            <div key={log.qid} className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <p className="text-[10px] font-black text-indigo-500">
+                    Q{i + 1} · {q.level} · {log.usedSec}초 답변
+                  </p>
+                  <p className="text-sm font-bold text-slate-900 mt-0.5">{q.question}</p>
+                </div>
+                {rec && (
+                  <audio controls src={rec.blobUrl} className="h-8 max-w-[170px]" preload="none">
+                    <track kind="captions" />
+                  </audio>
+                )}
+              </div>
+              <div className="mt-2.5 space-y-1.5">
+                {q.sampleAnswers.map((s) => (
+                  <div key={s.level} className="rounded-xl bg-slate-50 px-3 py-2">
+                    <p className="text-[10px] font-black text-slate-400 uppercase">{s.level} 모범답안</p>
+                    <p className="text-xs text-slate-700 leading-relaxed">{s.text}</p>
+                  </div>
+                ))}
+                <p className="text-[11px] text-slate-500">
+                  <span className="font-bold text-slate-600">팁:</span> {q.tip}
+                </p>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <button
+        onClick={restart}
+        className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-black transition-colors"
+      >
+        <Play className="w-4 h-4" />
+        새 모의고사 시작
+      </button>
+    </div>
+  );
+};
+
+
+
+================================================================================
+FILE: src/components/opic/OpicView.tsx
+INDIVIDUAL TXT: ui-review-text/source/src/components/opic/OpicView.tsx.txt
+SHA256: d57b38c07f424990932891a7471b2c15cf9f8a2378f5b40c45e8df2dd9e149b6
+================================================================================
+// 오픽(OPIc) IM/IH 대비 스피킹 뷰: 8주 로드맵 + 질문 목록 + 녹음 연습 + 실전 모의고사
+import React, { useState, useMemo, useEffect } from 'react';
+import { PageHeader } from '../common/PageHeader';
+import { opicQuestions, opicWeeks } from '../../data/opicData';
+import { OpicQuestionCard } from './OpicQuestionCard';
+import { OpicTestPanel } from './OpicTestPanel';
+import { useRecorder } from '../../hooks/useRecorder';
+import { Mic, CalendarRange, Filter, CheckCircle2, Trophy, ListChecks } from 'lucide-react';
+import { StepProgressBar, StepInfo } from '../common/StepProgressBar';
+
+interface OpicViewProps {
+  onSpeak: (text: string) => void;
+  isPlaying: boolean;
+  playingText?: string | null;
+}
+
+const MEMORIZED_KEY = 'kang_opic_memorized';
+
+// 하단바 프리셋에서 진입할 때 localStorage에 저장해 둔 필터 값을 읽어오는 헬퍼
+const loadSaved = <T,>(key: string, fallback: T): T => {
+  try {
+    const saved = localStorage.getItem(key);
+    return saved ? (JSON.parse(saved) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+};
+
+export const OpicView: React.FC<OpicViewProps> = ({ onSpeak, isPlaying, playingText = null }) => {
+  // 필터 상태를 localStorage에 저장해 하단바 프리셋 진입 시에도 유지
+  const [mode, setMode] = useState<'train' | 'test'>(() => loadSaved('opic_mode', 'train'));
+  const [selectedWeek, setSelectedWeek] = useState<number | 'all'>(() => loadSaved('opic_week', 1));
+  const [levelFilter, setLevelFilter] = useState<'all' | 'IM' | 'IH'>(() => loadSaved('opic_level', 'all'));
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [showMemorizedOnly, setShowMemorizedOnly] = useState<boolean>(() => loadSaved('opic_memorized_only', false));
+
+  useEffect(() => { try { localStorage.setItem('opic_mode', JSON.stringify(mode)); } catch {} }, [mode]);
+  useEffect(() => { try { localStorage.setItem('opic_week', JSON.stringify(selectedWeek)); } catch {} }, [selectedWeek]);
+  useEffect(() => { try { localStorage.setItem('opic_level', JSON.stringify(levelFilter)); } catch {} }, [levelFilter]);
+  useEffect(() => { try { localStorage.setItem('opic_memorized_only', JSON.stringify(showMemorizedOnly)); } catch {} }, [showMemorizedOnly]);
+
+  const { isRecording, elapsedSec, recordings, startRecording, stopRecording, deleteRecording } = useRecorder();
+
+  const memorizedIds = useMemo(() => {
+    try {
+      const saved = localStorage.getItem(MEMORIZED_KEY);
+      return new Set<string>(saved ? JSON.parse(saved) : []);
+    } catch {
+      return new Set<string>();
+    }
+  }, [expandedId]); // expanded 토글 시재계산되도록
+
+  const filtered = useMemo(() => {
+    return opicQuestions.filter((q) => {
+      if (selectedWeek !== 'all' && q.week !== selectedWeek) return false;
+      if (levelFilter !== 'all' && q.level !== levelFilter) return false;
+      if (showMemorizedOnly && !memorizedIds.has(q.id)) return false;
+      return true;
+    });
+  }, [selectedWeek, levelFilter, showMemorizedOnly, memorizedIds]);
+
+  const memorizedCount = memorizedIds.size;
+
+  // 스텝업: 주차별 8단계 진행률 (외운 질문 기준)
+  const stepInfos: StepInfo[] = opicWeeks.map((w, idx) => {
+    const done = w.questions.filter((q) => memorizedIds.has(q.id)).length;
+    const prevWeek = idx > 0 ? opicWeeks[idx - 1] : null;
+    const prevTotal = prevWeek ? prevWeek.questions.length : 0;
+    const prevDone = prevWeek ? prevWeek.questions.filter((q) => memorizedIds.has(q.id)).length : 0;
+    const prevPercent = prevTotal > 0 ? prevDone / prevTotal : 1;
+    const unlocked = idx === 0 || prevPercent >= 0.8;
+    return {
+      id: String(w.week),
+      label: `${w.week}주차`,
+      title: `${w.questions.length}문항`,
+      total: w.questions.length,
+      done,
+      unlocked,
+      isCurrent: selectedWeek === w.week,
+    };
+  });
+  const handleSelectStep = (stepId: string) => {
+    if (stepId === 'all') setSelectedWeek('all');
+    else setSelectedWeek(Number(stepId));
+  };
+
+  // 자유 학습 모드: ON이면 80% 잠금 없이 모든 주차해금
+  const [freeMode, setFreeMode] = useState<boolean>(() => loadSaved('opic_free_mode', false));
+  useEffect(() => { try { localStorage.setItem('opic_free_mode', JSON.stringify(freeMode)); } catch {} }, [freeMode]);
+
+  // 상태 필터 + 검색
+  const [statusFilter, setStatusFilter] = useState<'all' | 'undone' | 'done'>(() => loadSaved('opic_status_filter', 'all'));
+  const [searchQuery, setSearchQuery] = useState('');
+  useEffect(() => { try { localStorage.setItem('opic_status_filter', JSON.stringify(statusFilter)); } catch {} }, [statusFilter]);
+
+  // 필터링된 질문 목록 (주차/레벨/외운것 + 상태/검색)
+  const filteredWithStatus = useMemo(() => {
+    let list = filtered;
+    if (statusFilter === 'done') list = list.filter((q) => memorizedIds.has(q.id));
+    else if (statusFilter === 'undone') list = list.filter((q) => !memorizedIds.has(q.id));
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      list = list.filter((item) =>
+        item.question.toLowerCase().includes(q) ||
+        item.korean.includes(q) ||
+        item.category.toLowerCase().includes(q) ||
+        item.keyPhrases.some((p) => p.toLowerCase().includes(q))
+      );
+    }
+    return list;
+  }, [filtered, statusFilter, searchQuery, memorizedIds]);
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        icon={Mic}
+        eyebrow="OPIc speaking training"
+        title="실전 답변을 만드는 오픽 스피킹"
+        description={`질문 ${opicQuestions.length}개를 8주 로드맵으로 학습합니다. 모범답안으로 표현을 익히고 마이크 녹음으로 나만의 답변을 완성해보세요.`}
+      />
+
+      {/* 모드 탭: 훈련 / 실전 모의고사 */}
+      <div className="flex items-center gap-1 bg-slate-100/90 p-1 rounded-2xl text-xs font-bold w-full sm:w-fit">
+        <button
+          onClick={() => setMode('train')}
+          className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl transition-all ${
+            mode === 'train' ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          <ListChecks className="w-3.5 h-3.5" />
+          질문 훈련 ({opicQuestions.length}문항)
+        </button>
+        <button
+          onClick={() => setMode('test')}
+          className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl transition-all ${
+            mode === 'test' ? 'bg-white text-amber-700 shadow-xs' : 'text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          <Trophy className="w-3.5 h-3.5" />
+          실전 모의고사
+        </button>
+      </div>
+
+      {mode === 'test' ? (
+        <OpicTestPanel />
+      ) : (
+        <>
+      {/* 8주 로드맵 */}
+      <div className="bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs">
+        <div className="flex items-center gap-2 text-xs font-bold text-slate-500 uppercase tracking-wide mb-3">
+          <CalendarRange className="w-4 h-4 text-indigo-500" />
+          8주 로드맵 (주차별 스텝업, 외운 기준 80% 시 다음 주차해금)
+        </div>
+        <StepProgressBar
+          steps={stepInfos}
+          onSelectStep={handleSelectStep}
+          accentColor="purple"
+          compact
+          freeMode={freeMode}
+          onToggleFreeMode={() => setFreeMode((v) => !v)}
+        />
+      </div>
+
+      {/* 필터 */}
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl text-xs font-bold">
+          {(['all', 'IM', 'IH'] as const).map((lv) => (
+            <button
+              key={lv}
+              onClick={() => setLevelFilter(lv)}
+              className={`px-3 py-1.5 rounded-lg transition-all ${levelFilter === lv ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-500 hover:text-slate-800'}`}
+            >
+              {lv === 'all' ? '전체 레벨' : lv}
+            </button>
+          ))}
+        </div>
+        <button
+          onClick={() => setShowMemorizedOnly((v) => !v)}
+          className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all border ${
+            showMemorizedOnly ? 'bg-emerald-50 border-emerald-300 text-emerald-700' : 'bg-white border-slate-200 text-slate-500 hover:text-slate-800'
+          }`}
+        >
+          <CheckCircle2 className="w-3.5 h-3.5" />
+          외운 질문만 ({memorizedCount}개)
+        </button>
+        {/* 상태 필터 */}
+        <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+          {(['all', 'undone', 'done'] as const).map((st) => (
+            <button
+              key={st}
+              onClick={() => setStatusFilter(st)}
+              className={`px-2.5 py-1.5 rounded-lg transition-all ${statusFilter === st ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
+            >
+              {st === 'all' ? '전체' : st === 'undone' ? '미완료' : '완료'}
+            </button>
+          ))}
+        </div>
+        {/* 검색창 */}
+        <input
+          type="text"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="질문·뜻·카테고리 검색..."
+          className="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 border border-transparent focus:border-indigo-300 focus:bg-white focus:outline-none w-40 sm:w-52"
+        />
+        <span className="text-xs text-slate-400 font-semibold ml-auto flex items-center gap-1">
+          <Filter className="w-3.5 h-3.5" />
+          {filteredWithStatus.length}개질문
+        </span>
+      </div>
+
+      {/*질문 목록 */}
+      <div className="space-y-3">
+        {filteredWithStatus.map((q) => (
+          <OpicQuestionCard
+            key={q.id}
+            question={q}
+            isExpanded={expandedId === q.id}
+            onToggleExpand={() => setExpandedId(expandedId === q.id ? null : q.id)}
+            onSpeak={onSpeak}
+            isPlaying={isPlaying}
+            playingText={playingText}
+            isRecording={isRecording}
+            elapsedSec={elapsedSec}
+            recordings={recordings}
+            onStartRecording={() => startRecording()}
+            onStopRecording={stopRecording}
+            onDeleteRecording={deleteRecording}
+          />
+        ))}
+        {filteredWithStatus.length === 0 && (
+          <div className="bg-white rounded-3xl p-10 text-center border border-slate-200/80">
+            <p className="text-sm font-bold text-slate-600">해당 조건의 질문이 없습니다</p>
+          </div>
+        )}
+      </div>
+        </>
+      )}
+    </div>
+  );
+};
+
+
+
+================================================================================
+FILE: src/components/quiz/QuizSection.tsx
+INDIVIDUAL TXT: ui-review-text/source/src/components/quiz/QuizSection.tsx.txt
+SHA256: 256dea916ccddd0e421130e35a534609e84a4abe1fe905b11872d9cf835bccb5
+================================================================================
+import React, { useState } from 'react';
+import { QuizQuestion } from '../../types';
+import { CheckCircle2, XCircle, HelpCircle, ArrowRight, RotateCcw } from 'lucide-react';
+
+interface QuizCardProps {
+  quizzes: QuizQuestion[];
+  onCompleteQuiz?: (quizId: string) => void;
+  onMarkWrong?: (quizId: string) => void;
+  onClearWrong?: (quizId: string) => void;
+}
+
+export const QuizSection: React.FC<QuizCardProps> = ({ quizzes, onCompleteQuiz, onMarkWrong, onClearWrong }) => {
+  const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string>>({});
+  const [showResults, setShowResults] = useState<Record<string, boolean>>({});
+
+  const handleSelect = (quizId: string, option: string) => {
+    setSelectedAnswers(prev => ({ ...prev, [quizId]: option }));
+  };
+
+  const handleCheck = (quiz: QuizQuestion) => {
+    setShowResults(prev => ({ ...prev, [quiz.id]: true }));
+    if (selectedAnswers[quiz.id] === quiz.answer) {
+      if (onCompleteQuiz) onCompleteQuiz(quiz.id);
+      if (onClearWrong) onClearWrong(quiz.id);
+    } else if (onMarkWrong) {
+      onMarkWrong(quiz.id);
+    }
+  };
+
+  // 제출 후 선택/결과를 초기화하여 다시 풀 수 있게 함
+  const handleRetry = (quizId: string) => {
+    setSelectedAnswers(prev => {
+      const next = { ...prev };
+      delete next[quizId];
+      return next;
+    });
+    setShowResults(prev => {
+      const next = { ...prev };
+      delete next[quizId];
+      return next;
+    });
+  };
+
+  if (!quizzes || quizzes.length === 0) return null;
+
+  const submittedCount = Object.keys(showResults).length;
+  const correctCount = quizzes.filter((q) => showResults[q.id] && selectedAnswers[q.id] === q.answer).length;
+
+  return (
+    <div className="premium-hero mt-8 p-5 sm:p-7">
+      <div className="mb-6 flex items-center justify-between gap-3 border-b border-white/10 pb-5">
+        <div>
+          <span className="rounded-full border border-white/10 bg-white/[0.07] px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-indigo-200">
+            Self Check Quiz
+          </span>
+          <h3 className="mt-2 text-lg font-extrabold text-white sm:text-xl">이해한 내용을 확인해보세요</h3>
+          <p className="text-xs text-slate-400 mt-0.5">
+            강성태 영문법 단원별 핵심 확인 문제를 풀며 개념을 확고히 다져보세요.
+          </p>
+        </div>
+        {submittedCount > 0 && (
+          <div className="shrink-0 text-right">
+            <span
+              className={`inline-block px-3 py-1.5 rounded-full text-xs font-black border whitespace-nowrap ${
+                correctCount === quizzes.length
+                  ? 'bg-emerald-950/60 text-emerald-300 border-emerald-700/50'
+                  : 'bg-indigo-950/60 text-indigo-300 border-indigo-800/40'
+              }`}
+            >
+              정답 {correctCount} / {quizzes.length}
+            </span>
+            {submittedCount < quizzes.length && (
+              <div className="text-[10px] text-slate-500 mt-1 font-semibold">
+                {submittedCount}/{quizzes.length}개 풀이 완료
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      <div className="space-y-6">
+        {quizzes.map((quiz, idx) => {
+          const selected = selectedAnswers[quiz.id];
+          const isSubmitted = showResults[quiz.id];
+          const isCorrect = selected === quiz.answer;
+
+          return (
+            <div key={quiz.id} className="bg-slate-800/60 rounded-2xl p-4 sm:p-5 border border-slate-700/60">
+              <div className="flex items-start gap-3">
+                <span className="flex-shrink-0 w-6 h-6 rounded-full bg-indigo-600/30 text-indigo-300 font-bold text-xs flex items-center justify-center border border-indigo-500/40 mt-0.5">
+                  {idx + 1}
+                </span>
+                <div className="flex-1">
+                  <div className="text-sm sm:text-base font-semibold text-slate-100 leading-snug">
+                    {quiz.question}
+                  </div>
+
+                  {quiz.koreanPrompt && (
+                    <div className="text-xs text-slate-400 mt-1">
+                      {quiz.koreanPrompt}
+                    </div>
+                  )}
+
+                  {/* Options */}
+                  {quiz.options && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-4">
+                      {quiz.options.map((option) => {
+                        const isOptionSelected = selected === option;
+                        let btnStyle = "bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700";
+
+                        if (isSubmitted) {
+                          if (option === quiz.answer) {
+                            btnStyle = "bg-emerald-950/80 text-emerald-300 border-emerald-500 font-bold";
+                          } else if (isOptionSelected && !isCorrect) {
+                            btnStyle = "bg-rose-950/80 text-rose-300 border-rose-500";
+                          }
+                        } else if (isOptionSelected) {
+                          btnStyle = "bg-indigo-600 text-white border-indigo-500 font-bold";
+                        }
+
+                        return (
+                          <button
+                            key={option}
+                            onClick={() => !isSubmitted && handleSelect(quiz.id, option)}
+                            disabled={isSubmitted}
+                            className={`p-3 rounded-xl border text-left text-xs sm:text-sm font-medium transition-all ${btnStyle}`}
+                          >
+                            {option}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {/* Submit / Check button */}
+                  {!isSubmitted && (
+                    <div className="mt-4 flex justify-end">
+                      <button
+                        onClick={() => handleCheck(quiz)}
+                        disabled={!selected}
+                        className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                          selected
+                            ? 'bg-indigo-500 hover:bg-indigo-600 text-white shadow-md shadow-indigo-900/50'
+                            : 'bg-slate-700 text-slate-500 cursor-not-allowed'
+                        }`}
+                      >
+                        <span>정답 확인하기</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Result & Explanation */}
+                  {isSubmitted && (
+                    <div className={`mt-4 p-4 rounded-xl border ${
+                      isCorrect 
+                        ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-200' 
+                        : 'bg-rose-950/40 border-rose-500/40 text-rose-200'
+                    }`}>
+                      <div className="flex items-center gap-2 font-bold text-sm">
+                        {isCorrect ? (
+                          <>
+                            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                            <span>정답입니다.</span>
+                          </>
+                        ) : (
+                          <>
+                            <XCircle className="w-4 h-4 text-rose-400" />
+                            <span>아쉽네요! 정답: {quiz.answer}</span>
+                          </>
+                        )}
+                      </div>
+                      <div className="mt-2 text-xs leading-relaxed text-slate-300 flex items-start gap-1.5">
+                        <HelpCircle className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
+                        <span>{quiz.explanation}</span>
+                      </div>
+                      <div className="mt-3 flex justify-end">
+                        <button
+                          onClick={() => handleRetry(quiz.id)}
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-700/80 hover:bg-slate-600 text-slate-200 text-[11px] font-bold transition-colors"
+                        >
+                          <RotateCcw className="w-3.5 h-3.5" />
+                          <span>다시 풀기</span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+
+
+================================================================================
+FILE: src/components/reading/ReadingView.tsx
+INDIVIDUAL TXT: ui-review-text/source/src/components/reading/ReadingView.tsx.txt
+SHA256: 21576bdc1f7fee53bfbe4abdf769ec4c2919c1c6062f0b2027ecf3f2d9467f7c
+================================================================================
+// 독해 뷰: 짧은 영어 지문 읽기 + 3문항질문 풀이 + 완료 체크
+import React, { useState, useMemo, useEffect } from 'react';
+import { readingPassages } from '../../data/readingData';
+import { ReadingPassage } from '../../types';
+import { BookOpenText, Eye, CheckCircle2, XCircle, Languages, ArrowRight, List, LayoutGrid, ChevronLeft, ChevronRight, ScanSearch, BookMarked, Timer, Shuffle, PenLine, FileText } from 'lucide-react';
+import { StepProgressBar, StepInfo, findNextUndone } from '../common/StepProgressBar';
+import { WordTooltip } from '../common/WordTooltip';
+import { countAnsweredQuestions } from '../../utils/reading';
+import { ParseMode } from './modes/ParseMode';
+import { VocabMode } from './modes/VocabMode';
+import { SpeedMode } from './modes/SpeedMode';
+import { ClozeMode } from './modes/ClozeMode';
+import { SummaryMode } from './modes/SummaryMode';
+
+type StudyMode = 'read' | 'parse' | 'vocab' | 'speed' | 'cloze' | 'summary';
+
+interface ReadingViewProps {
+  onSpeak: (text: string) => void;
+  isPlaying: boolean;
+  playingText?: string | null;
+  onAddToSRS?: (word: string, meaning: string) => boolean;
+}
+
+type LevelFilter = 'all' | 'easy' | 'medium' | 'hard';
+
+const DONE_KEY = 'kang_reading_done';
+
+// 하단바 프리셋 진입 시 localStorage에 저장된 필터 값을 읽어오는 헬퍼
+const loadSaved = <T,>(key: string, fallback: T): T => {
+  try {
+    const saved = localStorage.getItem(key);
+    return saved ? (JSON.parse(saved) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+};
+
+export const ReadingView: React.FC<ReadingViewProps> = ({ onSpeak, isPlaying, playingText = null, onAddToSRS }) => {
+  const [levelFilter, setLevelFilter] = useState<LevelFilter>(() => loadSaved('reading_level', 'all'));
+  useEffect(() => { try { localStorage.setItem('reading_level', JSON.stringify(levelFilter)); } catch {} }, [levelFilter]);
+  const [selectedId, setSelectedId] = useState<string>(() => loadSaved('reading_selected_id', readingPassages[0].id));
+  useEffect(() => { try { localStorage.setItem('reading_selected_id', JSON.stringify(selectedId)); } catch {} }, [selectedId]);
+  const [showKorean, setShowKorean] = useState(false);
+  const [answers, setAnswers] = useState<Record<string, number | null>>(() => loadSaved('reading_answers', {}));
+  const [submitted, setSubmitted] = useState<boolean>(() => loadSaved('reading_submitted', false));
+  useEffect(() => { try { localStorage.setItem('reading_answers', JSON.stringify(answers)); } catch {} }, [answers]);
+  useEffect(() => { try { localStorage.setItem('reading_submitted', JSON.stringify(submitted)); } catch {} }, [submitted]);
+
+  // 퀴즈 모드: 한 번에 한 편씩 문제 푸는 형식 (기본 ON)
+  const [quizMode, setQuizMode] = useState<boolean>(() => loadSaved('reading_quiz_mode', true));
+  useEffect(() => { try { localStorage.setItem('reading_quiz_mode', JSON.stringify(quizMode)); } catch {} }, [quizMode]);
+
+  // 학습 모드: 정독/구문분석/어휘/속독/빈칸/요약
+  const [studyMode, setStudyMode] = useState<StudyMode>(() => loadSaved('reading_study_mode', 'read'));
+  useEffect(() => { try { localStorage.setItem('reading_study_mode', JSON.stringify(studyMode)); } catch {} }, [studyMode]);
+
+  // Day 분할: 하루 20편씩
+  const DAY_SIZE = 20;
+  const [selectedDay, setSelectedDay] = useState<number>(() => loadSaved('reading_day', 1));
+  useEffect(() => { try { localStorage.setItem('reading_day', JSON.stringify(selectedDay)); } catch {} }, [selectedDay]);
+
+  const passages = useMemo(
+    () => (levelFilter === 'all' ? readingPassages : readingPassages.filter((p) => p.level === levelFilter)),
+    [levelFilter]
+  );
+
+  // Day 필터링 (0이면 전체)
+  const totalDays = Math.ceil(passages.length / DAY_SIZE) || 1;
+  const dayFiltered = useMemo(() => {
+    if (selectedDay === 0) return passages;
+    const start = (selectedDay - 1) * DAY_SIZE;
+    return passages.slice(start, start + DAY_SIZE);
+  }, [passages, selectedDay]);
+
+  const passage: ReadingPassage = passages.find((p) => p.id === selectedId) ?? dayFiltered[0] ?? readingPassages[0];
+
+  const [doneIds, setDoneIds] = useState<Set<string>>(() => {
+    try {
+      const saved = localStorage.getItem(DONE_KEY);
+      return new Set<string>(saved ? JSON.parse(saved) : []);
+    } catch {
+      return new Set<string>();
+    }
+  });
+
+  const selectPassage = (id: string) => {
+    setSelectedId(id);
+    // 답안은 문항 id 기준이라 유지, 제출/한글보기만 초기화
+    setSubmitted(false);
+    setShowKorean(false);
+  };
+
+  const allCorrect = passage.questions.every((q) => answers[q.id] === q.answerIndex);
+
+  const submit = () => {
+    setSubmitted(true);
+    if (allCorrect) {
+      const updated = new Set(doneIds).add(passage.id);
+      setDoneIds(updated);
+      try {
+        localStorage.setItem(DONE_KEY, JSON.stringify([...updated]));
+      } catch { /* ignore */ }
+    }
+  };
+
+  const answeredCount = countAnsweredQuestions(passage.questions, answers);
+
+  // 현재 Day 내 지문 순서
+  const currentDayIndex = dayFiltered.findIndex((p) => p.id === passage.id);
+  const prevPassage = currentDayIndex > 0 ? dayFiltered[currentDayIndex - 1] : null;
+  const nextPassage = currentDayIndex >= 0 && currentDayIndex < dayFiltered.length - 1 ? dayFiltered[currentDayIndex + 1] : null;
+  // 다음 미완료 지문 (Day 범위 내, 없으면 전체에서)
+  const nextUndoneInDay = findNextUndone(dayFiltered, doneIds);
+  const nextUndoneAll = nextUndoneInDay ?? findNextUndone(passages, doneIds);
+
+  const goNext = () => {
+    if (nextUndoneAll && nextUndoneAll.id !== passage.id) {
+      selectPassage(nextUndoneAll.id);
+    } else if (nextPassage) {
+      selectPassage(nextPassage.id);
+    }
+  };
+
+  // 스텝업: 레벨별 3단계構成
+  const stepLevels: Array<{ id: LevelFilter; label: string; title: string }> = [
+    { id: 'easy', label: 'Step 1', title: '쉬운 지문' },
+    { id: 'medium', label: 'Step 2', title: '보통 지문' },
+    { id: 'hard', label: 'Step 3', title: '어려운 지문' },
+  ];
+  const stepInfos: StepInfo[] = stepLevels.map((sl, idx) => {
+    const items = readingPassages.filter((p) => p.level === sl.id);
+    const done = items.filter((p) => doneIds.has(p.id)).length;
+    const prevStep = idx > 0 ? stepLevels[idx - 1] : null;
+    const prevItems = prevStep ? readingPassages.filter((p) => p.level === prevStep.id) : [];
+    const prevDone = prevStep ? prevItems.filter((p) => doneIds.has(p.id)).length : 0;
+    const prevPercent = prevItems.length > 0 ? prevDone / prevItems.length : 1;
+    const unlocked = idx === 0 || prevPercent >= 0.8;
+    return {
+      id: sl.id,
+      label: sl.label,
+      title: sl.title,
+      total: items.length,
+      done,
+      unlocked,
+      isCurrent: levelFilter === sl.id || (levelFilter === 'all' && idx === 0),
+    };
+  });
+  const handleSelectStep = (stepId: string) => {
+    setLevelFilter(stepId as LevelFilter);
+    const items = readingPassages.filter((p) => p.level === stepId);
+    const next = findNextUndone(items, doneIds) ?? items[0];
+    if (next) selectPassage(next.id);
+  };
+
+  // 자유 학습 모드: ON이면 80% 잠금 없이 모든 단계해금
+  const [freeMode, setFreeMode] = useState<boolean>(() => loadSaved('reading_free_mode', false));
+  useEffect(() => { try { localStorage.setItem('reading_free_mode', JSON.stringify(freeMode)); } catch {} }, [freeMode]);
+  // 다음 미완료 지문 바로가기
+  const nextUndone = findNextUndone(
+    levelFilter === 'all' ? readingPassages : readingPassages.filter((p) => p.level === levelFilter),
+    doneIds
+  );
+
+  return (
+    <div className="space-y-6">
+      {/* 헤더 */}
+      <div className="premium-hero p-5 text-white sm:p-7">
+        <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-indigo-200">
+          <BookOpenText className="h-4 w-4" />Reading comprehension
+        </div>
+        <h2 className="mt-4 text-2xl font-extrabold tracking-[-0.03em] text-white sm:text-3xl">한 지문을 깊이 읽는 독해 훈련</h2>
+        <p className="mt-2 text-sm leading-6 text-slate-300">지문 {readingPassages.length}편 · 하루 {DAY_SIZE}편씩 추천 · 완료 {doneIds.size}편 ({Math.round((doneIds.size / readingPassages.length) * 100)}%)</p>
+        <div className="mt-5 flex flex-wrap items-center gap-2">
+          <button
+            onClick={() => setQuizMode((v) => !v)}
+            className={`flex items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-xs font-bold transition-all ${quizMode ? 'bg-white text-[#172033]' : 'border border-white/15 bg-white/[0.07] text-slate-200 hover:bg-white/15'}`}
+          >
+            {quizMode ? <LayoutGrid className="h-3.5 w-3.5" /> : <List className="h-3.5 w-3.5" />}
+            {quizMode ? '퀴즈 모드' : '목록 보기'}
+          </button>
+          <span className="text-[11px] font-bold text-indigo-200">Day</span>
+          <select value={selectedDay} onChange={(e) => setSelectedDay(Number(e.target.value))} className="rounded-xl border border-white/15 bg-white/[0.07] px-3 py-2.5 text-xs font-bold text-white">
+            <option value={0}>전체 ({passages.length}편)</option>
+            {Array.from({ length: totalDays }, (_, i) => i + 1).map((d) => <option key={d} value={d}>Day {d} ({Math.min(DAY_SIZE, passages.length - (d - 1) * DAY_SIZE)}편)</option>)}
+          </select>
+          <span className="text-[11px] font-bold text-slate-300">현재 Day {selectedDay === 0 ? '전체' : selectedDay} · {currentDayIndex + 1}/{dayFiltered.length}</span>
+        </div>
+      </div>
+
+      {/* 스텝업 진행률 */}
+      <div className="bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs">
+        <div className="flex items-center justify-between mb-3">
+          <div className="text-xs font-bold text-slate-500 uppercase tracking-wide">
+            단계별 진행 (완료 80% 시 다음 단계해금)
+          </div>
+          {nextUndone && (
+            <button
+              onClick={() => selectPassage(nextUndone.id)}
+              className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold hover:bg-emerald-700 transition-colors"
+            >
+              다음 미완료 지문 <ArrowRight className="w-3 h-3" />
+            </button>
+          )}
+        </div>
+        <StepProgressBar
+          steps={stepInfos}
+          onSelectStep={handleSelectStep}
+          accentColor="emerald"
+          freeMode={freeMode}
+          onToggleFreeMode={() => setFreeMode((v) => !v)}
+        />
+      </div>
+
+      {/* 학습 모드 탭 */}
+      <div className="flex items-center gap-1 bg-slate-100/90 p-1 rounded-2xl text-xs font-bold overflow-x-auto">
+        {([
+          { id: 'read', label: '정독·문제', icon: FileText },
+          { id: 'parse', label: '구문분석', icon: ScanSearch },
+          { id: 'vocab', label: '핵심어휘', icon: BookMarked },
+          { id: 'speed', label: '속독훈련', icon: Timer },
+          { id: 'cloze', label: '빈칸추론', icon: Shuffle },
+          { id: 'summary', label: '한문장요약', icon: PenLine },
+        ] as const).map((m) => {
+          const Icon = m.icon;
+          return (
+            <button
+              key={m.id}
+              onClick={() => setStudyMode(m.id)}
+              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl whitespace-nowrap transition-all ${
+                studyMode === m.id ? 'bg-white text-emerald-700 shadow-xs' : 'text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              <Icon className="w-3.5 h-3.5" />
+              {m.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* 지문 선택 (목록 보기 모드일 때만 표시) */}
+      {!quizMode && (
+      <div className="bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs">
+        <div className="flex flex-wrap items-center gap-2 mb-3">
+          {(['all', 'easy', 'medium', 'hard'] as const).map((lv) => (
+            <button
+              key={lv}
+              onClick={() => setLevelFilter(lv)}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${levelFilter === lv ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+            >
+              {lv === 'all' ? '전체' : lv === 'easy' ? '쉬움' : lv === 'medium' ? '보통' : '어려움'}
+            </button>
+          ))}
+          <span className="text-[11px] font-bold text-emerald-600 ml-auto">
+            완료 {doneIds.size}/{readingPassages.length}편
+          </span>
+        </div>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-96 overflow-y-auto">
+          {dayFiltered.map((p) => (
+            <button
+              key={p.id}
+              onClick={() => selectPassage(p.id)}
+              className={`text-left p-3 rounded-2xl border transition-all ${
+                passage.id === p.id
+                  ? 'bg-emerald-50 border-emerald-300 shadow-sm'
+                  : 'bg-white border-slate-200 hover:border-emerald-200 hover:bg-emerald-50/40'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-sm font-black text-slate-900">{p.title}</span>
+                {doneIds.has(p.id) && <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />}
+              </div>
+              <span className={`text-[9px] font-black px-1.5 py-0.5 rounded-full mt-1 inline-block ${p.level === 'easy' ? 'bg-emerald-100 text-emerald-700' : p.level === 'medium' ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700'}`}>
+                {p.level}
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+      )}
+
+      {/* 모드별 콘텐츠 */}
+      {studyMode === 'parse' && <ParseMode passage={passage} onSpeak={onSpeak} isPlaying={isPlaying} playingText={playingText} />}
+      {studyMode === 'vocab' && <VocabMode passage={passage} onSpeak={onSpeak} isPlaying={isPlaying} playingText={playingText} />}
+      {studyMode === 'speed' && <SpeedMode passage={passage} onSpeak={onSpeak} isPlaying={isPlaying} playingText={playingText} />}
+      {studyMode === 'cloze' && <ClozeMode passage={passage} onSpeak={onSpeak} isPlaying={isPlaying} playingText={playingText} />}
+      {studyMode === 'summary' && <SummaryMode passage={passage} onSpeak={onSpeak} isPlaying={isPlaying} playingText={playingText} />}
+
+      {/* 정독 모드: 지문 본문 +質問 */}
+      {studyMode === 'read' && (
+      <>
+      {/* PC 2단 레이아웃 (lg 이상): 좌측 지문 sticky / 우측質問 */}
+      <div className="lg:grid lg:grid-cols-2 lg:gap-6 lg:items-start space-y-6 lg:space-y-0">
+      {/* 지문 본문 (좌측, PC에서 sticky) */}
+      <div className="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs lg:sticky lg:top-24">
+        <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
+          <h3 className="text-base sm:text-lg font-black text-slate-900">{passage.title}</h3>
+          <div className="flex items-center gap-1.5">
+            <button
+              onClick={() => onSpeak(passage.passage)}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${
+                isPlaying && playingText === passage.passage
+                  ? 'bg-rose-500 text-white'
+                  : 'bg-indigo-600 hover:bg-indigo-700 text-white'
+              }`}
+            >
+              <Eye className="w-3.5 h-3.5" />
+              지문 전체 듣기
+            </button>
+            <button
+              onClick={() => setShowKorean((v) => !v)}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors ${
+                showKorean ? 'bg-emerald-50 border-emerald-300 text-emerald-700' : 'bg-white border-slate-200 text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              <Languages className="w-3.5 h-3.5" />
+              {showKorean ? '한글 요약 숨기기' : '한글 요약 보기'}
+            </button>
+          </div>
+        </div>
+        <p className="text-sm sm:text-[15px] leading-relaxed text-slate-800 whitespace-pre-line font-medium">
+          <WordTooltip text={passage.passage} onAddToSRS={onAddToSRS} />
+        </p>
+        {showKorean && (
+          <p className="mt-3 text-xs text-slate-500 bg-slate-50 border border-slate-100 rounded-2xl p-3 leading-relaxed">
+            {passage.koreanSummary}
+          </p>
+        )}
+      </div>
+
+      {/*질문 (우측) */}
+      <div className="space-y-3">
+        <h3 className="text-sm font-bold text-slate-700 px-1">문항 ({passage.questions.length}개)</h3>
+        {passage.questions.map((q, qi) => {
+          const selected = answers[q.id];
+          const isCorrect = submitted && selected === q.answerIndex;
+          const isWrong = submitted && selected !== undefined && selected !== null && selected !== q.answerIndex;
+          return (
+            <div key={q.id} className="bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs">
+              <p className="text-sm font-bold text-slate-900 leading-snug">
+                <span className="text-indigo-500 mr-1.5">Q{qi + 1}.</span>
+                {q.question}
+              </p>
+              <div className="mt-3 grid sm:grid-cols-2 gap-2">
+                {q.options.map((opt, oi) => {
+                  const isSelected = selected === oi;
+                  const isAnswer = submitted && oi === q.answerIndex;
+                  return (
+                    <button
+                      key={oi}
+                      onClick={() => {
+                        if (submitted) return;
+                        setAnswers((prev) => ({ ...prev, [q.id]: oi }));
+                      }}
+                      className={`text-left px-3.5 py-2.5 rounded-xl border text-xs font-bold transition-all ${
+                        isAnswer
+                          ? 'bg-emerald-50 border-emerald-400 text-emerald-700'
+                          : isSelected && isWrong
+                            ? 'bg-rose-50 border-rose-400 text-rose-700'
+                            : isSelected
+                              ? 'bg-indigo-50 border-indigo-400 text-indigo-700'
+                              : 'bg-white border-slate-200 text-slate-600 hover:border-indigo-200 hover:bg-indigo-50/40'
+                      }`}
+                    >
+                      <span className="mr-1.5 text-slate-400">{String.fromCharCode(65 + oi)}.</span>
+                      {opt}
+                      {isAnswer && <CheckCircle2 className="inline w-3.5 h-3.5 ml-1.5 text-emerald-500" />}
+                      {isSelected && isWrong && <XCircle className="inline w-3.5 h-3.5 ml-1.5 text-rose-500" />}
+                    </button>
+                  );
+                })}
+              </div>
+              {submitted && (
+                <p className={`mt-3 text-xs leading-relaxed rounded-xl p-3 border ${isCorrect ? 'bg-emerald-50 border-emerald-100 text-emerald-800' : 'bg-slate-50 border-slate-100 text-slate-600'}`}>
+                  {q.explanation}
+                </p>
+              )}
+            </div>
+          );
+        })}
+
+        {!submitted ? (
+          <button
+            onClick={submit}
+            disabled={answeredCount < passage.questions.length}
+            className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-bold transition-colors"
+          >
+            채점하기 ({answeredCount}/{passage.questions.length}개 응답)
+          </button>
+        ) : (
+          <div className={`rounded-2xl p-4 text-sm font-bold border ${allCorrect ? 'bg-emerald-50 border-emerald-300 text-emerald-700' : 'bg-amber-50 border-amber-300 text-amber-700'}`}>
+            {allCorrect
+              ? '모든 문항 정답! 완료 표시되었습니다.'
+              : `${passage.questions.filter((q) => answers[q.id] === q.answerIndex).length}/${passage.questions.length}개 정답 — 해설을확인하고 다시 풀어보세요.`}
+            <div className="flex flex-wrap gap-2 mt-2">
+              <button
+                onClick={() => {
+                  setAnswers({});
+                  setSubmitted(false);
+                }}
+                className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors"
+              >
+                다시 풀기
+              </button>
+              <button
+                onClick={goNext}
+                className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black transition-all ${
+                  allCorrect
+                    ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-100 animate-pulse'
+                    : 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                }`}
+              >
+                {allCorrect ? '다음 문제로 이동' : '다음 지문으로'} <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+      </div>{/* lg 2단 레이아웃 닫기 */}
+
+      {/* 이전/다음 지문 이동 (퀴즈 모드 하단) */}
+      {quizMode && (
+        <div className="flex items-center justify-between gap-3">
+          {prevPassage ? (
+            <button
+              onClick={() => selectPassage(prevPassage.id)}
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-all"
+            >
+              <ChevronLeft className="w-3.5 h-3.5" /> 이전 지문
+            </button>
+          ) : <span />}
+          <span className="text-xs font-bold text-slate-400">
+            {currentDayIndex + 1} / {dayFiltered.length}
+          </span>
+          {nextPassage ? (
+            <button
+              onClick={() => selectPassage(nextPassage.id)}
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-all"
+            >
+              다음 지문 <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+          ) : selectedDay !== 0 && selectedDay < totalDays ? (
+            <button
+              onClick={() => {
+                setSelectedDay(selectedDay + 1);
+                const nextDayStart = selectedDay * DAY_SIZE;
+                const first = passages[nextDayStart];
+                if (first) selectPassage(first.id);
+                window.scrollTo(0, 0);
+              }}
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-all"
+            >
+              Day {selectedDay + 1}로 이동 <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+          ) : (
+            <span className="text-xs font-bold text-emerald-600 px-2">모든 지문을 다 보셨네요!</span>
+          )}
+        </div>
+      )}
+      </>
+      )}
+    </div>
+  );
+};
+
+
+
+================================================================================
+FILE: src/components/reading/modes/ClozeMode.tsx
+INDIVIDUAL TXT: ui-review-text/source/src/components/reading/modes/ClozeMode.tsx.txt
+SHA256: 9bbf65eede640360d9c1748215c9b4ec49b6c5cad84d02d1e359b887f1053a93
+================================================================================
+// 빈칸 추론 모드: 지문의 문장에서 단어를 빈칸으로 만들고 4지선다로 맞히기 (문맥 추론력 훈련)
+import React, { useState, useMemo, useEffect } from 'react';
+import { ModeProps } from './types';
+import { Shuffle, CheckCircle2, XCircle, RotateCcw } from 'lucide-react';
+
+interface ClozeItem {
+  sentenceIdx: number;
+  display: string;      // 빈칸 처리된 문장
+  answer: string;       // 정답 단어
+  options: string[];     // 4지선다
+  hint: string;
+}
+
+function makeClozeItem(sentence: string, allWords: string[]): ClozeItem | null {
+  const words = sentence.split(' ');
+  const candidates = words
+    .map((w, i) => ({ w: w.replace(/[^a-zA-Z']/g, ''), i }))
+    .filter(({ w }) => w.length >= 4);
+  if (candidates.length === 0) return null;
+  const pick = candidates[Math.floor(Math.random() * candidates.length)];
+  const masked = words.map((w, i) => (i === pick.i ? '_____' : w)).join(' ');
+
+  // 오답 선택지: 같은 지문의 다른 단어들에서 무작위 3개
+  const others = allWords.filter((w) => w.toLowerCase() !== pick.w.toLowerCase() && w.length >= 4);
+  const shuffled = [...others].sort(() => Math.random() - 0.5).slice(0, 3);
+  const options = [pick.w, ...shuffled].sort(() => Math.random() - 0.5);
+
+  return {
+    sentenceIdx: 0,
+    display: masked,
+    answer: pick.w.toLowerCase(),
+    options,
+    hint: `${pick.w[0]}...${pick.w[pick.w.length - 1]} (${pick.w.length}글자)`,
+  };
+}
+
+export const ClozeMode: React.FC<ModeProps> = ({ passage }) => {
+  const allWords = useMemo(() => passage.passage.split(/\s+/).map((w) => w.replace(/[^a-zA-Z']/g, '')).filter((w) => w.length >= 3), [passage.passage]);
+  const sentences = useMemo(() => passage.passage.split(/(?<=[.!?])\s+/).filter((s) => s.trim().length > 10), [passage.passage]);
+
+  const [item, setItem] = useState<ClozeItem | null>(null);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [checked, setChecked] = useState(false);
+  const [correctCount, setCorrectCount] = useState(0);
+  const [totalCount, setTotalCount] = useState(0);
+
+  const newItem = () => {
+    const s = sentences[Math.floor(Math.random() * sentences.length)];
+    const c = makeClozeItem(s, allWords);
+    if (c) {
+      c.sentenceIdx = sentences.indexOf(s);
+      setItem(c);
+      setSelected(null);
+      setChecked(false);
+    }
+  };
+
+  useEffect(() => { newItem(); }, []);
+
+  const check = () => {
+    if (!selected || !item) return;
+    setChecked(true);
+    setTotalCount((t) => t + 1);
+    if (selected.toLowerCase().replace(/[^a-z']/g, '') === item.answer) {
+      setCorrectCount((c) => c + 1);
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="bg-purple-50 border border-purple-200 rounded-2xl p-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2 text-purple-700 text-xs font-black uppercase tracking-wide">
+            <Shuffle className="w-4 h-4" />
+            빈칸 추론 모드
+          </div>
+          <span className="text-xs font-bold text-purple-600">정답 {correctCount}/{totalCount}</span>
+        </div>
+        <p className="text-xs text-purple-800/80 mt-1">
+          문맥을 보고 빈칸에 들어갈 알맞은 단어를 고르세요. 추론력을 키웁니다.
+        </p>
+      </div>
+
+      {item && (
+        <div className="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs">
+          <p className="text-[11px] font-bold text-slate-400 mb-2">문장 {item.sentenceIdx + 1}</p>
+          <p className="text-base sm:text-lg font-medium text-slate-800 leading-relaxed">
+            {item.display.split('_____').map((part, i, arr) => (
+              <React.Fragment key={i}>
+                {part}
+                {i < arr.length - 1 && (
+                  <span className={`inline-block min-w-20 text-center font-black border-b-2 mx-1 ${
+                    checked
+                      ? selected?.toLowerCase().replace(/[^a-z']/g, '') === item.answer
+                        ? 'text-emerald-600 border-emerald-400'
+                        : 'text-rose-600 border-rose-400'
+                      : 'text-purple-600 border-purple-400'
+                  }`}>
+                    {checked ? item.answer : '_____'}
+                  </span>
+                )}
+              </React.Fragment>
+            ))}
+          </p>
+          <p className="text-xs text-slate-400 mt-2">힌트: {item.hint}</p>
+
+          {/* 선택지 */}
+          <div className="grid grid-cols-2 gap-2 mt-4">
+            {item.options.map((opt) => {
+              const isAnswer = checked && opt.toLowerCase() === item.answer;
+              const isSelectedWrong = checked && selected === opt && opt.toLowerCase() !== item.answer;
+              return (
+                <button
+                  key={opt}
+                  onClick={() => !checked && setSelected(opt)}
+                  disabled={checked}
+                  className={`px-3.5 py-2.5 rounded-xl border text-sm font-bold transition-all ${
+                    isAnswer ? 'bg-emerald-50 border-emerald-400 text-emerald-700'
+                      : isSelectedWrong ? 'bg-rose-50 border-rose-400 text-rose-700'
+                      : selected === opt ? 'bg-purple-50 border-purple-400 text-purple-700'
+                      : 'bg-white border-slate-200 text-slate-600 hover:border-purple-200'
+                  }`}
+                >
+                  {opt}
+                  {isAnswer && <CheckCircle2 className="inline w-4 h-4 ml-1 text-emerald-500" />}
+                  {isSelectedWrong && <XCircle className="inline w-4 h-4 ml-1 text-rose-500" />}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* 버튼 */}
+          <div className="flex gap-2 mt-4">
+            {!checked ? (
+              <button
+                onClick={check}
+                disabled={!selected}
+                className="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-40 text-white text-sm font-bold transition-colors"
+              >
+                확인
+              </button>
+            ) : (
+              <button
+                onClick={newItem}
+                className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-sm font-bold transition-colors"
+              >
+                <RotateCcw className="w-4 h-4" /> 다음 문제
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+
+
+================================================================================
+FILE: src/components/reading/modes/ParseMode.tsx
+INDIVIDUAL TXT: ui-review-text/source/src/components/reading/modes/ParseMode.tsx.txt
+SHA256: 6fd3f5bc948d4abe8bc7d5e0496cc44ae4a064597744bcaad5190121f857e691
+================================================================================
+// 구문 분석 모드: 지문의 문장을 S/V/O 등構成요소로 색상 하이라이트해서 구조 파악训 Marit
+// 실제 파싱은struktor이 어려우므로, 문장 내 키워드(주어候補, 동사, 전치사구 등)를 하이라이트하는 방식
+import React, { useMemo } from 'react';
+import { ModeProps } from './types';
+import { ScanSearch, Volume2 } from 'lucide-react';
+
+// 간단한 휴리스틱: 대문자로 시작하는 명사구=주어후보, ing/ed/to부정사=동사후보, 전치사구separate
+const PREPS = ['in', 'on', 'at', 'to', 'for', 'of', 'with', 'by', 'from', 'about', 'into', 'over', 'after', 'before', 'between'];
+
+interface Token {
+  word: string;
+  type: 'subject' | 'verb' | 'object' | 'prep' | 'other';
+}
+
+function analyzeSentence(sentence: string): Token[] {
+  const words = sentence.replace(/[^\w\s']/g, ' ').split(/\s+/).filter(Boolean);
+  const tokens: Token[] = [];
+  let foundVerb = false;
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i];
+    const lower = w.toLowerCase();
+    if (!foundVerb && (w.endsWith('ed') || w.endsWith('ing') || ['is', 'are', 'was', 'were', 'has', 'have', 'had', 'do', 'does', 'did', 'can', 'could', 'will', 'would', 'may', 'might', 'must', 'shall', 'should'].includes(lower) || (i > 0 && w[0] === w[0].toUpperCase() === false && w.length > 3 && !PREPS.includes(lower)))) {
+      // 첫 동사후보 (과거형/ing/조동사/일반동사 추정)
+      if (!PREPS.includes(lower)) {
+        tokens.push({ word: w, type: 'verb' });
+        foundVerb = true;
+        continue;
+      }
+    }
+    if (i === 0 && w[0] === w[0].toUpperCase()) {
+      tokens.push({ word: w, type: 'subject' });
+      continue;
+    }
+    if (PREPS.includes(lower)) {
+      tokens.push({ word: w, type: 'prep' });
+      continue;
+    }
+    tokens.push({ word: w, type: 'other' });
+  }
+  // 첫 토큰이 subject가 아니면 other로
+  if (tokens.length > 0 && tokens[0].type !== 'subject' && tokens[0].type !== 'verb') {
+    tokens[0] = { word: tokens[0].word, type: 'subject' };
+  }
+  return tokens;
+}
+
+const typeStyle: Record<string, string> = {
+  subject: 'bg-blue-100 text-blue-800 border-b-2 border-blue-400',
+  verb: 'bg-rose-100 text-rose-800 border-b-2 border-rose-400 font-black',
+  object: 'bg-amber-100 text-amber-800 border-b-2 border-amber-400',
+  prep: 'bg-purple-100 text-purple-700 border-b-2 border-purple-300',
+  other: 'text-slate-700',
+};
+
+const typeLabel: Record<string, string> = {
+  subject: '주어',
+  verb: '동사',
+  object: '목적어/보어',
+  prep: '전치사구',
+  other: '기타',
+};
+
+export const ParseMode: React.FC<ModeProps> = ({ passage, onSpeak, isPlaying, playingText }) => {
+  const sentences = useMemo(() => passage.passage.split(/(?<=[.!?])\s+/).filter((s) => s.trim().length > 0), [passage.passage]);
+  const analyzed = useMemo(() => sentences.map((s) => ({ sentence: s, tokens: analyzeSentence(s) })), [sentences]);
+
+  return (
+    <div className="space-y-4">
+      <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4">
+        <div className="flex items-center gap-2 text-blue-700 text-xs font-black uppercase tracking-wide">
+          <ScanSearch className="w-4 h-4" />
+          구문 분석 모드
+        </div>
+        <p className="text-xs text-blue-800/80 mt-1">
+          문장별로 <span className="font-bold text-blue-600">주어</span>·<span className="font-bold text-rose-600">동사</span>·<span className="font-bold text-purple-600">전치사구</span>를 색상으로 표시합니다. 긴 문장의 뼈대를 파악하세요.
+        </p>
+        {/* 범례 */}
+        <div className="flex flex-wrap gap-2 mt-2">
+          {Object.entries(typeLabel).map(([k, label]) => (
+            <span key={k} className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${typeStyle[k]}`}>{label}</span>
+          ))}
+        </div>
+      </div>
+
+      {analyzed.map((a, idx) => (
+        <div key={idx} className="bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-xs font-black text-slate-400">문장 {idx + 1}</span>
+            <button
+              onClick={() => onSpeak(a.sentence)}
+              className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors ${
+                isPlaying && playingText === a.sentence ? 'bg-rose-500 text-white' : 'bg-indigo-100 text-indigo-700 hover:bg-indigo-200'
+              }`}
+            >
+              <Volume2 className="w-3 h-3" /> 듣기
+            </button>
+          </div>
+          <p className="text-sm sm:text-[15px] leading-loose">
+            {a.tokens.map((t, ti) => (
+              <span key={ti} className={`px-0.5 rounded ${typeStyle[t.type]}`} title={typeLabel[t.type]}>
+                {t.word}{' '}
+              </span>
+            ))}
+          </p>
+        </div>
+      ))}
+    </div>
+  );
+};

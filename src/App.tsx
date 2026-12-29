@@ -4,6 +4,9 @@ import { QuizQuestion } from './types';
 import { Header } from './components/common/Header';
 import { UnitDetail } from './components/chapter/UnitDetail';
 import { SentenceCard } from './components/study/SentenceCard';
+import { SentenceList } from './components/study/SentenceList';
+import { StudyTabs, StudyTab } from './components/study/StudyTabs';
+import { StudyMobileHeader } from './components/study/StudyMobileHeader';
 import { QuizSection } from './components/quiz/QuizSection';
 import { OverviewView } from './components/chapter/OverviewView';
 import { BookmarksView } from './components/chapter/BookmarksView';
@@ -13,7 +16,6 @@ import { BottomNav } from './components/common/BottomNav';
 import { ToastProvider } from './components/common/Toast';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { SkeletonCard } from './components/common/SkeletonCard';
-import { StepProgressBar, StepInfo } from './components/common/StepProgressBar';
 import { OnboardingModal } from './components/common/OnboardingModal';
 import { InstallBanner, BeforeInstallPromptEvent } from './components/common/InstallBanner';
 import { ReviewView } from './components/review/ReviewView';
@@ -29,7 +31,7 @@ import { getDueSrsWords, getSrsWordId } from './utils/srs';
 import { getStoredModuleCounts, LEARNING_META } from './utils/learningMeta';
 import { CurriculumPlanId, getCurriculumDayForUnit } from './utils/curriculum';
 import { BEFORE_INSTALL_PROMPT_EVENT } from './utils/pwa';
-import { Headphones, Pause, Sparkles, ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2 } from 'lucide-react';
 
 // 무거운 탭 지연 로딩 (초기 번들 경량화): 홈 진입 시 바로 로드되지 않음
 const OpicView = lazy(() => import('./components/opic/OpicView').then((m) => ({ default: m.OpicView })));
@@ -58,6 +60,10 @@ export const App: React.FC = () => {
   const [vocabDay, setVocabDay] = useState<number | null>(null);
   const [curriculumPlanId, setCurriculumPlanId] = useState<CurriculumPlanId>('4weeks');
   const [activeSentenceId, setActiveSentenceId] = useState<string | null>(null);
+  const [studyTab, setStudyTab] = useState<StudyTab>('concept');
+  const [sentenceDetailOpen, setSentenceDetailOpen] = useState(false);
+  const [studyTreeOpen, setStudyTreeOpen] = useState(false);
+  const previousStudyUnitRef = useRef<string | null>(null);
   const mainRef = useRef<HTMLElement>(null);
   const shouldFocusMainRef = useRef(false);
 
@@ -266,6 +272,9 @@ export const App: React.FC = () => {
     setVocabDay(null);
     setSelectedChapterId(chapId);
     setSelectedUnitId(unitId);
+    setStudyTab('concept');
+    setSentenceDetailOpen(false);
+    setStudyTreeOpen(false);
     setCurrentView('study');
     window.scrollTo(0, 0);
   };
@@ -274,6 +283,11 @@ export const App: React.FC = () => {
   const currentUnit = useMemo(() => {
     return currentChapter.units.find((u) => u.id === selectedUnitId) || currentChapter.units[0];
   }, [currentChapter, selectedUnitId]);
+
+  const currentStudyDay = useMemo(
+    () => getCurriculumDayForUnit(curriculumPlanId, currentUnit.id),
+    [curriculumPlanId, currentUnit],
+  );
 
   // All sentences across all 14 chapters
   const allSentences = useMemo(() => {
@@ -326,28 +340,59 @@ export const App: React.FC = () => {
     : 0;
 
   useEffect(() => {
+    if (previousStudyUnitRef.current === currentUnit.id) return;
+    previousStudyUnitRef.current = currentUnit.id;
     const nextSentence = currentUnit.sentences.find((sentence) => !completedSentences.includes(sentence.id)) ?? currentUnit.sentences[0];
     setActiveSentenceId(nextSentence?.id ?? null);
   }, [currentUnit, completedSentences]);
 
-  const sentenceSteps = useMemo<StepInfo[]>(() => currentUnit.sentences.map((sentence, index) => ({
-    id: sentence.id,
-    label: `Step ${index + 1}`,
-    title: `문장 ${index + 1}`,
-    total: 1,
-    done: completedSentences.includes(sentence.id) ? 1 : 0,
-    unlocked: true,
-    isCurrent: sentence.id === activeSentenceId,
-  })), [currentUnit, completedSentences, activeSentenceId]);
+  const activeSentenceIndex = Math.max(0, currentUnit.sentences.findIndex((sentence) => sentence.id === activeSentenceId));
+  const activeSentence = currentUnit.sentences[activeSentenceIndex] ?? currentUnit.sentences[0];
 
-  const handleSelectSentenceStep = (sentenceId: string) => {
-    setActiveSentenceId(sentenceId);
-    const card = document.getElementById(`sentence-${sentenceId}`);
-    if (!card) return;
+  const openSentenceDetail = (sentenceId: string) => {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    card.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
-    card.focus({ preventScroll: true });
+    setActiveSentenceId(sentenceId);
+    setStudyTab('sentences');
+    setSentenceDetailOpen(true);
+    setStudyTreeOpen(false);
+    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
   };
+
+  const closeSentenceDetail = () => {
+    const sentenceId = activeSentenceId;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setSentenceDetailOpen(false);
+    requestAnimationFrame(() => {
+      const row = sentenceId ? document.getElementById(`sentence-row-${sentenceId}`) : null;
+      row?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+      row?.focus({ preventScroll: true });
+    });
+  };
+
+  const handleStudyTabChange = (tab: StudyTab) => {
+    setStudyTab(tab);
+    setSentenceDetailOpen(false);
+    setStudyTreeOpen(false);
+  };
+
+  const handleCompleteAndNext = (sentenceId: string) => {
+    if (!completedSentences.includes(sentenceId)) toggleSentenceComplete(sentenceId);
+    const index = currentUnit.sentences.findIndex((sentence) => sentence.id === sentenceId);
+    const nextSentence = currentUnit.sentences[index + 1];
+    if (nextSentence) {
+      openSentenceDetail(nextSentence.id);
+    } else {
+      closeSentenceDetail();
+    }
+  };
+
+  useEffect(() => {
+    if (!sentenceDetailOpen || studyTab !== 'sentences' || !activeSentenceId) return;
+    const frame = requestAnimationFrame(() => {
+      document.getElementById(`sentence-${activeSentenceId}`)?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [activeSentenceId, sentenceDetailOpen, studyTab]);
 
   // 북마크 복습 모아듣기 핸들러
   const handleToggleAutoPlayBookmarks = () => {
@@ -449,6 +494,24 @@ export const App: React.FC = () => {
         resumeLabel={resumeStudyLabel}
       />
 
+      {currentView === 'study' && (
+        <StudyMobileHeader
+          mode={studyTab === 'sentences' && sentenceDetailOpen ? 'detail' : 'overview'}
+          weekNumber={currentStudyDay?.weekNumber ?? 1}
+          dayNumber={currentStudyDay?.dayNumber ?? 1}
+          unitTitle={currentUnit.title}
+          sentenceIndex={activeSentenceIndex}
+          sentenceCount={currentUnit.sentences.length}
+          treeOpen={studyTreeOpen}
+          onBack={studyTab === 'sentences' && sentenceDetailOpen ? closeSentenceDetail : () => changeView('curriculum')}
+          onToggleTree={() => setStudyTreeOpen((open) => !open)}
+          rate={rate}
+          onRateChange={setRate}
+          isDark={isDark}
+          onToggleDark={() => setIsDark((value) => !value)}
+        />
+      )}
+
       <main ref={mainRef} tabIndex={-1} className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
         <ErrorBoundary key={currentView}>
           <div className="animate-page-in">
@@ -497,106 +560,161 @@ export const App: React.FC = () => {
 
         {/* VIEW 1: Unit Study with Sidebar Tree */}
         {currentView === 'study' && (
-          <div className="flex flex-col lg:flex-row items-start gap-6">
+          <div className="mx-auto flex w-full max-w-[1320px] flex-col items-start justify-center gap-6 lg:flex-row">
             <SidebarTree
               selectedUnitId={selectedUnitId}
               onSelectUnit={goToUnit}
               completedSentencesCount={completedSentencesCount}
               planId={curriculumPlanId}
+              isMobileOpen={studyTreeOpen}
+              onMobileOpenChange={setStudyTreeOpen}
+              showMobileSummary={false}
             />
 
-            <div className="flex-1 min-w-0 w-full space-y-6">
-              <UnitDetail unit={currentUnit} />
+            <div className="w-full min-w-0 flex-1 space-y-5 lg:max-w-[900px]">
+              <StudyTabs
+                activeTab={studyTab}
+                sentenceCount={currentUnit.sentences.length}
+                onChange={handleStudyTabChange}
+              />
 
-              <div className="space-y-4 pt-2">
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              {studyTab === 'concept' && (
+                <UnitDetail
+                  unit={currentUnit}
+                  onStartSentences={() => handleStudyTabChange('sentences')}
+                />
+              )}
+
+              {studyTab === 'sentences' && !sentenceDetailOpen && (
+                <>
+                  <SentenceList
+                    sentences={currentUnit.sentences}
+                    completedIds={completedSentences}
+                    activeSentenceId={activeSentenceId}
+                    onSelectSentence={openSentenceDetail}
+                    onToggleAutoPlay={handleToggleAutoPlayUnit}
+                    isAutoPlaying={isAutoPlaying}
+                    autoPlayIndex={autoPlayIndex}
+                    isPlaying={isPlaying}
+                    playingText={currentText}
+                  />
+                  <DictationSection
+                    sentences={currentUnit.sentences}
+                    onSpeak={speak}
+                    isPlaying={isPlaying}
+                    playingText={currentText}
+                  />
+                </>
+              )}
+
+              {studyTab === 'sentences' && sentenceDetailOpen && activeSentence && (
+                <div className="space-y-4">
                   <div>
-                    <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-brand">
-                      <Sparkles className="h-3.5 w-3.5" />Sentence practice
-                    </p>
-                    <div className="mt-1.5 flex flex-wrap items-baseline gap-2">
-                      <h3 className="text-xl font-extrabold tracking-[-0.025em] text-ink">핵심 예문 훈련</h3>
-                      <span className="text-sm font-semibold text-faint">{currentUnit.sentences.length}문장</span>
+                    <div className="mb-2 flex items-center justify-between gap-3 text-xs font-bold">
+                      <span className="tabular-nums text-ink">문장 {activeSentenceIndex + 1} / {currentUnit.sentences.length}</span>
+                      <span className="tabular-nums text-faint">전체 {unitProgressPercent}% 완료</span>
                     </div>
-                    <p className="mt-1 text-sm text-muted">완료 {unitCompletedCount}개 · 진행률 {unitProgressPercent}%</p>
+                    <div className="h-1.5 overflow-hidden rounded-full bg-subtle">
+                      <div
+                        className="h-full rounded-full bg-brand transition-all duration-500"
+                        style={{ width: `${((activeSentenceIndex + 1) / currentUnit.sentences.length) * 100}%` }}
+                      />
+                    </div>
                   </div>
 
-                  <button
-                    onClick={handleToggleAutoPlayUnit}
-                    className={`secondary-button w-full sm:w-auto ${isAutoPlaying ? '!border-danger-line !bg-danger-soft !text-danger' : ''}`}
-                    title="유닛 내 모든 예문을 원어민 발음으로 연속 재생하며 따라 읽습니다"
-                  >
-                    {isAutoPlaying ? <Pause className="h-4 w-4" /> : <Headphones className="h-4 w-4 text-brand" />}
-                    <span>{isAutoPlaying ? `쉐도잉 정지 (${autoPlayIndex + 1}/${currentUnit.sentences.length})` : '유닛 전체 쉐도잉'}</span>
-                  </button>
-                </div>
-
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-subtle">
-                  <div className="h-full rounded-full bg-brand transition-all duration-500" style={{ width: `${unitProgressPercent}%` }} />
-                </div>
-
-                <div className="surface-card p-3 sm:p-4">
-                  <div className="mb-3 flex items-center justify-between gap-2 px-1">
-                    <span className="text-xs font-extrabold text-ink">문장 단계</span>
-                    <span className="text-[11px] font-bold tabular-nums text-faint">{unitCompletedCount} / {currentUnit.sentences.length} 완료</span>
+                  <div className="hidden flex-wrap gap-2 sm:flex" aria-label="문장 단계">
+                    {currentUnit.sentences.map((sentence, index) => {
+                      const completed = completedSentences.includes(sentence.id);
+                      const active = sentence.id === activeSentence.id;
+                      return (
+                        <button
+                          key={sentence.id}
+                          type="button"
+                          onClick={() => openSentenceDetail(sentence.id)}
+                          className={`min-w-11 rounded-xl border px-3 py-2 text-xs font-extrabold tabular-nums transition-colors ${active ? 'border-brand bg-brand text-canvas' : completed ? 'border-success-line bg-success-soft text-success' : 'border-line bg-surface text-muted hover:border-brand'}`}
+                          aria-pressed={active}
+                          aria-label={`문장 ${index + 1}${completed ? ', 완료됨' : ''}`}
+                        >
+                          {completed ? '✓ ' : ''}{String(index + 1).padStart(2, '0')}
+                        </button>
+                      );
+                    })}
                   </div>
-                  <StepProgressBar steps={sentenceSteps} onSelectStep={handleSelectSentenceStep} compact />
-                </div>
 
-                {currentUnit.sentences.map((sentence, idx) => (
                   <SentenceCard
-                    key={sentence.id}
-                    id={`sentence-${sentence.id}`}
-                    sentence={sentence}
-                    index={idx + 1}
-                    isBookmarked={isBookmarked(sentence.id)}
-                    isCompleted={isCompleted(sentence.id)}
-                    isCurrent={sentence.id === activeSentenceId}
+                    id={`sentence-${activeSentence.id}`}
+                    sentence={activeSentence}
+                    index={activeSentenceIndex + 1}
+                    total={currentUnit.sentences.length}
+                    focused
+                    hideCompletionButton
+                    installBannerVisible={showInstallBanner}
+                    isBookmarked={isBookmarked(activeSentence.id)}
+                    isCompleted={isCompleted(activeSentence.id)}
                     onToggleBookmark={handleToggleBookmark}
                     onToggleComplete={toggleSentenceComplete}
                     onSpeak={speak}
+                    speechRate={rate}
                     onAddToSRS={handleAddToSRS}
                     isPlaying={isPlaying}
                     playingText={currentText}
-                    isCurrentPlaying={isAutoPlaying && autoPlayIndex === idx}
+                    isCurrentPlaying={isAutoPlaying && autoPlayIndex === activeSentenceIndex}
                   />
-                ))}
-              </div>
 
-              <DictationSection
-                sentences={currentUnit.sentences}
-                onSpeak={speak}
-                isPlaying={isPlaying}
-                playingText={currentText}
-              />
+                  <div className={`sticky z-30 -mx-1 flex items-stretch gap-3 rounded-2xl border border-line bg-canvas p-2 backdrop-blur sm:mx-0 lg:static lg:border-0 lg:bg-transparent lg:p-0 ${showInstallBanner ? 'bottom-[calc(10.5rem+env(safe-area-inset-bottom))]' : 'bottom-[calc(5.25rem+env(safe-area-inset-bottom))]'}`}>
+                    <button
+                      type="button"
+                      onClick={() => activeSentenceIndex > 0 && openSentenceDetail(currentUnit.sentences[activeSentenceIndex - 1].id)}
+                      disabled={activeSentenceIndex === 0}
+                      className="secondary-button !w-14 !rounded-2xl !px-0 disabled:cursor-not-allowed disabled:opacity-40"
+                      aria-label="이전 문장"
+                    >
+                      <ArrowLeft className="h-5 w-5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleCompleteAndNext(activeSentence.id)}
+                      className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-success px-4 py-3 text-sm font-extrabold text-canvas transition-colors hover:bg-success-strong"
+                    >
+                      <CheckCircle2 className="h-5 w-5" />
+                      {completedSentences.includes(activeSentence.id) ? '다음 문장' : '완료 후 다음'}
+                      <ArrowRight className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+              )}
 
-              <QuizSection
-                quizzes={currentUnit.quizzes}
-                onCompleteQuiz={markQuizComplete}
-                onMarkWrong={handleMarkQuizWrong}
-                onClearWrong={handleClearQuizWrong}
-              />
+              {studyTab === 'quiz' && (
+                <QuizSection
+                  quizzes={currentUnit.quizzes}
+                  onCompleteQuiz={markQuizComplete}
+                  onMarkWrong={handleMarkQuizWrong}
+                  onClearWrong={handleClearQuizWrong}
+                />
+              )}
 
-              <div className="flex items-stretch justify-between gap-3 pt-2">
-                {prevUnit ? (
-                  <button onClick={() => goToUnit(prevUnit.chapterId, prevUnit.unit.id)} className="secondary-button min-w-0 flex-1 justify-start !px-4 !py-3 text-left">
-                    <ArrowLeft className="h-4 w-4 shrink-0" />
-                    <span className="min-w-0">
-                      <span className="block text-[10px] font-bold uppercase tracking-wide text-faint">Previous unit</span>
-                      <span className="mt-0.5 block truncate text-xs">CH {String(prevUnit.chapterNumber).padStart(2, '0')} · U{String(prevUnit.unit.unitNumber).padStart(2, '0')} {prevUnit.unit.title}</span>
-                    </span>
-                  </button>
-                ) : <span className="flex-1" />}
-                {nextUnit ? (
-                  <button onClick={() => goToUnit(nextUnit.chapterId, nextUnit.unit.id)} className="primary-button min-w-0 flex-1 justify-between !px-4 !py-3 text-left">
-                    <span className="min-w-0">
-                      <span className="block text-[10px] font-bold uppercase tracking-wide opacity-70">Next unit</span>
-                      <span className="mt-0.5 block truncate text-xs">CH {String(nextUnit.chapterNumber).padStart(2, '0')} · U{String(nextUnit.unit.unitNumber).padStart(2, '0')} {nextUnit.unit.title}</span>
-                    </span>
-                    <ArrowRight className="h-4 w-4 shrink-0" />
-                  </button>
-                ) : <span className="flex flex-1 items-center justify-end text-sm font-bold text-muted">마지막 유닛입니다. 수고하셨어요.</span>}
-              </div>
+              {!(studyTab === 'sentences' && sentenceDetailOpen) && (
+                <div className="flex items-stretch justify-between gap-3 pt-2">
+                  {prevUnit ? (
+                    <button onClick={() => goToUnit(prevUnit.chapterId, prevUnit.unit.id)} className="secondary-button min-w-0 flex-1 justify-start !px-4 !py-3 text-left">
+                      <ArrowLeft className="h-4 w-4 shrink-0" />
+                      <span className="min-w-0">
+                        <span className="block text-[10px] font-bold uppercase tracking-wide text-faint">Previous unit</span>
+                        <span className="mt-0.5 block truncate text-xs">CH {String(prevUnit.chapterNumber).padStart(2, '0')} · U{String(prevUnit.unit.unitNumber).padStart(2, '0')} {prevUnit.unit.title}</span>
+                      </span>
+                    </button>
+                  ) : <span className="flex-1" />}
+                  {nextUnit ? (
+                    <button onClick={() => goToUnit(nextUnit.chapterId, nextUnit.unit.id)} className="primary-button min-w-0 flex-1 justify-between !px-4 !py-3 text-left">
+                      <span className="min-w-0">
+                        <span className="block text-[10px] font-bold uppercase tracking-wide opacity-70">Next unit</span>
+                        <span className="mt-0.5 block truncate text-xs">CH {String(nextUnit.chapterNumber).padStart(2, '0')} · U{String(nextUnit.unit.unitNumber).padStart(2, '0')} {nextUnit.unit.title}</span>
+                      </span>
+                      <ArrowRight className="h-4 w-4 shrink-0" />
+                    </button>
+                  ) : <span className="flex flex-1 items-center justify-end text-sm font-bold text-muted">마지막 유닛입니다. 수고하셨어요.</span>}
+                </div>
+              )}
             </div>
           </div>
         )}

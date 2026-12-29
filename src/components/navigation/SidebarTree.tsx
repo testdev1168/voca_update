@@ -8,6 +8,9 @@ interface SidebarTreeProps {
   onSelectUnit: (chapterId: string, unitId: string) => void;
   completedSentencesCount: Record<string, number>;
   planId: CurriculumPlanId;
+  isMobileOpen?: boolean;
+  onMobileOpenChange?: (open: boolean) => void;
+  showMobileSummary?: boolean;
 }
 
 const PLAN_LABELS: Record<CurriculumPlanId, string> = {
@@ -21,6 +24,9 @@ export const SidebarTree: React.FC<SidebarTreeProps> = ({
   onSelectUnit,
   completedSentencesCount,
   planId,
+  isMobileOpen: controlledMobileOpen,
+  onMobileOpenChange,
+  showMobileSummary = true,
 }) => {
   const units = useMemo(() => bookSyllabus.flatMap((chapter) => chapter.units.map((unit) => ({
     ...unit,
@@ -34,7 +40,12 @@ export const SidebarTree: React.FC<SidebarTreeProps> = ({
   const selectedDay = days.find((day) => day.unitIds.includes(currentUnit.id)) ?? null;
   const selectedWeekNumber = selectedDay?.weekNumber ?? 1;
   const [openWeeks, setOpenWeeks] = useState<Record<number, boolean>>({ [selectedWeekNumber]: true });
-  const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const [internalMobileOpen, setInternalMobileOpen] = useState(false);
+  const isMobileOpen = controlledMobileOpen ?? internalMobileOpen;
+  const setIsMobileOpen = (open: boolean) => {
+    if (controlledMobileOpen === undefined) setInternalMobileOpen(open);
+    onMobileOpenChange?.(open);
+  };
 
   useEffect(() => {
     setOpenWeeks((previous) => ({ ...previous, [selectedWeekNumber]: true }));
@@ -48,20 +59,22 @@ export const SidebarTree: React.FC<SidebarTreeProps> = ({
 
   return (
     <>
-      <div className="surface-card mb-4 w-full p-3 lg:hidden">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-2">
-            <span className="shrink-0 rounded-lg bg-brand-soft px-2 py-1 text-[10px] font-extrabold tabular-nums text-brand">
-              W{selectedDay?.weekNumber ?? 1} · D{selectedDay?.dayNumber ?? 1}
-            </span>
-            <span className="truncate text-xs font-bold text-ink">{currentUnit.title}</span>
+      {showMobileSummary && (
+        <div className="surface-card mb-4 w-full p-3 lg:hidden">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="shrink-0 rounded-lg bg-brand-soft px-2 py-1 text-[10px] font-extrabold tabular-nums text-brand">
+                W{selectedDay?.weekNumber ?? 1} · D{selectedDay?.dayNumber ?? 1}
+              </span>
+              <span className="truncate text-xs font-bold text-ink">{currentUnit.title}</span>
+            </div>
+            <button onClick={() => setIsMobileOpen(!isMobileOpen)} className="secondary-button shrink-0 !px-3 !py-2 text-xs" aria-expanded={isMobileOpen}>
+              {isMobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+              <span>{isMobileOpen ? '닫기' : '전체 목차'}</span>
+            </button>
           </div>
-          <button onClick={() => setIsMobileOpen(!isMobileOpen)} className="secondary-button shrink-0 !px-3 !py-2 text-xs" aria-expanded={isMobileOpen}>
-            {isMobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-            <span>{isMobileOpen ? '닫기' : '전체 목차'}</span>
-          </button>
         </div>
-      </div>
+      )}
 
       <aside className={`surface-card w-full shrink-0 self-start p-3 transition-all lg:sticky lg:top-24 lg:block lg:w-64 ${isMobileOpen ? 'mb-4 block' : 'hidden'}`} aria-label="주차별 학습 목차">
         <div className="mb-3 flex items-center justify-between border-b border-line px-1 pb-3">

@@ -28,6 +28,8 @@ interface SentenceCardProps {
   index?: number;
   total?: number;
   variant?: 'study' | 'review';
+  focused?: boolean;
+  hideCompletionButton?: boolean;
   onPrevious?: () => void;
   onNext?: () => void;
   footer?: React.ReactNode;
@@ -38,6 +40,7 @@ interface SentenceCardProps {
   onToggleBookmark: (id: string) => void;
   onToggleComplete: (id: string) => void;
   onSpeak: (text: string, customRate?: number, onEndCallback?: () => void) => void;
+  speechRate?: number;
   onAddToSRS?: (word: string, meaning: string) => boolean;
   isPlaying: boolean;
   playingText?: string | null;
@@ -120,6 +123,8 @@ export function SentenceCard({
   index,
   total,
   variant = 'study',
+  focused = false,
+  hideCompletionButton = false,
   onPrevious,
   onNext,
   footer,
@@ -130,13 +135,14 @@ export function SentenceCard({
   onToggleBookmark,
   onToggleComplete,
   onSpeak,
+  speechRate = 1,
   onAddToSRS,
   isPlaying,
   playingText = null,
   isCurrentPlaying = false,
 }: SentenceCardProps) {
   const isReview = variant === 'review';
-  const popupPositionClass = isReview
+  const popupPositionClass = isReview || focused
     ? installBannerVisible
       ? 'bottom-[calc(15rem+env(safe-area-inset-bottom))] max-h-[calc(100vh-17rem)]'
       : 'bottom-[calc(10rem+env(safe-area-inset-bottom))] max-h-[calc(100vh-12rem)]'
@@ -213,7 +219,7 @@ export function SentenceCard({
   const handleSpeakWithCount = () => {
     setRepeatCount((previous) => previous + 1);
     const play = (left: number) => {
-      onSpeak(sentence.sentence, 1, left > 1 ? () => play(left - 1) : undefined);
+      onSpeak(sentence.sentence, speechRate, left > 1 ? () => play(left - 1) : undefined);
     };
     play(repeatTimes);
   };
@@ -275,7 +281,7 @@ export function SentenceCard({
             wordTriggerRef.current = event.currentTarget;
             handleWordClick(word);
           }}
-          className={`max-w-full break-words rounded-lg px-1 py-0.5 text-left transition-colors ${isActive ? 'bg-brand-soft text-brand' : 'hover:bg-brand-soft hover:text-brand'} ${className}`}
+          className={`max-w-full break-words ${focused ? 'rounded-md px-0.5 py-0' : 'rounded-lg px-1 py-0.5'} text-left transition-colors ${isActive ? 'bg-brand-soft text-brand' : 'hover:bg-brand-soft hover:text-brand'} ${focused && isActive ? 'underline decoration-dotted underline-offset-4' : ''} ${className}`}
           title="단어 뜻과 품사 확인"
           aria-label={`${clean} 단어 뜻 보기`}
         >
@@ -322,65 +328,13 @@ export function SentenceCard({
         ))}
       </span>
     );
-  }, [sentence.sentence, sentence.breakdown, showStructureHighlight, activeWordText]);
+  }, [sentence.sentence, sentence.breakdown, showStructureHighlight, activeWordText, focused]);
 
-  return (
-    <article
-      id={id}
-      tabIndex={-1}
-      className={`surface-card relative scroll-mt-28 transition-all duration-200 ${isReview ? 'rounded-2xl p-4 sm:p-6' : 'p-5 sm:p-6'} ${isCurrent || isCurrentPlaying ? 'border-brand ring-2 ring-brand' : isCompleted ? 'border-success-line' : 'hover:border-line'}`}
-    >
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          {isReview ? (
-            <span className="rounded-lg bg-brand-soft px-2.5 py-1 text-[10px] font-extrabold text-brand">문장 복습</span>
-          ) : (
-            <>
-              <span className="flex h-8 min-w-8 items-center justify-center rounded-lg bg-subtle px-2 text-[11px] font-extrabold tabular-nums text-faint">
-                {index !== undefined ? String(index).padStart(2, '0') : <BookOpen className="h-3.5 w-3.5" />}
-              </span>
-              <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-faint">Sentence practice</span>
-            </>
-          )}
-          {repeatCount > 0 && (
-            <span className="flex items-center gap-1 rounded-lg bg-brand-soft px-2.5 py-1.5 text-[11px] font-bold tabular-nums text-brand">
-              <Volume2 className="h-3 w-3" />{repeatCount}회 낭독
-            </span>
-          )}
-        </div>
-        {isReview ? (
-          <div className="flex shrink-0 items-center gap-1">
-            <span className="mr-1 text-[11px] font-bold tabular-nums text-faint">
-              {String(index ?? 1).padStart(2, '0')} / {String(total ?? index ?? 1).padStart(2, '0')}
-            </span>
-            <button onClick={onPrevious} disabled={!onPrevious} className="flex h-7 w-7 items-center justify-center rounded-lg text-faint transition-colors hover:bg-subtle hover:text-ink disabled:cursor-not-allowed disabled:opacity-30" aria-label="이전 복습 문장">
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <button onClick={onNext} disabled={!onNext} className="flex h-7 w-7 items-center justify-center rounded-lg text-faint transition-colors hover:bg-subtle hover:text-ink disabled:cursor-not-allowed disabled:opacity-30" aria-label="다음 복습 문장">
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </div>
-        ) : isCompleted && (
-          <span className="flex items-center gap-1 rounded-full bg-success-soft px-2.5 py-1 text-[10px] font-extrabold text-success">
-            <CheckCircle2 className="h-3 w-3" />완료
-          </span>
-        )}
-      </div>
-
-      <div className={`${isReview ? 'mt-4 text-[21px] leading-[1.55]' : 'mt-5 text-[22px] leading-[1.6]'} font-bold tracking-[-0.025em] text-ink sm:text-[26px]`}>
-        {renderedSentence}
-      </div>
-
-      {!isReview && !showStructureHighlight && (
-        <p className="mt-3 flex items-center gap-1.5 text-xs leading-5 text-faint">
-          <BookOpen className="h-3.5 w-3.5 shrink-0" />문장 속 단어를 누르면 뜻과 품사를 확인할 수 있습니다.
-        </p>
-      )}
-
-      <div className={isReview ? 'mt-4 flex flex-wrap items-center gap-2' : 'mt-5 flex flex-col gap-2 min-[420px]:flex-row'}>
+  const listenControls = (
+      <div className={isReview ? 'mt-4 flex flex-wrap items-center gap-2' : focused ? 'mt-5 flex flex-row items-center gap-2' : 'mt-5 flex flex-col gap-2 min-[420px]:flex-row'}>
         <button
           onClick={handleSpeakWithCount}
-          aria-label="원어민 발음 1.0배속으로 듣기"
+          aria-label={`원어민 발음 ${speechRate.toFixed(1)}배속으로 듣기`}
           className={isReview
             ? `secondary-button !h-11 !flex-none !justify-start !px-4 text-xs ${isCurrentPlaying || isSpeakingThis ? 'animate-pulse' : ''}`
             : `flex h-12 flex-1 items-center justify-between rounded-2xl bg-brand px-4 text-sm font-extrabold text-canvas shadow-soft transition-colors hover:bg-brand-strong ${isCurrentPlaying || isSpeakingThis ? 'animate-pulse' : ''}`}
@@ -389,7 +343,7 @@ export function SentenceCard({
             <Volume2 className={isReview ? 'h-4 w-4' : 'h-5 w-5'} />
             {isCurrentPlaying || isSpeakingThis ? '재생 중...' : '원어민 듣기'}
           </span>
-          <span className={isReview ? 'ml-1 rounded-md bg-subtle px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums text-muted' : 'rounded-lg bg-white/15 px-2 py-1 text-[11px] font-extrabold tabular-nums'}>1.0x</span>
+          <span className={isReview ? 'ml-1 rounded-md bg-subtle px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums text-muted' : 'rounded-lg bg-white/15 px-2 py-1 text-[11px] font-extrabold tabular-nums'}>{speechRate.toFixed(1)}x</span>
         </button>
         <button
           onClick={() => setRepeatTimes((previous) => (previous >= 3 ? 1 : previous + 1))}
@@ -401,11 +355,14 @@ export function SentenceCard({
         </button>
       </div>
 
-      <div className={isReview ? 'mt-4 flex flex-wrap items-center gap-1' : 'mt-5 flex flex-wrap items-center gap-2 border-t border-line pt-4'}>
+  );
+
+  const secondaryControls = (
+      <div className={isReview ? 'mt-4 flex flex-wrap items-center gap-1' : focused ? `mt-5 grid ${sentence.breakdown ? 'grid-cols-2' : 'grid-cols-1'} gap-2 border-t border-line pt-4` : 'mt-5 flex flex-wrap items-center gap-2 border-t border-line pt-4'}>
         {sentence.breakdown && (
           <button
             onClick={() => setShowStructureHighlight(!showStructureHighlight)}
-            className={`secondary-button ${isReview ? '!border-transparent !bg-transparent !px-2.5 !py-2 text-[11px]' : '!py-2 text-xs'} ${showStructureHighlight ? '!border-brand !bg-brand-soft !text-brand' : ''}`}
+            className={`secondary-button ${isReview ? '!border-transparent !bg-transparent !px-2.5 !py-2 text-[11px]' : focused ? 'w-full !rounded-full !py-3 text-sm' : '!py-2 text-xs'} ${showStructureHighlight ? '!border-brand !bg-brand-soft !text-brand' : ''}`}
             aria-pressed={showStructureHighlight}
             title="주어, 동사, 목적어 구조를 색상과 슬래시로 분해합니다"
           >
@@ -414,22 +371,27 @@ export function SentenceCard({
         )}
         <button
           onClick={() => setShowExplanation(!showExplanation)}
-          className={`secondary-button ${isReview ? '!border-transparent !bg-transparent !px-2.5 !py-2 text-[11px]' : '!py-2 text-xs'}`}
+          className={`secondary-button ${isReview ? '!border-transparent !bg-transparent !px-2.5 !py-2 text-[11px]' : focused ? 'w-full !rounded-full !py-3 text-sm' : '!py-2 text-xs'}`}
           aria-expanded={showExplanation}
         >
           <Sparkles className="h-3.5 w-3.5 text-brand" />문법 해설
           {showExplanation ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
         </button>
-        <button
-          onClick={() => onToggleBookmark(sentence.id)}
-          className={`secondary-button ${isReview ? '!border-transparent !bg-transparent !px-2.5 !py-2 text-[11px]' : '!py-2 text-xs'} ${isBookmarked ? '!border-warning-line !bg-warning-soft !text-warning' : ''}`}
-          aria-pressed={isBookmarked}
-        >
-          <Star className={`h-3.5 w-3.5 ${isBookmarked ? 'fill-current' : ''}`} />
-          {isBookmarked ? '북마크됨' : '북마크'}
-        </button>
+        {!focused && (
+          <button
+            onClick={() => onToggleBookmark(sentence.id)}
+            className={`secondary-button ${isReview ? '!border-transparent !bg-transparent !px-2.5 !py-2 text-[11px]' : '!py-2 text-xs'} ${isBookmarked ? '!border-warning-line !bg-warning-soft !text-warning' : ''}`}
+            aria-pressed={isBookmarked}
+          >
+            <Star className={`h-3.5 w-3.5 ${isBookmarked ? 'fill-current' : ''}`} />
+            {isBookmarked ? '북마크됨' : '북마크'}
+          </button>
+        )}
       </div>
 
+  );
+
+  const interpretationPanel = (
       <div className="mt-4">
         {showKorean ? (
           <div className="rounded-2xl bg-subtle px-4 py-3">
@@ -457,11 +419,92 @@ export function SentenceCard({
         )}
       </div>
 
+  );
+
+  return (
+    <article
+      id={id}
+      tabIndex={-1}
+      className={`surface-card relative scroll-mt-28 transition-all duration-200 ${isReview ? 'rounded-2xl p-4 sm:p-6' : focused ? 'rounded-2xl p-5 sm:p-6' : 'p-5 sm:p-6'} ${isCurrent || isCurrentPlaying ? 'border-brand ring-2 ring-brand' : isCompleted ? 'border-success-line' : 'hover:border-line'}`}
+    >
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          {isReview ? (
+            <span className="rounded-lg bg-brand-soft px-2.5 py-1 text-[10px] font-extrabold text-brand">문장 복습</span>
+          ) : focused ? (
+            <span className="rounded-lg bg-brand-soft px-2.5 py-1 text-[11px] font-extrabold text-brand">문장 {String(index ?? 1).padStart(2, '0')}</span>
+          ) : (
+            <>
+              <span className="flex h-8 min-w-8 items-center justify-center rounded-lg bg-subtle px-2 text-[11px] font-extrabold tabular-nums text-faint">
+                {index !== undefined ? String(index).padStart(2, '0') : <BookOpen className="h-3.5 w-3.5" />}
+              </span>
+              <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-faint">Sentence practice</span>
+            </>
+          )}
+          {repeatCount > 0 && !focused && (
+            <span className="flex items-center gap-1 rounded-lg bg-brand-soft px-2.5 py-1.5 text-[11px] font-bold tabular-nums text-brand">
+              <Volume2 className="h-3 w-3" />{repeatCount}회 낭독
+            </span>
+          )}
+        </div>
+        {isReview ? (
+          <div className="flex shrink-0 items-center gap-1">
+            <span className="mr-1 text-[11px] font-bold tabular-nums text-faint">
+              {String(index ?? 1).padStart(2, '0')} / {String(total ?? index ?? 1).padStart(2, '0')}
+            </span>
+            <button onClick={onPrevious} disabled={!onPrevious} className="flex h-7 w-7 items-center justify-center rounded-lg text-faint transition-colors hover:bg-subtle hover:text-ink disabled:cursor-not-allowed disabled:opacity-30" aria-label="이전 복습 문장">
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <button onClick={onNext} disabled={!onNext} className="flex h-7 w-7 items-center justify-center rounded-lg text-faint transition-colors hover:bg-subtle hover:text-ink disabled:cursor-not-allowed disabled:opacity-30" aria-label="다음 복습 문장">
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
+        ) : focused ? (
+          <button
+            type="button"
+            onClick={() => onToggleBookmark(sentence.id)}
+            className={`flex h-10 w-10 items-center justify-center rounded-xl border ${isBookmarked ? 'border-warning-line bg-warning-soft text-warning' : 'border-line bg-surface text-faint hover:text-brand'}`}
+            aria-label={isBookmarked ? '북마크 해제' : '문장 북마크'}
+            aria-pressed={isBookmarked}
+          >
+            <Star className={`h-4 w-4 ${isBookmarked ? 'fill-current' : ''}`} />
+          </button>
+        ) : isCompleted && (
+          <span className="flex items-center gap-1 rounded-full bg-success-soft px-2.5 py-1 text-[10px] font-extrabold text-success">
+            <CheckCircle2 className="h-3 w-3" />완료
+          </span>
+        )}
+      </div>
+
+      <div className={`${isReview ? 'mt-4 text-[21px] leading-[1.55]' : focused ? 'mt-6 text-[28px] leading-[1.5]' : 'mt-5 text-[22px] leading-[1.6]'} font-bold tracking-[-0.025em] text-ink ${focused ? 'sm:text-[32px]' : 'sm:text-[26px]'}`}>
+        {renderedSentence}
+      </div>
+
+      {!isReview && !showStructureHighlight && (
+        <p className="mt-3 flex items-center gap-1.5 text-xs leading-5 text-faint">
+          <BookOpen className="h-3.5 w-3.5 shrink-0" />문장 속 단어를 누르면 뜻과 품사를 확인할 수 있습니다.
+        </p>
+      )}
+
+      {isReview ? (
+        <>
+          {listenControls}
+          {secondaryControls}
+          {interpretationPanel}
+        </>
+      ) : (
+        <>
+          {interpretationPanel}
+          {listenControls}
+          {secondaryControls}
+        </>
+      )}
+
       {showExplanation && (
         <div className="mt-3 rounded-2xl bg-subtle p-4 text-sm leading-6 text-muted animate-fadeIn">{sentence.explanation}</div>
       )}
 
-      {isReview && footer ? (
+      {hideCompletionButton ? null : isReview && footer ? (
         <div className="mt-4 border-t border-line pt-4">{footer}</div>
       ) : (
         <button
@@ -499,7 +542,7 @@ export function SentenceCard({
                 )}
               </div>
               <button
-                onClick={() => onSpeak(activeWordPopup.word, 1)}
+                onClick={() => onSpeak(activeWordPopup.word, speechRate)}
                 disabled={activeWordPopup.status !== 'success'}
                 aria-label="단어 원어민 발음 듣기"
                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-subtle text-muted transition-colors hover:bg-brand-soft hover:text-brand disabled:cursor-not-allowed disabled:opacity-50"

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { PageHeader } from '../common/PageHeader';
 import { allChapters } from '../../data/allChapters';
 import { BookOpen, Layers, Sparkles, ChevronDown, ChevronUp, ArrowRight } from 'lucide-react';
 
@@ -11,20 +12,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ onSelectUnit }) => {
 
   return (
     <div className="space-y-6">
-      {/* Intro Banner */}
-      <div className="bg-gradient-to-r from-indigo-900 via-indigo-800 to-blue-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl">
-        <div className="flex items-center gap-2 text-indigo-300 text-xs font-bold uppercase tracking-wider">
-          <Layers className="w-4 h-4" />
-          <span>전체 문법 목차</span>
-        </div>
-        <h2 className="text-2xl sm:text-3xl font-black mt-2 tracking-tight">
-          14개 챕터 문장의 형식 훑어보기
-        </h2>
-        <p className="text-sm text-indigo-100/90 mt-2 max-w-2xl leading-relaxed">
-          챕터별로 핵심 문법 형식(형식 · 패턴 · 의미 · 대표 동사)을 한눈에 정리했습니다.
-          궁금한 챕터를 펼쳐 확인하고 바로 학습을 시작해보세요.
-        </p>
-      </div>
+      <PageHeader
+        icon={Layers}
+        eyebrow="Grammar overview"
+        title="14개 챕터, 문장 형식을 한눈에"
+        description="챕터별 핵심 문법 형식과 패턴, 의미, 대표 동사를 정리했습니다. 궁금한 챕터를 펼쳐 확인하고 바로 학습을 시작해보세요."
+      />
 
       {/* Chapter Accordions */}
       <div className="space-y-3">

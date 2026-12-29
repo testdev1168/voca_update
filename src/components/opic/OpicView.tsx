@@ -1,5 +1,6 @@
 // 오픽(OPIc) IM/IH 대비 스피킹 뷰: 8주 로드맵 + 질문 목록 + 녹음 연습 + 실전 모의고사
 import React, { useState, useMemo, useEffect } from 'react';
+import { PageHeader } from '../common/PageHeader';
 import { opicQuestions, opicWeeks } from '../../data/opicData';
 import { OpicQuestionCard } from './OpicQuestionCard';
 import { OpicTestPanel } from './OpicTestPanel';
@@ -83,7 +84,7 @@ export const OpicView: React.FC<OpicViewProps> = ({ onSpeak, isPlaying, playingT
     else setSelectedWeek(Number(stepId));
   };
 
-  // 자유 학습 모드: ON이면 80% 잠금 없이 모든 주차解放
+  // 자유 학습 모드: ON이면 80% 잠금 없이 모든 주차해금
   const [freeMode, setFreeMode] = useState<boolean>(() => loadSaved('opic_free_mode', false));
   useEffect(() => { try { localStorage.setItem('opic_free_mode', JSON.stringify(freeMode)); } catch {} }, [freeMode]);
 
@@ -111,18 +112,12 @@ export const OpicView: React.FC<OpicViewProps> = ({ onSpeak, isPlaying, playingT
 
   return (
     <div className="space-y-6">
-      {/* 헤더 */}
-      <div className="bg-purple-500/10 border border-purple-200/80 rounded-3xl p-4 text-purple-900">
-        <div className="flex items-center gap-2 text-purple-600 font-bold text-xs uppercase tracking-wide">
-          <Mic className="w-4 h-4" />
-          <span>OPIc Speaking Training</span>
-        </div>
-        <h2 className="text-xl sm:text-2xl font-black mt-2">오픽 IM/IH 스피킹 훈련</h2>
-        <p className="text-xs sm:text-sm text-purple-800/80 mt-1">
-         질문 {opicQuestions.length}개를 8주에 걸쳐 공략합니다. 모범답안을 외우고, 마이크로 녹음해서 비교해 보세요.
-          답변을 외웠으면 체크해서 진척 확인하세요.
-        </p>
-      </div>
+      <PageHeader
+        icon={Mic}
+        eyebrow="OPIc speaking training"
+        title="실전 답변을 만드는 오픽 스피킹"
+        description={`질문 ${opicQuestions.length}개를 8주 로드맵으로 학습합니다. 모범답안으로 표현을 익히고 마이크 녹음으로 나만의 답변을 완성해보세요.`}
+      />
 
       {/* 모드 탭: 훈련 / 실전 모의고사 */}
       <div className="flex items-center gap-1 bg-slate-100/90 p-1 rounded-2xl text-xs font-bold w-full sm:w-fit">
@@ -154,7 +149,7 @@ export const OpicView: React.FC<OpicViewProps> = ({ onSpeak, isPlaying, playingT
       <div className="bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs">
         <div className="flex items-center gap-2 text-xs font-bold text-slate-500 uppercase tracking-wide mb-3">
           <CalendarRange className="w-4 h-4 text-indigo-500" />
-          8주 로드맵 (주차별 스텝업, 외운 기준 80% 시 다음 주차解放)
+          8주 로드맵 (주차별 스텝업, 외운 기준 80% 시 다음 주차해금)
         </div>
         <StepProgressBar
           steps={stepInfos}

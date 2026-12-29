@@ -45,104 +45,61 @@ export const BookmarksView: React.FC<BookmarksViewProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="bg-amber-500/10 border border-amber-200/80 rounded-3xl p-6 text-amber-900">
-        <div className="flex items-center gap-2 text-amber-700 font-bold text-xs uppercase tracking-wide">
-          <Star className="w-4 h-4 fill-amber-500 text-amber-500" />
-          <span>My Review Note</span>
+      <div className="premium-hero p-5 text-white sm:p-7">
+        <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-indigo-200">
+          <Star className="h-4 w-4 fill-current" />My review note
         </div>
 
-        {/* 복습 탭 전환 */}
-        <div className="mt-3 flex items-center gap-1.5 bg-white/70 p-1 rounded-2xl border border-amber-200/70 text-xs font-bold w-full sm:w-auto sm:inline-flex">
+        <div className="mt-5 flex w-full items-center gap-1 rounded-2xl border border-white/10 bg-white/[0.07] p-1 text-xs font-bold sm:w-fit">
           <button
             onClick={() => setTab('bookmarks')}
-            className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl transition-all whitespace-nowrap ${
-              tab === 'bookmarks'
-                ? 'bg-amber-500 text-white shadow-sm'
-                : 'text-amber-800/70 hover:text-amber-900'
-            }`}
+            className={`flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2.5 transition-all sm:flex-initial ${tab === 'bookmarks' ? 'bg-white text-[#172033] shadow-sm' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}
           >
-            <Star className="w-3.5 h-3.5" />
-            <span>북마크 문장</span>
-            <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${tab === 'bookmarks' ? 'bg-white/25 text-white' : 'bg-amber-100 text-amber-800'}`}>
-              {bookmarkedSentences.length}
-            </span>
+            <Star className="h-3.5 w-3.5" />북마크 문장
+            <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${tab === 'bookmarks' ? 'bg-slate-200 text-slate-700' : 'bg-white/10 text-slate-300'}`}>{bookmarkedSentences.length}</span>
           </button>
           <button
             onClick={() => setTab('wrongs')}
-            className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl transition-all whitespace-nowrap ${
-              tab === 'wrongs'
-                ? 'bg-rose-500 text-white shadow-sm'
-                : 'text-rose-800/70 hover:text-rose-900'
-            }`}
+            className={`flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2.5 transition-all sm:flex-initial ${tab === 'wrongs' ? 'bg-white text-[#172033] shadow-sm' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}
           >
-            <XCircle className="w-3.5 h-3.5" />
-            <span>오답 노트</span>
-            <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${tab === 'wrongs' ? 'bg-white/25 text-white' : 'bg-rose-100 text-rose-700'}`}>
-              {wrongQuizItems.length}
-            </span>
+            <XCircle className="h-3.5 w-3.5" />오답 노트
+            <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${tab === 'wrongs' ? 'bg-slate-200 text-slate-700' : 'bg-white/10 text-slate-300'}`}>{wrongQuizItems.length}</span>
           </button>
         </div>
 
-        {tab === 'bookmarks' && (
-          <>
-            <div className="flex flex-wrap items-start justify-between gap-3 mt-3">
-              <div>
-                <h2 className="text-xl sm:text-2xl font-black">
-                  북마크 복습함 (총 {bookmarkedSentences.length}문장)
-                </h2>
-                <p className="text-xs sm:text-sm text-amber-800/80 mt-1">
-                  어려웠거나 반복해서 낭독하고 싶은 문장들을 모아두었습니다. 10회 이상 직접 소리 내어 말해보세요!
-                </p>
-              </div>
-
-              {bookmarkedSentences.length > 0 && (
-                <button
-                  onClick={onToggleAutoPlay}
-                  className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all shadow-sm ${
-                    isAutoPlaying
-                      ? 'bg-rose-600 text-white animate-pulse shadow-rose-200'
-                      : 'bg-white border border-amber-300 text-amber-800 hover:bg-amber-50'
-                  }`}
-                  title="북마크된 문장만 모아서 원어민 발음으로 연속 재생합니다 (1.8초 쉐도잉 간격)"
-                >
-                  {isAutoPlaying ? (
-                    <>
-                      <Pause className="w-3.5 h-3.5" />
-                      <span className="whitespace-nowrap">모아듣기 정지 ({autoPlayIndex + 1}/{bookmarkedSentences.length})</span>
-                    </>
-                  ) : (
-                    <>
-                      <Headphones className="w-3.5 h-3.5" />
-                      <span className="whitespace-nowrap">북마크 전체 연속 낭독 (모아듣기)</span>
-                    </>
-                  )}
-                </button>
-              )}
+        {tab === 'bookmarks' ? (
+          <div className="mt-5 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <h2 className="text-2xl font-extrabold tracking-[-0.03em] text-white">북마크 복습함 <span className="text-base text-indigo-200">{bookmarkedSentences.length}문장</span></h2>
+              <p className="mt-2 text-sm leading-6 text-slate-300">다시 듣고 싶은 문장을 모았습니다. 소리 내어 반복하며 오래 기억해보세요.</p>
             </div>
-          </>
-        )}
-
-        {tab === 'wrongs' && (
-          <>
-            <h2 className="text-xl sm:text-2xl font-black mt-3">
-              오답 노트 (총 {wrongQuizItems.length}문제)
-            </h2>
-            <p className="text-xs sm:text-sm text-amber-800/80 mt-1">
-              퀴즈에서 틀린 문제만 모았습니다. 정답과 해설을 확인하고 해당 유닛으로 돌아가 다시 도전해보세요.
-            </p>
-          </>
+            {bookmarkedSentences.length > 0 && (
+              <button
+                onClick={onToggleAutoPlay}
+                className={`flex shrink-0 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition-all ${isAutoPlaying ? 'bg-white text-[#172033]' : 'border border-white/15 bg-white/[0.07] text-white hover:bg-white/15'}`}
+                title="북마크된 문장을 원어민 발음으로 연속 재생합니다"
+              >
+                {isAutoPlaying ? <Pause className="h-4 w-4" /> : <Headphones className="h-4 w-4" />}
+                {isAutoPlaying ? `모아듣기 정지 (${autoPlayIndex + 1}/${bookmarkedSentences.length})` : '전체 모아듣기'}
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="mt-5">
+            <h2 className="text-2xl font-extrabold tracking-[-0.03em] text-white">오답 노트 <span className="text-base text-indigo-200">{wrongQuizItems.length}문제</span></h2>
+            <p className="mt-2 text-sm leading-6 text-slate-300">틀린 문제의 정답과 해설을 확인하고 해당 유닛에서 다시 도전해보세요.</p>
+          </div>
         )}
       </div>
 
       {/* 북마크 탭 */}
       {tab === 'bookmarks' && (
         bookmarkedSentences.length === 0 ? (
-          <div className="bg-white rounded-3xl p-12 text-center border border-slate-200/80 shadow-xs">
+          <div className="surface-card p-10 text-center sm:p-12">
             <BookmarkX className="w-12 h-12 text-slate-300 mx-auto mb-3" />
             <h3 className="text-base font-bold text-slate-700">북마크된 문장이 없습니다</h3>
             <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
-              학습 중 문장 우측 상단의 별(⭐) 버튼을 눌러 중요한 문장을 북마크함에 추가해보세요.
+              학습 중 문장의 별 버튼을 눌러 중요한 문장을 북마크함에 추가해보세요.
             </p>
           </div>
         ) : (
@@ -151,6 +108,7 @@ export const BookmarksView: React.FC<BookmarksViewProps> = ({
               <SentenceCard
                 key={s.id}
                 sentence={s}
+                index={idx + 1}
                 isBookmarked={isBookmarked(s.id)}
                 isCompleted={isCompleted(s.id)}
                 onToggleBookmark={onToggleBookmark}
@@ -168,7 +126,7 @@ export const BookmarksView: React.FC<BookmarksViewProps> = ({
       {/* 오답 노트 탭 */}
       {tab === 'wrongs' && (
         wrongQuizItems.length === 0 ? (
-          <div className="bg-white rounded-3xl p-12 text-center border border-slate-200/80 shadow-xs">
+          <div className="surface-card p-10 text-center sm:p-12">
             <BookOpenCheck className="w-12 h-12 text-slate-300 mx-auto mb-3" />
             <h3 className="text-base font-bold text-slate-700">틀린 문제가 없습니다</h3>
             <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">

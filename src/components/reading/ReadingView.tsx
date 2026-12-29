@@ -152,7 +152,7 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ onSpeak, isPlaying, pl
     if (next) selectPassage(next.id);
   };
 
-  // 자유 학습 모드: ON이면 80% 잠금 없이 모든 단계解放
+  // 자유 학습 모드: ON이면 80% 잠금 없이 모든 단계해금
   const [freeMode, setFreeMode] = useState<boolean>(() => loadSaved('reading_free_mode', false));
   useEffect(() => { try { localStorage.setItem('reading_free_mode', JSON.stringify(freeMode)); } catch {} }, [freeMode]);
   // 다음 미완료 지문 바로가기
@@ -164,40 +164,26 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ onSpeak, isPlaying, pl
   return (
     <div className="space-y-6">
       {/* 헤더 */}
-      <div className="bg-emerald-500/10 border border-emerald-200/80 rounded-3xl p-4 text-emerald-900">
-        <div className="flex items-center gap-2 text-emerald-600 font-bold text-xs uppercase tracking-wide">
-          <BookOpenText className="w-4 h-4" />
-          <span>Reading Comprehension</span>
+      <div className="premium-hero p-5 text-white sm:p-7">
+        <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-indigo-200">
+          <BookOpenText className="h-4 w-4" />Reading comprehension
         </div>
-        <h2 className="text-xl sm:text-2xl font-black mt-2">영어 독해 훈련</h2>
-        <p className="text-xs sm:text-sm text-emerald-800/80 mt-1">
-          지문 {readingPassages.length}편 · 하루 {DAY_SIZE}편씩 퀴즈 모드로 푸는 것을 추천합니다. 완료 {doneIds.size}편 ({Math.round((doneIds.size / readingPassages.length) * 100)}%)
-        </p>
-        {/* 모드 토글 + Day 선택 */}
-        <div className="flex flex-wrap items-center gap-2 mt-3">
+        <h2 className="mt-4 text-2xl font-extrabold tracking-[-0.03em] text-white sm:text-3xl">한 지문을 깊이 읽는 독해 훈련</h2>
+        <p className="mt-2 text-sm leading-6 text-slate-300">지문 {readingPassages.length}편 · 하루 {DAY_SIZE}편씩 추천 · 완료 {doneIds.size}편 ({Math.round((doneIds.size / readingPassages.length) * 100)}%)</p>
+        <div className="mt-5 flex flex-wrap items-center gap-2">
           <button
             onClick={() => setQuizMode((v) => !v)}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
-              quizMode ? 'bg-emerald-600 text-white' : 'bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-50'
-            }`}
+            className={`flex items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-xs font-bold transition-all ${quizMode ? 'bg-white text-[#172033]' : 'border border-white/15 bg-white/[0.07] text-slate-200 hover:bg-white/15'}`}
           >
-            {quizMode ? <LayoutGrid className="w-3.5 h-3.5" /> : <List className="w-3.5 h-3.5" />}
+            {quizMode ? <LayoutGrid className="h-3.5 w-3.5" /> : <List className="h-3.5 w-3.5" />}
             {quizMode ? '퀴즈 모드' : '목록 보기'}
           </button>
-          <span className="text-[11px] text-emerald-700/70 font-bold">Day:</span>
-          <select
-            value={selectedDay}
-            onChange={(e) => setSelectedDay(Number(e.target.value))}
-            className="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-emerald-200 text-emerald-700"
-          >
+          <span className="text-[11px] font-bold text-indigo-200">Day</span>
+          <select value={selectedDay} onChange={(e) => setSelectedDay(Number(e.target.value))} className="rounded-xl border border-white/15 bg-white/[0.07] px-3 py-2.5 text-xs font-bold text-white">
             <option value={0}>전체 ({passages.length}편)</option>
-            {Array.from({ length: totalDays }, (_, i) => i + 1).map((d) => (
-              <option key={d} value={d}>Day {d} ({Math.min(DAY_SIZE, passages.length - (d - 1) * DAY_SIZE)}편)</option>
-            ))}
+            {Array.from({ length: totalDays }, (_, i) => i + 1).map((d) => <option key={d} value={d}>Day {d} ({Math.min(DAY_SIZE, passages.length - (d - 1) * DAY_SIZE)}편)</option>)}
           </select>
-          <span className="text-[11px] font-bold text-emerald-600">
-            현재: Day {selectedDay === 0 ? '전체' : selectedDay} · {currentDayIndex + 1}/{dayFiltered.length}
-          </span>
+          <span className="text-[11px] font-bold text-slate-300">현재 Day {selectedDay === 0 ? '전체' : selectedDay} · {currentDayIndex + 1}/{dayFiltered.length}</span>
         </div>
       </div>
 
@@ -205,7 +191,7 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ onSpeak, isPlaying, pl
       <div className="bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs">
         <div className="flex items-center justify-between mb-3">
           <div className="text-xs font-bold text-slate-500 uppercase tracking-wide">
-            단계별 진행 (완료 80% 시 다음 단계解放)
+            단계별 진행 (완료 80% 시 다음 단계해금)
           </div>
           {nextUndone && (
             <button

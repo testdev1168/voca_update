@@ -72,67 +72,28 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Visual Banner */}
-      <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-blue-900 rounded-3xl p-6 sm:p-7 text-white shadow-xl">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold uppercase tracking-wider flex items-center gap-1 whitespace-nowrap">
-                <Flame className="w-3.5 h-3.5 text-amber-400" />
-                나만의 맞춤 학습 로드맵
+      <div className="premium-hero p-6 sm:p-8">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-2xl">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.07] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-indigo-200">
+                <Flame className="h-3.5 w-3.5" />나만의 학습 로드맵
               </span>
-              <span className="text-xs text-slate-400">
-                진행률: {completedCount} / {selectedPlan.days.length}일 완주 ({progressPercent}%)
-              </span>
+              <span className="text-xs font-semibold text-slate-400">{completedCount} / {selectedPlan.days.length}일 완료 · {progressPercent}%</span>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-black mt-2 tracking-tight">
-              목표 달성 길라잡이 커리큘럼
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-xl leading-relaxed">
-              "얼마나 해야 할까?" 고민하지 마세요. 매일 정해진 분량만 클릭하여 따라오면 영어가 저절로 완성됩니다.
-            </p>
-          </div>
-
-          {/* Plan Selector Buttons (모바일에서는 가로 스크롤) */}
-          <div className="flex items-center gap-1.5 bg-slate-800/80 p-1.5 rounded-2xl border border-slate-700 text-xs font-bold w-full sm:w-auto overflow-x-auto">
-            <button
-              onClick={() => setActivePlanId('2weeks')}
-              className={`px-3 py-2 rounded-xl transition-all whitespace-nowrap shrink-0 ${
-                activePlanId === '2weeks'
-                  ? 'bg-rose-600 text-white shadow-md'
-                  : 'text-slate-300 hover:text-white'
-              }`}
-            >
-              🔥 2주
-            </button>
-            <button
-              onClick={() => setActivePlanId('4weeks')}
-              className={`px-3.5 py-2 rounded-xl transition-all whitespace-nowrap shrink-0 ${
-                activePlanId === '4weeks'
-                  ? 'bg-indigo-600 text-white shadow-md'
-                  : 'text-slate-300 hover:text-white'
-              }`}
-            >
-              ✨ 4주 (추천)
-            </button>
-            <button
-              onClick={() => setActivePlanId('8weeks')}
-              className={`px-3 py-2 rounded-xl transition-all whitespace-nowrap shrink-0 ${
-                activePlanId === '8weeks'
-                  ? 'bg-emerald-600 text-white shadow-md'
-                  : 'text-slate-300 hover:text-white'
-              }`}
-            >
-              🌱 8주
-            </button>
+            <h2 className="text-balance mt-4 text-2xl font-extrabold tracking-[-0.03em] text-white sm:text-3xl">목표까지 매일 안내하는 커리큘럼</h2>
+            <p className="mt-2 text-sm leading-6 text-slate-300 sm:text-[15px]">얼마나 해야 할지 고민하지 마세요. 선택한 플랜의 오늘 분량만 따라가면 됩니다.</p>
           </div>
         </div>
 
-        {/* Plan Progress Bar */}
-        <div className="mt-5 w-full bg-slate-800 rounded-full h-2.5 overflow-hidden border border-slate-700">
-          <div
-            className="bg-gradient-to-r from-amber-400 to-emerald-400 h-full rounded-full transition-all duration-500"
-            style={{ width: `${progressPercent}%` }}
-          />
+        <div className="mt-6 flex w-full items-center gap-1 overflow-x-auto rounded-2xl border border-white/10 bg-white/[0.07] p-1.5 text-xs font-bold sm:w-fit">
+          <button onClick={() => setActivePlanId('2weeks')} className={`shrink-0 whitespace-nowrap rounded-xl px-4 py-2.5 transition-all ${activePlanId === '2weeks' ? 'bg-white text-[#172033] shadow-sm' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}>2주 완성</button>
+          <button onClick={() => setActivePlanId('4weeks')} className={`shrink-0 whitespace-nowrap rounded-xl px-4 py-2.5 transition-all ${activePlanId === '4weeks' ? 'bg-white text-[#172033] shadow-sm' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}>4주 완성 · 추천</button>
+          <button onClick={() => setActivePlanId('8weeks')} className={`shrink-0 whitespace-nowrap rounded-xl px-4 py-2.5 transition-all ${activePlanId === '8weeks' ? 'bg-white text-[#172033] shadow-sm' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}>8주 완성</button>
+        </div>
+
+        <div className="mt-5 h-2 w-full overflow-hidden rounded-full border border-white/10 bg-white/10">
+          <div className="h-full rounded-full bg-indigo-300 transition-all duration-500" style={{ width: `${progressPercent}%` }} />
         </div>
       </div>
 
@@ -217,7 +178,7 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
 
                 {/* Focus description */}
                 <p className="text-xs text-slate-600 leading-relaxed font-medium mt-1">
-                  💡 {day.focus}
+                  {day.focus}
                 </p>
               </div>
 

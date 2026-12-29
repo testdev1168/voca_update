@@ -57,7 +57,7 @@ export const SummaryMode: React.FC<ModeProps> = ({ passage }) => {
       {/* 지문 (참고용) */}
       <details className="bg-white rounded-3xl border border-slate-200/80 shadow-2xs">
         <summary className="p-4 text-sm font-black text-slate-700 cursor-pointer select-none">
-          📖 지문 다시 보기: {passage.title}
+          지문 다시 보기: {passage.title}
         </summary>
         <p className="px-5 pb-5 text-sm leading-relaxed text-slate-800 font-medium whitespace-pre-line">
           {passage.passage}

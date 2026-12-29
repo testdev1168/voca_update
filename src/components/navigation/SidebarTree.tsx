@@ -15,168 +15,93 @@ export const SidebarTree: React.FC<SidebarTreeProps> = ({
   onSelectUnit,
   completedSentencesCount,
 }) => {
-  const [openChapters, setOpenChapters] = useState<Record<string, boolean>>({
-    [selectedChapterId]: true,
-  });
-
-  // 모바일 화면에서 목차 시트 열림/닫힘 상태
+  const [openChapters, setOpenChapters] = useState<Record<string, boolean>>({ [selectedChapterId]: true });
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const parts = Array.from(new Set(bookSyllabus.map((chapter) => chapter.part)));
+  const currentChapter = bookSyllabus.find((chapter) => chapter.id === selectedChapterId);
+  const currentUnit = currentChapter?.units.find((unit) => unit.id === selectedUnitId);
 
   const toggleChapter = (chapterId: string) => {
-    setOpenChapters((prev) => ({
-      ...prev,
-      [chapterId]: !prev[chapterId],
-    }));
+    setOpenChapters((prev) => ({ ...prev, [chapterId]: !prev[chapterId] }));
   };
-
-  // Group by Part
-  const parts = Array.from(new Set(bookSyllabus.map((c) => c.part)));
-
-  const currentChapter = bookSyllabus.find((c) => c.id === selectedChapterId);
-  const currentUnit = currentChapter?.units.find((u) => u.id === selectedUnitId);
 
   return (
     <>
-      {/* 모바일 상단 목차 퀵 네비게이션 바 (lg 미만에서 항상 표시) */}
-      <div className="lg:hidden w-full bg-white rounded-2xl border border-slate-200/90 p-3 shadow-xs mb-4">
+      <div className="surface-card mb-4 w-full p-3 lg:hidden">
         <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 font-extrabold text-[11px] shrink-0 border border-indigo-100">
-              CH 0{currentChapter?.chapterNumber}
-            </span>
-            <span className="text-xs font-bold text-slate-800 truncate">
-              {currentUnit ? `U0${currentUnit.unitNumber}. ${currentUnit.title}` : currentChapter?.title}
-            </span>
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="shrink-0 rounded-lg bg-brand-soft px-2 py-1 text-[11px] font-extrabold text-brand">CH {String(currentChapter?.chapterNumber ?? 0).padStart(2, '0')}</span>
+            <span className="truncate text-xs font-bold text-ink">{currentUnit ? `U${String(currentUnit.unitNumber).padStart(2, '0')}. ${currentUnit.title}` : currentChapter?.title}</span>
           </div>
-
-          <button
-            onClick={() => setIsMobileOpen(!isMobileOpen)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold shadow-xs active:scale-95 transition-all shrink-0"
-          >
-            {isMobileOpen ? (
-              <>
-                <X className="w-3.5 h-3.5" />
-                <span>목차 닫기</span>
-              </>
-            ) : (
-              <>
-                <Menu className="w-3.5 h-3.5" />
-                <span>전체 목차</span>
-              </>
-            )}
+          <button onClick={() => setIsMobileOpen(!isMobileOpen)} className="secondary-button shrink-0 !px-3 !py-2 text-xs" aria-expanded={isMobileOpen}>
+            {isMobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            <span>{isMobileOpen ? '닫기' : '전체 목차'}</span>
           </button>
         </div>
       </div>
 
-      {/* 사이드바 본체 (PC에서는 좌측 고정 사이드바, 모바일에서는 펼쳐지는 아코디언 드로어) */}
-      <aside
-        className={`w-full lg:w-72 shrink-0 bg-white rounded-3xl border border-slate-200/80 p-4 shadow-sm self-start transition-all lg:sticky lg:top-20 ${
-          isMobileOpen ? 'block mb-4' : 'hidden lg:block'
-        }`}
-      >
-        <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
-          <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-lg bg-indigo-50 text-indigo-600">
-              <BookOpen className="w-4 h-4" />
-            </div>
+      <aside className={`surface-card w-full shrink-0 self-start p-4 transition-all lg:sticky lg:top-24 lg:block lg:w-72 ${isMobileOpen ? 'mb-4 block' : 'hidden'}`}>
+        <div className="mb-3 flex items-center justify-between border-b border-line pb-4">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-soft text-brand"><BookOpen className="h-4 w-4" /></span>
             <div>
-              <h3 className="text-xs font-black text-slate-900 uppercase tracking-wider">
-                학습 목차 트리
-              </h3>
-              <p className="text-[11px] text-slate-400 font-medium">Part · Chapter · Unit</p>
+              <h3 className="text-sm font-extrabold text-ink">학습 목차</h3>
+              <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-faint">Part · Chapter · Unit</p>
             </div>
           </div>
-
-          {/* 모바일 닫기 버튼 */}
-          <button
-            onClick={() => setIsMobileOpen(false)}
-            className="lg:hidden p-1 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100"
-          >
-            <X className="w-4 h-4" />
+          <button onClick={() => setIsMobileOpen(false)} className="flex h-8 w-8 items-center justify-center rounded-lg text-faint hover:bg-subtle hover:text-ink lg:hidden" aria-label="목차 닫기">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="space-y-4 max-h-[60vh] lg:max-h-[calc(100vh-14rem)] overflow-y-auto pr-1">
+        <div className="max-h-[60vh] space-y-4 overflow-y-auto pr-1 lg:max-h-[calc(100vh-14rem)]">
           {parts.map((partName) => {
-            const chaptersInPart = bookSyllabus.filter((c) => c.part === partName);
-
+            const chaptersInPart = bookSyllabus.filter((chapter) => chapter.part === partName);
             return (
-              <div key={partName} className="space-y-1.5">
-                <div className="text-[10px] font-black text-slate-400 uppercase tracking-wider px-2">
-                  {partName}
-                </div>
-
+              <div key={partName} className="space-y-2">
+                <div className="px-2 text-[10px] font-extrabold uppercase tracking-[0.14em] text-faint">{partName}</div>
                 {chaptersInPart.map((chapter) => {
-                  const isOpen = !!openChapters[chapter.id];
+                  const isOpen = Boolean(openChapters[chapter.id]);
                   const isCurrentChapter = chapter.id === selectedChapterId;
-
                   return (
-                    <div key={chapter.id} className="rounded-2xl overflow-hidden border border-slate-100">
-                      {/* Chapter Header */}
+                    <div key={chapter.id} className="overflow-hidden rounded-2xl border border-line">
                       <button
                         onClick={() => toggleChapter(chapter.id)}
-                        className={`w-full flex items-center justify-between p-2.5 text-left text-xs font-bold transition-colors ${
-                          isCurrentChapter
-                            ? 'bg-indigo-50/70 text-indigo-900'
-                            : 'bg-slate-50/60 text-slate-700 hover:bg-slate-100/70'
-                        }`}
+                        className={`flex w-full items-center justify-between gap-2 p-3 text-left text-xs font-bold transition-colors ${isCurrentChapter ? 'bg-brand-soft text-brand' : 'bg-surface text-muted hover:bg-subtle hover:text-ink'}`}
+                        aria-expanded={isOpen}
                       >
-                        <div className="flex items-center gap-1.5 min-w-0">
-                          {isOpen ? (
-                            <ChevronDown className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
-                          ) : (
-                            <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                          )}
-                          <span className="truncate">
-                            CH 0{chapter.chapterNumber}. {chapter.title}
-                          </span>
-                        </div>
-
+                        <span className="flex min-w-0 items-center gap-1.5">
+                          {isOpen ? <ChevronDown className="h-3.5 w-3.5 shrink-0" /> : <ChevronRight className="h-3.5 w-3.5 shrink-0" />}
+                          <span className="truncate">CH {String(chapter.chapterNumber).padStart(2, '0')}. {chapter.title}</span>
+                        </span>
                         {!chapter.isReady && (
-                          <span className="shrink-0 flex items-center gap-1 text-[10px] font-semibold text-slate-400 bg-slate-200/60 px-1.5 py-0.5 rounded">
-                            <Lock className="w-2.5 h-2.5" />
-                            <span>준비중</span>
-                          </span>
+                          <span className="flex shrink-0 items-center gap-1 rounded-md bg-subtle px-1.5 py-1 text-[10px] font-semibold text-faint"><Lock className="h-2.5 w-2.5" />준비중</span>
                         )}
                       </button>
 
-                      {/* Units Accordion List */}
                       {isOpen && (
-                        <div className="p-1 space-y-0.5 bg-white">
+                        <div className="space-y-1 bg-surface p-1.5">
                           {chapter.units.map((unit) => {
                             const isSelected = isCurrentChapter && unit.id === selectedUnitId;
                             const completedCount = completedSentencesCount[unit.id] || 0;
-
                             return (
                               <button
                                 key={unit.id}
                                 onClick={() => {
                                   if (chapter.isReady) {
                                     onSelectUnit(chapter.id, unit.id);
-                                    setIsMobileOpen(false); // 모바일에서 선택 후 자동 닫기
+                                    setIsMobileOpen(false);
                                   }
                                 }}
                                 disabled={!chapter.isReady}
-                                className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
-                                  isSelected
-                                    ? 'bg-indigo-600 text-white font-bold shadow-xs'
-                                    : chapter.isReady
-                                    ? 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                                    : 'text-slate-400 opacity-60 cursor-not-allowed'
-                                }`}
+                                className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-xs font-semibold transition-colors ${isSelected ? 'bg-brand font-bold text-white dark:text-[#0b1020]' : chapter.isReady ? 'text-muted hover:bg-subtle hover:text-ink' : 'cursor-not-allowed text-faint opacity-60'}`}
                               >
-                                <div className="flex items-center gap-2 truncate">
-                                  <span className={isSelected ? 'text-indigo-200' : 'text-slate-400'}>
-                                    U{unit.unitNumber < 10 ? `0${unit.unitNumber}` : unit.unitNumber}
-                                  </span>
+                                <span className="flex min-w-0 items-center gap-2">
+                                  <span className={isSelected ? 'text-white/70 dark:text-[#0b1020]/70' : 'text-faint'}>U{String(unit.unitNumber).padStart(2, '0')}</span>
                                   <span className="truncate">{unit.title}</span>
-                                </div>
-
+                                </span>
                                 {completedCount > 0 && (
-                                  <span className="shrink-0 flex items-center gap-0.5 text-[10px]">
-                                    <CheckCircle className={`w-3 h-3 ${isSelected ? 'text-white' : 'text-emerald-500'}`} />
-                                    <span>{completedCount}</span>
-                                  </span>
+                                  <span className="flex shrink-0 items-center gap-1 text-[10px]"><CheckCircle className={`h-3 w-3 ${isSelected ? '' : 'text-emerald-500'}`} />{completedCount}</span>
                                 )}
                               </button>
                             );

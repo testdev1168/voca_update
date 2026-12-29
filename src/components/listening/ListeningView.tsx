@@ -1,5 +1,6 @@
 // 리스닝 뷰: 문장/시 한 줄씩 TTS로 듣기, 구간 반복(3회), 전체 연속 재생, 빈칸 채우기(cloze)
 import React, { useState, useMemo, useEffect } from 'react';
+import { PageHeader } from '../common/PageHeader';
 import { lyricSongs } from '../../data/lyricsData';
 import { allPoemSongs as poemSongs } from '../../data/poemData';
 import { LyricSong } from '../../types';
@@ -102,7 +103,7 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
   const stepInfos: StepInfo[] = stepLevels.map((sl, idx) => {
     const items = lyricSongs.filter((s) => s.level === sl.id);
     const done = items.filter((s) => doneIds.has(s.id)).length;
-    // 이전 단계가 80% 이상 완료되어야解放
+    // 이전 단계가 80% 이상 완료되어야해금
     const prevStep = idx > 0 ? stepLevels[idx - 1] : null;
     const prevItems = prevStep ? lyricSongs.filter((s) => s.level === prevStep.id) : [];
     const prevDone = prevStep ? prevItems.filter((s) => doneIds.has(s.id)).length : 0;
@@ -126,7 +127,7 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
     if (next) selectSong(next.id);
   };
 
-  // 자유 학습 모드: ON이면 80% 잠금 없이 모든 단계解放
+  // 자유 학습 모드: ON이면 80% 잠금 없이 모든 단계해금
   const [freeMode, setFreeMode] = useState<boolean>(() => loadSaved('listening_free_mode', false));
   useEffect(() => { try { localStorage.setItem('listening_free_mode', JSON.stringify(freeMode)); } catch {} }, [freeMode]);
 
@@ -265,18 +266,12 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* 헤더 */}
-      <div className="bg-sky-500/10 border border-sky-200/80 rounded-3xl p-4 text-sky-900">
-        <div className="flex items-center gap-2 text-sky-600 font-bold text-xs uppercase tracking-wide">
-          <Music className="w-4 h-4" />
-          <span>Listening Lab</span>
-        </div>
-        <h2 className="text-xl sm:text-2xl font-black mt-2">리스닝 훈련 (문장 · 시 · 연설로 듣기)</h2>
-        <p className="text-xs sm:text-sm text-sky-800/80 mt-1">
-          실제 팝송 가사는 저작권 문제로 앱에 직접 넣지 않습니다. 대신 유튜브/스포티파이로 노래를 들으면서
-          학습용 문장을 한 줄씩 따라 말하고, 시·연설 원문으로 문장 리듬과 강세를 익혀 보세요.
-        </p>
-      </div>
+      <PageHeader
+        icon={Music}
+        eyebrow="Listening lab"
+        title="듣고 따라 말하는 리스닝 훈련"
+        description="학습용 문장과 시, 연설 원문으로 문장 리듬과 강세를 익혀보세요. 한 줄씩 듣고 따라 말하며 귀와 입을 함께 훈련합니다."
+      />
 
       {/* 자료 종류 탭: 학습 문장 / 시·연설 */}
       <div className="flex items-center gap-1 bg-slate-100/90 p-1 rounded-2xl text-xs font-bold w-full sm:w-fit">
@@ -302,7 +297,7 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
       {source === 'songs' && (
         <div className="bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs">
           <div className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-3">
-            단계별 진행 (완료 80% 시 다음 단계解放)
+            단계별 진행 (완료 80% 시 다음 단계해금)
           </div>
           <StepProgressBar
             steps={stepInfos}

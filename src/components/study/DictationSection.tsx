@@ -60,19 +60,18 @@ export const DictationSection: React.FC<DictationSectionProps> = ({
   };
 
   return (
-    <div className="rounded-3xl border border-indigo-200/80 bg-white shadow-2xs overflow-hidden">
+    <div className="surface-card overflow-hidden">
       <button
         onClick={() => setIsOpen((v) => !v)}
-        className="w-full flex items-center justify-between px-5 py-4 bg-indigo-50/60 hover:bg-indigo-50 transition-colors"
+        className="flex w-full items-center justify-between bg-subtle px-5 py-4 transition-colors hover:bg-brand-soft"
+        aria-expanded={isOpen}
       >
-        <div className="flex items-center gap-2">
-          <PenLine className="w-4 h-4 text-indigo-600" />
-          <h3 className="text-sm sm:text-base font-bold text-slate-900">받아쓰기 (딕테이션) 훈련</h3>
-          <span className="text-[10px] text-indigo-500 font-bold bg-indigo-100 px-2 py-0.5 rounded-full">
-            TTS 활용
-          </span>
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-surface text-brand"><PenLine className="h-4 w-4" /></span>
+          <h3 className="text-sm font-extrabold text-ink sm:text-base">받아쓰기 훈련</h3>
+          <span className="rounded-lg bg-surface px-2 py-1 text-[10px] font-bold text-brand">TTS</span>
         </div>
-        {isOpen ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+        {isOpen ? <ChevronUp className="h-4 w-4 text-faint" /> : <ChevronDown className="h-4 w-4 text-faint" />}
       </button>
 
       {isOpen && sentence && (

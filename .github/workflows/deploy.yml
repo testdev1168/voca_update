@@ -29,6 +29,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Test
+        run: npm test
+
       # GITHUB_ACTIONS 환경변수가 자동 설정되어 vite.config.ts에서 base=/Voca/로 빌드됨
       - name: Build
         run: npm run build

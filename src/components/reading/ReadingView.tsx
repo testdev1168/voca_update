@@ -5,6 +5,7 @@ import { ReadingPassage } from '../../types';
 import { BookOpenText, Eye, CheckCircle2, XCircle, Languages, ArrowRight, List, LayoutGrid, ChevronLeft, ChevronRight, ScanSearch, BookMarked, Timer, Shuffle, PenLine, FileText } from 'lucide-react';
 import { StepProgressBar, StepInfo, findNextUndone } from '../common/StepProgressBar';
 import { WordTooltip } from '../common/WordTooltip';
+import { countAnsweredQuestions } from '../../utils/reading';
 import { ParseMode } from './modes/ParseMode';
 import { VocabMode } from './modes/VocabMode';
 import { SpeedMode } from './modes/SpeedMode';
@@ -102,7 +103,7 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ onSpeak, isPlaying, pl
     }
   };
 
-  const answeredCount = Object.values(answers).filter((a) => a !== null && a !== undefined).length;
+  const answeredCount = countAnsweredQuestions(passage.questions, answers);
 
   // 현재 Day 내 지문 순서
   const currentDayIndex = dayFiltered.findIndex((p) => p.id === passage.id);

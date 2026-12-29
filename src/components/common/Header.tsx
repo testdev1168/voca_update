@@ -71,7 +71,7 @@ export const Header: React.FC<HeaderProps> = ({
   const mobileTitle = currentView === 'home' ? '보카그래머' : MOBILE_VIEW_LABELS[currentView] ?? '보카그래머';
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-[var(--header)] backdrop-blur-xl">
+    <header className={`sticky top-0 z-40 border-b border-line bg-[var(--header)] backdrop-blur-xl ${currentView === 'study' ? 'hidden lg:block' : ''}`}>
       <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6 lg:h-[72px] lg:px-8">
         <button
           onClick={() => onViewChange('home')}

@@ -76,7 +76,7 @@ export const App: React.FC = () => {
     dueReviewIds,
     dueCount: dueReviewCount,
   } = useReview();
-  const { words: srsWords, addWord: addSrsWord } = useSrsWords();
+  const { words: srsWords, addWord: addSrsWord, removeWord: removeSrsWord } = useSrsWords();
   const {
     addStudySeconds,
     todayPercent,
@@ -431,6 +431,18 @@ export const App: React.FC = () => {
     return wrongQuizItems.filter((w) => dueIds.has(w.quiz.id));
   }, [wrongQuizItems, dueIds]);
   const dueSrsWords = useMemo(() => getDueSrsWords(srsWords, dueIds), [srsWords, dueIds]);
+  const srsAddedWords = useMemo(() => new Set(srsWords.map((item) => item.word.toLowerCase())), [srsWords]);
+  const handleToggleSRS = (word: string, meaning: string) => {
+    const normalized = word.toLowerCase();
+    if (srsAddedWords.has(normalized)) {
+      removeSrsWord(normalized);
+      removeReview(getSrsWordId(normalized));
+      return false;
+    }
+    addSrsWord(normalized, meaning);
+    registerReview(getSrsWordId(normalized));
+    return true;
+  };
 
   // 전역 검색용 데이터 (문장/퀴즈에 챕터·유닛 정보 부착)
   const searchableSentences = useMemo(() => {
@@ -734,6 +746,8 @@ export const App: React.FC = () => {
               autoPlayIndex={autoPlayIndex}
               onAutoPlay={startAutoPlay}
               onStopAutoPlay={stop}
+              onToggleSRS={handleToggleSRS}
+              srsAddedWords={srsAddedWords}
             />
           </Suspense>
         )}

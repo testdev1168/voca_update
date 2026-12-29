@@ -27,5 +27,9 @@ export function useSrsWords() {
     });
   }, []);
 
-  return { words, addWord };
+  const removeWord = useCallback((word: string) => {
+    setWords((previous) => previous.filter((item) => item.word.toLowerCase() !== word.toLowerCase()));
+  }, []);
+
+  return { words, addWord, removeWord };
 }

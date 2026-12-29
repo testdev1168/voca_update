@@ -47,7 +47,6 @@ export default {
         '2xs': 'var(--shadow-soft)',
         xs: '0 1px 2px rgba(23, 32, 51, 0.06)',
         soft: 'var(--shadow-soft)',
-        lift: 'var(--shadow-lift)',
       },
       borderRadius: {
         '4xl': '2rem',

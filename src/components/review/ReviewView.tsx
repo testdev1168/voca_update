@@ -1,7 +1,8 @@
 // 오늘 복습 예정(SRS)인 북마크 문장/오답 문제를 모아 보여주는 간격 반복 복습 뷰
 import React, { useState } from 'react';
-import { ExampleSentence, QuizQuestion, SRS_INTERVALS_DAYS } from '../../types';
+import { ExampleSentence, QuizQuestion, SRS_INTERVALS_DAYS, SrsWord } from '../../types';
 import { SentenceCard } from '../study/SentenceCard';
+import { getSrsWordId } from '../../utils/srs';
 import { CalendarClock, CheckCircle2, Flame, ArrowRight, GraduationCap, Download, Upload, AlertTriangle } from 'lucide-react';
 import { downloadBackup, pickBackupFile, importBackup } from '../../utils/backup';
 
@@ -13,6 +14,7 @@ export interface DueWrongQuiz {
 interface ReviewViewProps {
   dueSentences: ExampleSentence[];
   dueWrongQuizzes: DueWrongQuiz[];
+  dueWords: SrsWord[];
   getStage: (id: string) => number | null;
   onCompleteReview: (id: string) => void;
   onToggleBookmark: (id: string) => void;
@@ -38,6 +40,7 @@ function stageLabel(stage: number | null): string {
 export const ReviewView: React.FC<ReviewViewProps> = ({
   dueSentences,
   dueWrongQuizzes,
+  dueWords,
   getStage,
   onCompleteReview,
   onToggleBookmark,
@@ -51,7 +54,7 @@ export const ReviewView: React.FC<ReviewViewProps> = ({
   onSelectUnit,
   onGoStudy,
 }) => {
-  const total = dueSentences.length + dueWrongQuizzes.length;
+  const total = dueSentences.length + dueWrongQuizzes.length + dueWords.length;
 
   // 백업/복원 상태
   const [backupMsg, setBackupMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -129,7 +132,7 @@ export const ReviewView: React.FC<ReviewViewProps> = ({
           <GraduationCap className="w-12 h-12 text-slate-300 mx-auto mb-3" />
           <h3 className="text-base font-bold text-slate-700">오늘 복습할 항목이 없습니다</h3>
           <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
-            북마크(⭐)하거나 오답이 생기면 자동으로 복습 일정이 등록됩니다. 학습을 진행해 보세요!
+            북마크(⭐), 오답 또는 단어를 저장하면 자동으로 복습 일정이 등록됩니다. 학습을 진행해 보세요!
           </p>
           {onGoStudy && (
             <button
@@ -139,6 +142,46 @@ export const ReviewView: React.FC<ReviewViewProps> = ({
               마지막 유닛으로 이동 <ArrowRight className="w-3.5 h-3.5" />
             </button>
           )}
+        </div>
+      )}
+
+      {dueWords.length > 0 && (
+        <div className="space-y-3">
+          <h3 className="text-sm font-bold text-slate-700 px-1 flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-indigo-400" />
+            단어 복습 ({dueWords.length})
+          </h3>
+          {dueWords.map((item) => {
+            const id = getSrsWordId(item.word);
+            return (
+              <div key={id} className="p-4 rounded-2xl bg-white border border-indigo-200/70 shadow-2xs">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="text-base font-black text-slate-900 break-words">{item.word}</div>
+                    <div className="text-xs text-slate-500 mt-1 break-words">{item.meaning}</div>
+                  </div>
+                  <button
+                    onClick={() => onSpeak(item.word)}
+                    className="shrink-0 px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-[11px] font-bold hover:bg-indigo-100 transition-colors"
+                  >
+                    발음
+                  </button>
+                </div>
+                <div className="flex items-center justify-end gap-2 mt-3">
+                  <span className="text-[10px] text-slate-400 font-semibold mr-auto">
+                    {stageLabel(getStage(id))}
+                  </span>
+                  <button
+                    onClick={() => onCompleteReview(id)}
+                    className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 text-[10px] font-bold transition-colors"
+                  >
+                    <CheckCircle2 className="w-3 h-3" />
+                    복습 완료
+                  </button>
+                </div>
+              </div>
+            );
+          })}
         </div>
       )}
 

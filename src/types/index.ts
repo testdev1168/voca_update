@@ -87,6 +87,12 @@ export interface ReviewScheduleItem {
 
 export type ReviewSchedule = Record<string, ReviewScheduleItem>;
 
+export interface SrsWord {
+  word: string;
+  meaning: string;
+  addedAt: number;
+}
+
 // 일일 학습 기록: 'YYYY-MM-DD' → 해당 날짜 학습 시간(초)
 export type StudyLog = Record<string, number>;
 

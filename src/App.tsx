@@ -23,6 +23,9 @@ import { useSpeech } from './hooks/useSpeech';
 import { useStorage } from './hooks/useStorage';
 import { useReview } from './hooks/useReview';
 import { useStudyStats } from './hooks/useStudyStats';
+import { useSrsWords } from './hooks/useSrsWords';
+import { getDueSrsWords, getSrsWordId } from './utils/srs';
+import { BEFORE_INSTALL_PROMPT_EVENT } from './utils/pwa';
 import { vocabData } from './data/vocabData';
 import { Headphones, Pause, Sparkles, ArrowLeft, ArrowRight } from 'lucide-react';
 
@@ -60,6 +63,7 @@ export const App: React.FC = () => {
     dueReviewIds,
     dueCount: dueReviewCount,
   } = useReview();
+  const { words: srsWords, addWord: addSrsWord } = useSrsWords();
   const {
     addStudySeconds,
     todaySeconds,
@@ -144,6 +148,12 @@ export const App: React.FC = () => {
     removeReview(id);
   };
 
+  const handleAddToSRS = (word: string, meaning: string) => {
+    addSrsWord(word, meaning);
+    registerReview(getSrsWordId(word));
+    return true;
+  };
+
   // 다크 모드 (저장된 테마 우선, 없으면 OS 설정 따름)
   const [isDark, setIsDark] = useState<boolean>(() => {
     try {
@@ -203,10 +213,10 @@ export const App: React.FC = () => {
       setDeferredPpt(e as BeforeInstallPromptEvent);
       setShowInstallBanner(true);
     };
-    window.addEventListener('beforeinstallppt', handler);
-    // beforeinstallppt를 지원하지 않는 환경(iOS Safari 등)에서는 안내 배너만 노출
+    window.addEventListener(BEFORE_INSTALL_PROMPT_EVENT, handler);
+    // beforeinstallprompt를 지원하지 않는 환경(iOS Safari 등)에서는 안내 배너만 노출
     if (isIOS) setShowInstallBanner(true);
-    return () => window.removeEventListener('beforeinstallppt', handler);
+    return () => window.removeEventListener(BEFORE_INSTALL_PROMPT_EVENT, handler);
   }, [isIOS]);
 
   const handleInstall = async () => {
@@ -323,6 +333,7 @@ export const App: React.FC = () => {
   const dueWrongQuizzes = useMemo(() => {
     return wrongQuizItems.filter((w) => dueIds.has(w.quiz.id));
   }, [wrongQuizItems, dueIds]);
+  const dueSrsWords = useMemo(() => getDueSrsWords(srsWords, dueIds), [srsWords, dueIds]);
 
   // 전역 검색용 데이터 (문장/퀴즈에 챕터·유닛 정보 부착)
   const searchableSentences = useMemo(() => {
@@ -597,6 +608,7 @@ export const App: React.FC = () => {
           <ReviewView
             dueSentences={dueSentences}
             dueWrongQuizzes={dueWrongQuizzes}
+            dueWords={dueSrsWords}
             getStage={(id) => getReviewInfo(id)?.stage ?? null}
             onCompleteReview={completeReview}
             onToggleBookmark={handleToggleBookmark}
@@ -649,19 +661,7 @@ export const App: React.FC = () => {
               autoPlayIndex={autoPlayIndex}
               onAutoPlay={startAutoPlay}
               onStopAutoPlay={stop}
-              onAddToSRS={(word, meaning) => {
-                registerReview(`word-${word}`);
-                try {
-                  const key = 'kang_srs_words';
-                  const saved = localStorage.getItem(key);
-                  const arr = saved ? JSON.parse(saved) : [];
-                  if (!arr.find((w: { word: string }) => w.word === word)) {
-                    arr.push({ word, meaning, addedAt: Date.now() });
-                    localStorage.setItem(key, JSON.stringify(arr));
-                  }
-                } catch {}
-                return true;
-              }}
+              onAddToSRS={handleAddToSRS}
             />
           </Suspense>
         )}
@@ -673,19 +673,7 @@ export const App: React.FC = () => {
               onSpeak={speak}
               isPlaying={isPlaying}
               playingText={currentText}
-              onAddToSRS={(word, meaning) => {
-                registerReview(`word-${word}`);
-                try {
-                  const key = 'kang_srs_words';
-                  const saved = localStorage.getItem(key);
-                  const arr = saved ? JSON.parse(saved) : [];
-                  if (!arr.find((w: { word: string }) => w.word === word)) {
-                    arr.push({ word, meaning, addedAt: Date.now() });
-                    localStorage.setItem(key, JSON.stringify(arr));
-                  }
-                } catch {}
-                return true;
-              }}
+              onAddToSRS={handleAddToSRS}
             />
           </Suspense>
         )}

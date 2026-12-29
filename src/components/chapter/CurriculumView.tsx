@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { curriculumPlans } from '../../data/curriculumData';
+import { downloadBackup } from '../../utils/backup';
+import { getAppStorageKeys } from '../../utils/storage';
 import {
   CheckCircle2,
   Clock,
@@ -54,20 +56,7 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
 
   // 학습 기록 전체 내보내기 (JSON 파일 다운로드)
   const handleExport = () => {
-    const data: Record<string, string | null> = {};
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (key && (key.startsWith('kang_') || key.startsWith('curriculum_') || key.startsWith('memorized_'))) {
-        data[key] = localStorage.getItem(key);
-      }
-    }
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `vocagrammer-backup-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadBackup();
   };
 
   // 학습 기록 전체 초기화 (되돌릴 수 없음)
@@ -76,14 +65,7 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({
       '모든 학습 기록(북마크, 진행률, 오답 노트, 단어 암기, 커리큘럼 완료일, 테마 설정)을 초기화합니다.\n이 작업은 되돌릴 수 없습니다. 계속할까요?'
     );
     if (!ok) return;
-    const keys: string[] = [];
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (key && (key.startsWith('kang_') || key.startsWith('curriculum_') || key.startsWith('memorized_'))) {
-        keys.push(key);
-      }
-    }
-    keys.forEach((k) => localStorage.removeItem(k));
+    getAppStorageKeys().forEach((key) => localStorage.removeItem(key));
     window.location.reload();
   };
 

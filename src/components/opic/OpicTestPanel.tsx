@@ -14,6 +14,7 @@ type TimeOption = 60 | 90 | 120;
 interface AnswerLog {
   qid: string;
   usedSec: number;
+  recorded: boolean;
 }
 
 interface HistoryItem {
@@ -53,8 +54,12 @@ export const OpicTestPanel: React.FC = () => {
   const [openAnswer, setOpenAnswer] = useState(false);
   const [history, setHistory] = useState<HistoryItem[]>(() => readHistory());
 
-  const { isRecording, elapsedSec, recordings, startRecording, stopRecording } = useRecorder();
+  const { isRecording, elapsedSec, recordings, startRecording, stopRecording, clearRecordings } = useRecorder();
   const recordingRef = useRef(false);
+  const advanceRef = useRef<(logCurrent: boolean) => void>(() => {});
+  const historySavedRef = useRef(false);
+  const recordedQuestionIdsRef = useRef<Set<string>>(new Set());
+  const elapsedByQuestionRef = useRef<Record<string, number>>({});
   recordingRef.current = isRecording;
 
   const pool = useMemo(
@@ -64,28 +69,26 @@ export const OpicTestPanel: React.FC = () => {
 
   const current = questions[index];
 
-  const moveNext = () => {
-    if (recordingRef.current) stopRecording();
+  const advance = (logCurrent: boolean) => {
+    const wasRecording = recordingRef.current;
+    if (logCurrent && current) {
+      if (wasRecording) elapsedByQuestionRef.current[current.id] = elapsedSec;
+      setAnswers((previous) => [...previous, {
+        qid: current.id,
+        usedSec: elapsedByQuestionRef.current[current.id] ?? 0,
+        recorded: recordedQuestionIdsRef.current.has(current.id) || wasRecording,
+      }]);
+    }
+    stopRecording();
     if (index + 1 >= questions.length) {
-      const item: HistoryItem = {
-        date: new Date().toLocaleString('ko-KR'),
-        count: questions.length,
-        recorded: answers.length + (recordingRef.current ? 1 : 0),
-      };
-      const next = [item, ...readHistory()].slice(0, 5);
-      try {
-        localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
-      } catch {
-        /* 저장 실패는 무시 */
-      }
-      setHistory(next);
       setPhase('done');
       return;
     }
-    setIndex((i) => i + 1);
+    setIndex((value) => value + 1);
     setRemaining(timeLimit);
     setOpenAnswer(false);
   };
+  advanceRef.current = advance;
 
   useEffect(() => {
     if (phase !== 'running') return;
@@ -102,13 +105,46 @@ export const OpicTestPanel: React.FC = () => {
 
   useEffect(() => {
     if (phase === 'running' && remaining === 0) {
-      moveNext();
+      advanceRef.current(true);
     }
-    // moveNext는 매 렌더 새로 만들어지므로 의존성에서 제외
+    // advance는 매 렌더 새로 만들어지므로 ref로 호출한다
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [remaining, phase]);
 
+  useEffect(() => {
+    if (phase !== 'done' || historySavedRef.current) return;
+    historySavedRef.current = true;
+    const item: HistoryItem = {
+      date: new Date().toLocaleString('ko-KR'),
+      count: questions.length,
+      recorded: answers.filter((answer) => answer.recorded).length,
+    };
+    const next = [item, ...readHistory()].slice(0, 5);
+    try {
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
+    } catch {}
+    setHistory(next);
+  }, [phase, answers, questions.length]);
+
+  const startCurrentRecording = async () => {
+    const questionId = current?.id;
+    if (!questionId) return;
+    const started = await startRecording(questionId);
+    if (started) recordedQuestionIdsRef.current.add(questionId);
+  };
+
+  const stopCurrentRecording = () => {
+    if (current && recordingRef.current) {
+      elapsedByQuestionRef.current[current.id] = elapsedSec;
+    }
+    stopRecording();
+  };
+
   const startTest = () => {
+    clearRecordings();
+    recordedQuestionIdsRef.current.clear();
+    elapsedByQuestionRef.current = {};
+    historySavedRef.current = false;
     const picked = shuffle(pool).slice(0, Math.min(count, pool.length));
     setQuestions(picked);
     setIndex(0);
@@ -118,14 +154,13 @@ export const OpicTestPanel: React.FC = () => {
     setPhase('running');
   };
 
-  const finishQuestion = () => {
-    if (!current) return;
-    const used = recordingRef.current ? elapsedSec : 0;
-    setAnswers((prev) => [...prev, { qid: current.id, usedSec: used }]);
-    moveNext();
-  };
+  const finishQuestion = () => advance(true);
 
   const restart = () => {
+    clearRecordings();
+    recordedQuestionIdsRef.current.clear();
+    elapsedByQuestionRef.current = {};
+    historySavedRef.current = false;
     setPhase('setup');
     setQuestions([]);
     setAnswers([]);
@@ -143,7 +178,7 @@ export const OpicTestPanel: React.FC = () => {
           </div>
           <h3 className="text-lg font-black text-ink mt-2">실제 오픽처럼 랜덤 15문항</h3>
           <p className="text-xs text-muted mt-1 leading-relaxed">
-            질문 {pool.length}개 중에서 무작위로 뽑아 제한시간 안에 답합니다. 답변은 자동으로 녹음되고,
+            질문 {pool.length}개 중에서 무작위로 뽑아 제한시간 안에 답합니다. 답변은 녹음 버튼으로 저장하고,
             끝나면 문항별로 내 답변과 모범답안을 나란히 비교할 수 있습니다.
           </p>
 
@@ -269,17 +304,22 @@ export const OpicTestPanel: React.FC = () => {
           <div className="mt-4 flex flex-wrap items-center gap-2">
             {!isRecording ? (
               <button
-                onClick={() => startRecording()}
+                onClick={() => void startCurrentRecording()}
                 className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-danger hover:bg-danger-strong text-canvas text-xs font-bold transition-colors"
               >
                 <Mic className="w-4 h-4" />
                 녹음 시작
               </button>
             ) : (
-              <span className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-danger-soft text-danger text-xs font-black border border-danger-line">
+              <button
+                type="button"
+                onClick={stopCurrentRecording}
+                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-danger-soft text-danger text-xs font-black border border-danger-line"
+                title="녹음 중지"
+              >
                 <span className="w-2 h-2 rounded-full bg-danger animate-pulse" />
-                녹음 중 {elapsedSec}초
-              </span>
+                녹음 중 {elapsedSec}초 · 중지
+              </button>
             )}
             <button
               onClick={finishQuestion}
@@ -323,7 +363,7 @@ export const OpicTestPanel: React.FC = () => {
   }
 
   // ===== 결과 화면 =====
-  const recordedCount = Math.min(answers.filter((a) => a.usedSec > 0).length, recordings.length);
+  const recordedCount = answers.filter((answer) => answer.recorded).length;
   const avgSec = answers.length
     ? Math.round(answers.reduce((sum, a) => sum + a.usedSec, 0) / answers.length)
     : 0;
@@ -360,7 +400,7 @@ export const OpicTestPanel: React.FC = () => {
       <div className="space-y-3">
         {answers.map((log, i) => {
           const q = questions.find((x) => x.id === log.qid);
-          const rec = recordings[answers.length - 1 - i];
+          const rec = recordings.find((recording) => recording.questionId === log.qid);
           if (!q) return null;
           return (
             <div key={log.qid} className="bg-surface rounded-2xl border border-line p-4 shadow-2xs">

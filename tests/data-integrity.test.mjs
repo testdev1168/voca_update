@@ -5,8 +5,10 @@ import { createServer } from 'vite';
 let server;
 let vocabData;
 let vocabIdMigration;
+let vocabDayMigration;
 let VOCAB_META;
 let migrateVocabIds;
+let migrateVocabDay;
 let migrateVocabStatus;
 let getCanonicalVocabId;
 let opicQuestions;
@@ -15,18 +17,22 @@ let allChapters;
 let lyricSongs;
 let allPoemSongs;
 let LEARNING_META;
+let getStoredModuleCounts;
 
 before(async () => {
   server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
   ({ vocabData } = await server.ssrLoadModule('/src/data/vocabCanonicalData.ts'));
   ({ vocabIdMigration, VOCAB_META } = await server.ssrLoadModule('/src/data/vocabIdMigration.ts'));
+  ({ vocabDayMigration } = await server.ssrLoadModule('/src/data/vocabDayMigration.ts'));
   ({ migrateVocabIds, migrateVocabStatus, getCanonicalVocabId } = await server.ssrLoadModule('/src/utils/vocabMigration.ts'));
+  ({ migrateVocabDay } = await server.ssrLoadModule('/src/utils/vocabDayMigration.ts'));
   ({ opicQuestions } = await server.ssrLoadModule('/src/data/opicData.ts'));
   ({ readingPassages } = await server.ssrLoadModule('/src/data/readingData.ts'));
   ({ allChapters } = await server.ssrLoadModule('/src/data/allChapters.ts'));
   ({ lyricSongs } = await server.ssrLoadModule('/src/data/lyricsData.ts'));
   ({ allPoemSongs } = await server.ssrLoadModule('/src/data/poemData.ts'));
   ({ LEARNING_META } = await server.ssrLoadModule('/src/utils/learningMeta.ts'));
+  ({ getStoredModuleCounts } = await server.ssrLoadModule('/src/utils/storedModuleCounts.ts'));
 });
 
 after(async () => {
@@ -61,6 +67,29 @@ test('단어 상태 마이그레이션은 ID를 합치고 가장 높은 학습 �
     { [canonicalId]: 'known' },
   );
   assert.deepEqual(migrateVocabStatus({ [duplicateId]: 'invalid' }), {});
+});
+
+test('단어 Day 마이그레이션은 레벨별 범위를 유지하고 한 번만 적용된다', () => {
+  const expectedSourceDays = { all: 307, elementary: 93, middle: 114, high: 101 };
+  for (const level of ['all', 'elementary', 'middle', 'high']) {
+    const days = vocabDayMigration[level];
+    const total = level === 'all' ? vocabData.length : vocabData.filter((word) => word.level === level).length;
+    const maxDay = Math.ceil(total / 30);
+    assert.equal(Object.keys(days).length, expectedSourceDays[level]);
+    let previousDay = 1;
+    for (const [sourceDay, targetDay] of Object.entries(days)) {
+      assert.ok(Number.isInteger(targetDay), `${level} Day ${sourceDay}`);
+      assert.ok(targetDay >= previousDay && targetDay <= maxDay, `${level} Day ${sourceDay} → ${targetDay}`);
+      previousDay = targetDay;
+    }
+    const lastSourceDay = Number(Object.keys(days).at(-1));
+    const migratedDay = migrateVocabDay(lastSourceDay, level);
+    assert.equal(migratedDay, days[String(lastSourceDay)]);
+    assert.equal(migrateVocabDay(migratedDay, level, true), migratedDay);
+    assert.equal(migrateVocabDay(0, level), 0);
+    assert.equal(migrateVocabDay(999999, level), maxDay);
+  }
+  assert.equal(migrateVocabDay('invalid', 'all'), 1);
 });
 
 test('OPIc 질문 ID와 메타 수량이 일치한다', () => {
@@ -98,4 +127,29 @@ test('학습 메타는 문법과 리스닝 실제 총합과 일치한다', () =>
   assert.equal(LEARNING_META.listening.songLines, songLines);
   assert.equal(LEARNING_META.listening.poemLines, poemLines);
   assert.equal(LEARNING_META.listening.lines, songLines + poemLines);
+});
+
+test('홈 학습 집계도 마이그레이션된 단어 ID 기준으로 중복을 제거한다', () => {
+  const [duplicateId, canonicalId] = Object.entries(vocabIdMigration)[0];
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  const values = new Map();
+  globalThis.localStorage = {
+    get length() { return values.size; },
+    key(index) { return [...values.keys()][index] ?? null; },
+    getItem(key) { return values.has(key) ? values.get(key) : null; },
+    setItem(key, value) { values.set(String(key), String(value)); },
+    removeItem(key) { values.delete(key); },
+    clear() { values.clear(); },
+  };
+
+  try {
+    localStorage.setItem('vocab_status_v2', JSON.stringify({ [duplicateId]: 'known', [canonicalId]: 'known' }));
+    assert.equal(getStoredModuleCounts().vocab, 1);
+    localStorage.removeItem('vocab_status_v2');
+    localStorage.setItem('memorized_words', JSON.stringify([duplicateId, canonicalId, duplicateId]));
+    assert.equal(getStoredModuleCounts().vocab, 1);
+  } finally {
+    if (original) Object.defineProperty(globalThis, 'localStorage', original);
+    else delete globalThis.localStorage;
+  }
 });

@@ -20,6 +20,7 @@ interface ReadingViewProps {
   isPlaying: boolean;
   playingText?: string | null;
   onAddToSRS?: (word: string, meaning: string) => boolean;
+  srsAddedWords?: Set<string>;
 }
 
 type LevelFilter = 'all' | 'easy' | 'medium' | 'hard';
@@ -36,7 +37,7 @@ const loadSaved = <T,>(key: string, fallback: T): T => {
   }
 };
 
-export const ReadingView: React.FC<ReadingViewProps> = ({ onSpeak, isPlaying, playingText = null, onAddToSRS }) => {
+export const ReadingView: React.FC<ReadingViewProps> = ({ onSpeak, isPlaying, playingText = null, onAddToSRS, srsAddedWords }) => {
   const [levelFilter, setLevelFilter] = useState<LevelFilter>(() => loadSaved('reading_level', 'all'));
   useEffect(() => { try { localStorage.setItem('reading_level', JSON.stringify(levelFilter)); } catch {} }, [levelFilter]);
   const [selectedId, setSelectedId] = useState<string>(() => loadSaved('reading_selected_id', readingPassages[0].id));
@@ -67,13 +68,23 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ onSpeak, isPlaying, pl
 
   // Day 필터링 (0이면 전체)
   const totalDays = Math.ceil(passages.length / DAY_SIZE) || 1;
+  const activeDay = selectedDay === 0 ? 0 : Math.min(Math.max(1, selectedDay), totalDays);
   const dayFiltered = useMemo(() => {
-    if (selectedDay === 0) return passages;
-    const start = (selectedDay - 1) * DAY_SIZE;
+    if (activeDay === 0) return passages;
+    const start = (activeDay - 1) * DAY_SIZE;
     return passages.slice(start, start + DAY_SIZE);
-  }, [passages, selectedDay]);
+  }, [passages, activeDay]);
 
-  const passage: ReadingPassage = passages.find((p) => p.id === selectedId) ?? dayFiltered[0] ?? readingPassages[0];
+  const passage: ReadingPassage = dayFiltered.find((p) => p.id === selectedId) ?? dayFiltered[0] ?? passages[0] ?? readingPassages[0];
+
+  useEffect(() => {
+    if (activeDay !== selectedDay) setSelectedDay(activeDay);
+    if (passage.id !== selectedId) {
+      setSelectedId(passage.id);
+      setSubmitted(false);
+      setShowKorean(false);
+    }
+  }, [activeDay, selectedDay, passage.id, selectedId]);
 
   const [doneIds, setDoneIds] = useState<Set<string>>(() => {
     try {
@@ -85,10 +96,20 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ onSpeak, isPlaying, pl
   });
 
   const selectPassage = (id: string) => {
+    const passageIndex = passages.findIndex((item) => item.id === id);
+    if (passageIndex < 0) return;
     setSelectedId(id);
+    setSelectedDay((currentDay) => currentDay === 0 ? 0 : Math.floor(passageIndex / DAY_SIZE) + 1);
     // 답안은 문항 id 기준이라 유지, 제출/한글보기만 초기화
     setSubmitted(false);
     setShowKorean(false);
+  };
+
+  const changeDay = (day: number) => {
+    setSelectedDay(day);
+    const start = day === 0 ? 0 : (day - 1) * DAY_SIZE;
+    const next = day === 0 ? passages[0] : passages.slice(start, start + DAY_SIZE)[0];
+    if (next) selectPassage(next.id);
   };
 
   const allCorrect = passage.questions.every((q) => answers[q.id] === q.answerIndex);
@@ -146,21 +167,20 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ onSpeak, isPlaying, pl
       isCurrent: levelFilter === sl.id || (levelFilter === 'all' && idx === 0),
     };
   });
-  const handleSelectStep = (stepId: string) => {
-    setLevelFilter(stepId as LevelFilter);
-    const items = readingPassages.filter((p) => p.level === stepId);
+  const changeLevel = (level: LevelFilter) => {
+    setLevelFilter(level);
+    setSelectedDay(1);
+    const items = level === 'all' ? readingPassages : readingPassages.filter((p) => p.level === level);
     const next = findNextUndone(items, doneIds) ?? items[0];
     if (next) selectPassage(next.id);
   };
+  const handleSelectStep = (stepId: string) => changeLevel(stepId as LevelFilter);
 
   // 자유 학습 모드: ON이면 80% 잠금 없이 모든 단계 해금
   const [freeMode, setFreeMode] = useState<boolean>(() => loadSaved('reading_free_mode', false));
   useEffect(() => { try { localStorage.setItem('reading_free_mode', JSON.stringify(freeMode)); } catch {} }, [freeMode]);
   // 다음 미완료 지문 바로가기
-  const nextUndone = findNextUndone(
-    levelFilter === 'all' ? readingPassages : readingPassages.filter((p) => p.level === levelFilter),
-    doneIds
-  );
+  const nextUndone = findNextUndone(passages, doneIds);
 
   return (
     <div className="space-y-6">
@@ -179,11 +199,11 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ onSpeak, isPlaying, pl
             {quizMode ? '퀴즈 모드' : '목록 보기'}
           </button>
           <span className="text-[11px] font-bold text-indigo-200">Day</span>
-          <select value={selectedDay} onChange={(e) => setSelectedDay(Number(e.target.value))} className="rounded-xl border border-white/15 bg-[#172033] px-3 py-2.5 text-xs font-bold text-white">
+          <select value={activeDay} onChange={(e) => changeDay(Number(e.target.value))} className="rounded-xl border border-white/15 bg-[#172033] px-3 py-2.5 text-xs font-bold text-white">
             <option value={0} className="bg-[#172033] text-white">전체 ({passages.length}편)</option>
             {Array.from({ length: totalDays }, (_, i) => i + 1).map((d) => <option key={d} value={d} className="bg-[#172033] text-white">Day {d} ({Math.min(DAY_SIZE, passages.length - (d - 1) * DAY_SIZE)}편)</option>)}
           </select>
-          <span className="text-[11px] font-bold text-slate-300">현재 Day {selectedDay === 0 ? '전체' : selectedDay} · {currentDayIndex + 1}/{dayFiltered.length}</span>
+          <span className="text-[11px] font-bold text-slate-300">현재 Day {activeDay === 0 ? '전체' : activeDay} · {currentDayIndex + 1}/{dayFiltered.length}</span>
         </div>
       </PageHeader>
 
@@ -243,7 +263,7 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ onSpeak, isPlaying, pl
           {(['all', 'easy', 'medium', 'hard'] as const).map((lv) => (
             <button
               key={lv}
-              onClick={() => setLevelFilter(lv)}
+              onClick={() => changeLevel(lv)}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${levelFilter === lv ? 'bg-success text-canvas' : 'bg-subtle text-muted hover:bg-line'}`}
             >
               {lv === 'all' ? '전체' : lv === 'easy' ? '쉬움' : lv === 'medium' ? '보통' : '어려움'}
@@ -278,11 +298,11 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ onSpeak, isPlaying, pl
       )}
 
       {/* 모드별 콘텐츠 */}
-      {studyMode === 'parse' && <ParseMode passage={passage} onSpeak={onSpeak} isPlaying={isPlaying} playingText={playingText} />}
-      {studyMode === 'vocab' && <VocabMode passage={passage} onSpeak={onSpeak} isPlaying={isPlaying} playingText={playingText} />}
-      {studyMode === 'speed' && <SpeedMode passage={passage} onSpeak={onSpeak} isPlaying={isPlaying} playingText={playingText} />}
-      {studyMode === 'cloze' && <ClozeMode passage={passage} onSpeak={onSpeak} isPlaying={isPlaying} playingText={playingText} />}
-      {studyMode === 'summary' && <SummaryMode passage={passage} onSpeak={onSpeak} isPlaying={isPlaying} playingText={playingText} />}
+      {studyMode === 'parse' && <ParseMode key={passage.id} passage={passage} onSpeak={onSpeak} isPlaying={isPlaying} playingText={playingText} />}
+      {studyMode === 'vocab' && <VocabMode key={passage.id} passage={passage} onSpeak={onSpeak} isPlaying={isPlaying} playingText={playingText} />}
+      {studyMode === 'speed' && <SpeedMode key={passage.id} passage={passage} onSpeak={onSpeak} isPlaying={isPlaying} playingText={playingText} />}
+      {studyMode === 'cloze' && <ClozeMode key={passage.id} passage={passage} onSpeak={onSpeak} isPlaying={isPlaying} playingText={playingText} />}
+      {studyMode === 'summary' && <SummaryMode key={passage.id} passage={passage} onSpeak={onSpeak} isPlaying={isPlaying} playingText={playingText} />}
 
       {/* 정독 모드: 지문 본문 +質問 */}
       {studyMode === 'read' && (
@@ -317,7 +337,7 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ onSpeak, isPlaying, pl
           </div>
         </div>
         <p className="text-sm sm:text-[15px] leading-relaxed text-ink whitespace-pre-line font-medium">
-          <WordTooltip text={passage.passage} onAddToSRS={onAddToSRS} />
+          <WordTooltip key={passage.id} text={passage.passage} onAddToSRS={onAddToSRS} srsAddedWords={srsAddedWords} />
         </p>
         {showKorean && (
           <p className="mt-3 text-xs text-muted bg-subtle border border-line rounded-2xl p-3 leading-relaxed">
@@ -437,18 +457,15 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ onSpeak, isPlaying, pl
             >
               다음 지문 <ChevronRight className="w-3.5 h-3.5" />
             </button>
-          ) : selectedDay !== 0 && selectedDay < totalDays ? (
+          ) : activeDay !== 0 && activeDay < totalDays ? (
             <button
               onClick={() => {
-                setSelectedDay(selectedDay + 1);
-                const nextDayStart = selectedDay * DAY_SIZE;
-                const first = passages[nextDayStart];
-                if (first) selectPassage(first.id);
+                changeDay(activeDay + 1);
                 window.scrollTo(0, 0);
               }}
               className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-success text-canvas text-xs font-bold hover:bg-success-strong transition-all"
             >
-              Day {selectedDay + 1}로 이동 <ChevronRight className="w-3.5 h-3.5" />
+              Day {activeDay + 1}로 이동 <ChevronRight className="w-3.5 h-3.5" />
             </button>
           ) : (
             <span className="text-xs font-bold text-success px-2">모든 지문을 다 보셨네요!</span>

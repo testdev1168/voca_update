@@ -45,6 +45,7 @@ test('앱 저장 키만 백업 및 초기화 대상으로 선택한다', () => {
     'listening_mode',
     'opic_week',
     'vocab_status_v2',
+    'vocab_day_migration_version',
     'search_query',
     'memorized_words',
   ];

@@ -27,7 +27,7 @@ import { useReview } from './hooks/useReview';
 import { useStudyStats } from './hooks/useStudyStats';
 import { useSrsWords } from './hooks/useSrsWords';
 import { getDueSrsWords, getSrsWordId } from './utils/srs';
-import { getStoredModuleCounts, LEARNING_META } from './utils/learningMeta';
+import { LEARNING_META } from './utils/learningMeta';
 import { CurriculumPlanId, getCurriculumDayForUnit } from './utils/curriculum';
 import { BEFORE_INSTALL_PROMPT_EVENT } from './utils/pwa';
 import { ArrowLeft, ArrowRight, CheckCircle2 } from 'lucide-react';
@@ -38,6 +38,8 @@ const ListeningView = lazy(() => import('./components/listening/ListeningView').
 const ReadingView = lazy(() => import('./components/reading/ReadingView').then((m) => ({ default: m.ReadingView })));
 const VocabView = lazy(() => import('./components/vocab/VocabView').then((m) => ({ default: m.VocabView })));
 const SearchView = lazy(() => import('./components/search/SearchView').then((m) => ({ default: m.SearchView })));
+
+const EMPTY_STORED_MODULE_COUNTS = { vocab: 0, opic: 0, listening: 0, reading: 0 };
 
 export const App: React.FC = () => {
   // 새로고침해도 마지막 화면 유지: 현재 탭을 localStorage에 저장
@@ -165,11 +167,11 @@ export const App: React.FC = () => {
     removeReview(id);
   };
 
-  const handleAddToSRS = (word: string, meaning: string) => {
+  const handleAddToSRS = useCallback((word: string, meaning: string) => {
     addSrsWord(word, meaning);
     registerReview(getSrsWordId(word));
     return true;
-  };
+  }, [addSrsWord, registerReview]);
 
   // 다크 모드 (저장된 테마 우선, 없으면 OS 설정 따름)
   const [isDark, setIsDark] = useState<boolean>(() => {
@@ -297,7 +299,18 @@ export const App: React.FC = () => {
     () => allSentences.filter((sentence) => completedSentences.includes(sentence.id)).length,
     [allSentences, completedSentences],
   );
-  const storedModuleCounts = getStoredModuleCounts();
+  const [storedModuleCounts, setStoredModuleCounts] = useState(EMPTY_STORED_MODULE_COUNTS);
+  useEffect(() => {
+    let active = true;
+    import('./utils/storedModuleCounts')
+      .then(({ getStoredModuleCounts }) => {
+        if (active) setStoredModuleCounts(getStoredModuleCounts());
+      })
+      .catch(() => {
+        if (active) setStoredModuleCounts(EMPTY_STORED_MODULE_COUNTS);
+      });
+    return () => { active = false; };
+  }, [currentView]);
 
   // 챕터-유닛을 일렬로 펼친 목록 (이전/다음 유닛 이동용)
   const flatUnits = useMemo(() => {
@@ -432,7 +445,7 @@ export const App: React.FC = () => {
   }, [wrongQuizItems, dueIds]);
   const dueSrsWords = useMemo(() => getDueSrsWords(srsWords, dueIds), [srsWords, dueIds]);
   const srsAddedWords = useMemo(() => new Set(srsWords.map((item) => item.word.toLowerCase())), [srsWords]);
-  const handleToggleSRS = (word: string, meaning: string) => {
+  const handleToggleSRS = useCallback((word: string, meaning: string) => {
     const normalized = word.toLowerCase();
     if (srsAddedWords.has(normalized)) {
       removeSrsWord(normalized);
@@ -442,7 +455,7 @@ export const App: React.FC = () => {
     addSrsWord(normalized, meaning);
     registerReview(getSrsWordId(normalized));
     return true;
-  };
+  }, [srsAddedWords, removeSrsWord, removeReview, addSrsWord, registerReview]);
 
   // 전역 검색용 데이터 (문장/퀴즈에 챕터·유닛 정보 부착)
   const searchableSentences = useMemo(() => {
@@ -652,6 +665,7 @@ export const App: React.FC = () => {
                   </div>
 
                   <SentenceCard
+                    key={activeSentence.id}
                     id={`sentence-${activeSentence.id}`}
                     sentence={activeSentence}
                     index={activeSentenceIndex + 1}
@@ -696,6 +710,7 @@ export const App: React.FC = () => {
 
               {studyTab === 'quiz' && (
                 <QuizSection
+                  key={currentUnit.id}
                   quizzes={currentUnit.quizzes}
                   onCompleteQuiz={markQuizComplete}
                   onMarkWrong={handleMarkQuizWrong}
@@ -833,6 +848,7 @@ export const App: React.FC = () => {
               onAutoPlay={startAutoPlay}
               onStopAutoPlay={stop}
               onAddToSRS={handleAddToSRS}
+              srsAddedWords={srsAddedWords}
             />
           </Suspense>
         )}
@@ -845,6 +861,7 @@ export const App: React.FC = () => {
               isPlaying={isPlaying}
               playingText={currentText}
               onAddToSRS={handleAddToSRS}
+              srsAddedWords={srsAddedWords}
             />
           </Suspense>
         )}

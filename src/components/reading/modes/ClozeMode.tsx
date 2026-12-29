@@ -11,7 +11,17 @@ interface ClozeItem {
   hint: string;
 }
 
-function makeClozeItem(sentence: string, allWords: string[]): ClozeItem | null {
+function shuffle<T>(items: T[]): T[] {
+  const copy = [...items];
+  for (let index = copy.length - 1; index > 0; index -= 1) {
+    const target = Math.floor(Math.random() * (index + 1));
+    [copy[index], copy[target]] = [copy[target], copy[index]];
+  }
+  return copy;
+}
+
+export function makeClozeItem(sentence: string | undefined, allWords: string[]): ClozeItem | null {
+  if (!sentence) return null;
   const words = sentence.split(' ');
   const candidates = words
     .map((w, i) => ({ w: w.replace(/[^a-zA-Z']/g, ''), i }))
@@ -21,9 +31,15 @@ function makeClozeItem(sentence: string, allWords: string[]): ClozeItem | null {
   const masked = words.map((w, i) => (i === pick.i ? '_____' : w)).join(' ');
 
   // 오답 선택지: 같은 지문의 다른 단어들에서 무작위 3개
-  const others = allWords.filter((w) => w.toLowerCase() !== pick.w.toLowerCase() && w.length >= 4);
-  const shuffled = [...others].sort(() => Math.random() - 0.5).slice(0, 3);
-  const options = [pick.w, ...shuffled].sort(() => Math.random() - 0.5);
+  const seen = new Set([pick.w.toLowerCase()]);
+  const others = allWords.filter((word) => {
+    const key = word.toLowerCase();
+    if (word.length < 4 || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  const shuffled = shuffle(others).slice(0, 3);
+  const options = shuffle([pick.w, ...shuffled]);
 
   return {
     sentenceIdx: 0,
@@ -55,7 +71,7 @@ export const ClozeMode: React.FC<ModeProps> = ({ passage }) => {
     }
   };
 
-  useEffect(() => { newItem(); }, []);
+  useEffect(() => { newItem(); }, [passage.id]);
 
   const check = () => {
     if (!selected || !item) return;
